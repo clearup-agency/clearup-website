@@ -5969,6 +5969,21 @@
               "type": "localeString"
             },
             {
+              "name": "home",
+              "title": "مسار التصفح: «الرئيسية»",
+              "type": "localeString"
+            },
+            {
+              "name": "solutions",
+              "title": "مسار التصفح: «الحلول»",
+              "type": "localeString"
+            },
+            {
+              "name": "tabsLabel",
+              "title": "وصف شريط الأقسام لقارئات الشاشة (لا يظهر على الصفحة)",
+              "type": "localeString"
+            },
+            {
               "name": "hChange",
               "title": "عنوان قسم «قبل وبعد»",
               "type": "localeString",
@@ -6496,6 +6511,40 @@
         "title": "شرح وسم «فارغ»",
         "type": "localeString",
         "group": "labels"
+      },
+      {
+        "name": "notFound",
+        "title": "صفحة 404 (الصفحة غير موجودة)",
+        "type": "object",
+        "group": "labels",
+        "description": "النصوص التي تظهر لما يفتح الزائر رابطاً غير موجود. لو تركت خانة فارغة يرجع النص الأصلي.",
+        "fields": [
+          {
+            "name": "title",
+            "title": "العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "body",
+            "title": "السطر تحت العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "home",
+            "title": "زر «الرئيسية»",
+            "type": "localeString"
+          },
+          {
+            "name": "work",
+            "title": "زر «أعمالنا»",
+            "type": "localeString"
+          },
+          {
+            "name": "book",
+            "title": "زر «احجز مكالمة مجانية»",
+            "type": "localeString"
+          }
+        ]
       },
       {
         "name": "fontAr",

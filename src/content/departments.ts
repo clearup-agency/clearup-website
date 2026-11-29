@@ -27,7 +27,7 @@ export type Dept = {
 };
 
 /** the page texts (headings, buttons, the «who is it for» line, the closing band) editable per department */
-export const DEPT_COPY_EDITABLE = ['transform', 'book', 'hChange', 'before', 'after', 'hProblems', 'hSteps', 'hPrograms', 'programCta', 'hResults', 'hFit', 'fit', 'hFaq', 'ctaTitle', 'ctaLead', 'whatsapp', 'byline'] as const;
+export const DEPT_COPY_EDITABLE = ['transform', 'book', 'hChange', 'before', 'after', 'hProblems', 'hSteps', 'hPrograms', 'programCta', 'hResults', 'hFit', 'fit', 'hFaq', 'ctaTitle', 'ctaLead', 'whatsapp', 'byline', 'home', 'solutions', 'tabsLabel'] as const;
 export type DeptCopyKey = (typeof DEPT_COPY_EDITABLE)[number];
 
 const l = (ar: string, en: string): L => ({ ar, en });
