@@ -1,6 +1,7 @@
 import type { Dict } from '@/lib/dict';
 import { Arrow } from './Mark';
 import Brand from './Brand';
+import NavArrow from './NavArrow';
 export default function Nav({ d }: { d: Dict }) {
   const links = d.nav.links.slice(0, 5);
   const cur = d.nav.current;
@@ -14,8 +15,17 @@ export default function Nav({ d }: { d: Dict }) {
         <nav className="nav__links" aria-label={d.lang === 'ar' ? 'القائمة الرئيسية' : 'Primary'}>
           {links.map((l, i) => {
             const kids = (l as { children?: { href: string; label: string }[] }).children ?? [];
-            const a = <a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}{kids.length > 0 && <span className="nav__caret" aria-hidden="true">▾</span>}</a>;
+            // «الحلول» / Solutions: the word opens its own page, a separate arrow opens the list on click (not on hover)
+            const split = kids.length > 0 && l.page === 'services';
+            const a = <a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}{kids.length > 0 && !split && <span className="nav__caret" aria-hidden="true">▾</span>}</a>;
             if (!kids.length) return <span key={i} className="nav__item">{a}</span>;
+            if (split) return (
+              <span key={i} className="nav__item nav__item--dd nav__item--split">
+                {a}
+                <NavArrow label={d.lang === 'ar' ? 'فتح قائمة ' + l.label : 'Open the ' + l.label + ' menu'} />
+                <span className="nav__dd">{kids.map((k) => <a key={k.href} href={k.href}>{k.label}</a>)}</span>
+              </span>
+            );
             // a dropdown that opens on hover and on keyboard focus (no JavaScript)
             return (
               <span key={i} className="nav__item nav__item--dd">

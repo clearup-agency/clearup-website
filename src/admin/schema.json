@@ -5631,6 +5631,12 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "gate",
+                  "title": "خطوة شروط (نعم / لا)",
+                  "type": "boolean",
+                  "description": "كل حقل اختيار في هذه الخطوة: الخيار الثاني («لا») يوقف النموذج ويعرض «رسالة عدم الأهلية» بدل المتابعة."
                 }
               ]
             }
@@ -5700,6 +5706,29 @@
             }
           ],
           "group": "content"
+        },
+        {
+          "name": "gateFail",
+          "title": "رسالة عدم الأهلية",
+          "type": "localeText",
+          "description": "تظهر بدل المتابعة إذا اختار الزائر «لا» في خطوة شروط."
+        },
+        {
+          "name": "gateLink",
+          "title": "رابط تحت رسالة عدم الأهلية",
+          "type": "object",
+          "fields": [
+            {
+              "name": "label",
+              "title": "النص",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ]
         },
         {
           "name": "previewNote",
@@ -6557,6 +6586,39 @@
           {
             "name": "accelerator",
             "title": "المسرّعة الذكية",
+            "type": "object",
+            "fields": [
+              {
+                "name": "title",
+                "title": "عنوان الصفحة في جوجل",
+                "type": "localeString"
+              },
+              {
+                "name": "description",
+                "title": "الوصف في جوجل",
+                "type": "localeText"
+              },
+              {
+                "name": "image",
+                "title": "صورة المشاركة (1200×630)",
+                "type": "image",
+                "options": {
+                  "hotspot": true
+                },
+                "fields": [
+                  {
+                    "name": "alt",
+                    "title": "وصف الصورة (للمكفوفين ومحركات البحث)",
+                    "type": "localeString"
+                  }
+                ],
+                "group": "pages"
+              }
+            ]
+          },
+          {
+            "name": "grant",
+            "title": "منحة العقل الذكي",
             "type": "object",
             "fields": [
               {
