@@ -2077,3 +2077,35 @@ html[dir="ltr"] .pj__drawer { transform: translateX(100%); }
 .pj__cell.is-out { animation: pjOut .28s var(--ease) forwards; pointer-events: none; }
 .pj__cell.is-in { animation: pjIn .5s var(--ease) both; animation-delay: calc(var(--k, 0) * 70ms); }
 @media (prefers-reduced-motion: reduce) { .pj__cell.is-out, .pj__cell.is-in { animation: none; } }
+
+/* ——— a «الحلول» department page, /<lang>/programs/<department>/ (Nov 29, 2026) ——— */
+.dpage__tabs { padding-top: 14px; }
+.dpage__tabs .vdept__tabs { margin-bottom: 0; }
+.dpage__tabs .vdept__tab { text-decoration: none; }
+.dpage__tabs .vdept__tab:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.dpage__head { margin-top: 14px; }
+.dpage__summary { max-width: 46em; margin-top: clamp(18px, 2.6vw, 30px); background: #fff; border: 1px solid rgba(91, 32, 150, .18); border-inline-start: 4px solid var(--purple); border-radius: 0 16px 0 16px; padding: clamp(16px, 2.2vw, 24px); }
+.dpage__summary-k { font-size: .82rem; font-weight: 800; color: var(--purple); margin-bottom: 6px; }
+.dpage__summary p:last-child { font-size: var(--t-lead); line-height: 1.75; }
+.dpage__sec { padding-block: clamp(36px, 5vw, 64px); }
+.dpage__sec .h2 { margin-bottom: clamp(18px, 2.6vw, 28px); max-width: 24em; }
+.dpage__sec + .dpage__sec { border-top: 1px solid var(--line); }
+.dpage__grid { list-style: none; padding: 0; }
+.dpage__problem { flex-direction: row; align-items: flex-start; gap: 12px; }
+.dpage__problem p { font-weight: 600; line-height: 1.6; }
+.dpage__x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--paper-2); color: var(--purple); font-weight: 800; }
+.dpage__p { font-size: var(--t-lead); color: var(--muted); max-width: 44em; }
+.dpage__sectors { margin-top: 18px; }
+.dpage__sectors a { color: inherit; text-decoration: none; }
+.dpage__sectors li:hover { border-color: var(--purple); }
+.dpage__stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.dpage__stat b { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 800; color: var(--purple); line-height: 1; }
+.dpage__stat span { font-size: var(--t-lead); font-weight: 600; }
+.dpage__stat small { flex-basis: 100%; color: var(--muted); }
+.dpage__quote { margin-top: 24px; border-inline-start: 4px solid var(--lav); padding-inline-start: 18px; }
+.dpage__quote blockquote p { font-size: var(--t-lead); font-weight: 600; }
+.dpage__quote figcaption { margin-top: 8px; color: var(--muted); font-size: var(--t-small); }
+@media (max-width: 760px) {
+  .dpage__tabs .vdept__tabs { flex-wrap: nowrap; }
+}
+.vdept__more { font-weight: 700; }
