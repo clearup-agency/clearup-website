@@ -3,7 +3,8 @@ import { buildView, type Raw, type SiteView } from './view';
 import { abs } from './seo';
 import { filled, PAGE_IDS, pagePath } from './pages';
 import { ENTITY, entityLine, founderOf, pageFaq, pageSummary, serviceGroups } from './geo';
-import { DEPARTMENTS } from '@/content/departments';
+import { DEPARTMENTS as DEPARTMENTS_BUNDLED } from '@/content/departments';
+import { allDepartments } from '@/lib/dept-override';
 import { deptPath, schemaFaq } from './departments';
 
 /* /llms.txt and /llms-full.txt (llmstxt.org): a plain-text map of the site for AI assistants, generated from
@@ -39,6 +40,7 @@ function contactLines(v: SiteView): string[] {
 }
 
 function langBlock(raw: RawSite, lang: Lang): string[] {
+  const DEPARTMENTS = allDepartments(DEPARTMENTS_BUNDLED, raw.page?.sections);
   const vs = views(raw, lang);
   const t = L[lang];
   const home = vs[0];
@@ -127,6 +129,7 @@ function pageText(v: SiteView): string[] {
 
 /** /llms-full.txt — the published text of every page and client story, AR then EN. */
 export function llmsFullTxt(raw: RawSite): string {
+  const DEPARTMENTS = allDepartments(DEPARTMENTS_BUNDLED, raw.page?.sections);
   const out = [`# ${ENTITY} — full text`, '', `> ${entityLine('en', buildView(raw, 'en', 'home').settings)}`, ''];
   for (const lang of LANGS) {
     out.push(`## ${L[lang].lang}`, '');

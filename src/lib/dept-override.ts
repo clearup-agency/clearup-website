@@ -15,12 +15,16 @@ export function deptRow(d: Dept, rows: Raw[] | null | undefined): Raw | null {
   return (rows ?? []).find((x) => x && x._type === 'departmentPage' && x.anchor === d.slug && !x.hidden) ?? null;
 }
 
+/** all five departments with the admin's text applied */
+export const allDepartments = (all: Dept[], rows: Raw[] | null | undefined): Dept[] => all.map((d) => withOverride(d, rows));
+
 export function withOverride(d: Dept, rows: Raw[] | null | undefined): Dept {
   const r = deptRow(d, rows);
   if (!r) return d;
   const list = <T,>(v: unknown, map: (x: Raw) => T, keep: T[]): T[] => (Array.isArray(v) ? v.filter(Boolean).map(map) : keep);
   const out: Dept = {
     ...d,
+    updatedAt: /^\d{4}-\d{2}-\d{2}$/.test(str(r.updated)) ? str(r.updated) : d.updatedAt,
     name: loc(r.name, d.name),
     h1: loc(r.h1, d.h1),
     summary: loc(r.summary, d.summary),
@@ -51,6 +55,7 @@ export function deptRowData(d: Dept, key: (p: string) => string): Raw {
   const LT = (v: L) => ({ _type: 'localeText', ar: v.ar, en: v.en });
   const data: Raw = {
     anchor: d.slug,
+    updated: d.updatedAt,
     name: LS(d.name), h1: LS(d.h1), summary: LT(d.summary), before: LT(d.before), after: LT(d.after),
     problems: d.problems.map((p) => ({ _key: key('p'), ...LS(p) })),
     steps: d.steps.map((s) => ({ _key: key('s'), _type: 'deptStep', t: LS(s.t), d: LT(s.d) })),

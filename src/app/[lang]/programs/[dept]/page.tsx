@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { DEPARTMENTS, deptBySlug } from '@/content/departments';
 import { asLang, siteView } from '@/components/SitePage';
 import { deptJsonLd, deptMetadata } from '@/lib/departments';
-import { withOverride } from '@/lib/dept-override';
+import { allDepartments, withOverride } from '@/lib/dept-override';
 import { fetchRaw } from '@/lib/cms';
 import { ldJson } from '@/lib/geo';
 import Nav from '@/components/Nav';
@@ -41,7 +41,8 @@ export default async function Page({ params }: P) {
   const base = deptBySlug(dept);
   if (!base) notFound();
   // the text is the admin's («صفحة قسم» section) and falls back to the bundled text, field by field
-  const d = withOverride(base, (await fetchRaw()).page?.sections);
+  const rows = (await fetchRaw()).page?.sections;
+  const d = withOverride(base, rows);
   const lang = asLang(l);
   // the Programs page's view: the header marks «الحلول», and the footer, links and chat are the site's own
   const view = await siteView(lang, 'services');
@@ -54,7 +55,7 @@ export default async function Page({ params }: P) {
       />
       <Nav d={view.base} />
       <main id="top" className="pg pg--dept">
-        <DepartmentPage d={d} lang={lang} base={view.base} />
+        <DepartmentPage d={d} lang={lang} base={view.base} all={allDepartments(DEPARTMENTS, rows)} />
       </main>
       <Footer d={view.base} />
       <Reveal />

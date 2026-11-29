@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LANGS } from '@/content';
-import { fetchSitemapData } from '@/lib/cms';
+import { fetchRaw, fetchSitemapData } from '@/lib/cms';
+import { allDepartments } from '@/lib/dept-override';
 import { abs, langPath } from '@/lib/seo';
 import { DEPARTMENTS } from '@/content/departments';
 import { deptSlug } from '@/lib/departments';
@@ -12,8 +13,8 @@ export const dynamic = 'force-static';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { settingsUpdated, pages } = await fetchSitemapData();
-  // the five «الحلول» department pages (Nov 29, 2026): their text is in the code, so lastmod = their own updatedAt
-  const depts = DEPARTMENTS.map((d) => ({ slug: deptSlug(d), updated: undefined as string | undefined, own: d.updatedAt + 'T00:00:00Z' }));
+  // the five «الحلول» department pages (Nov 29, 2026): their text is the admin's «صفحة قسم» section (else the bundled text), so lastmod = their own updatedAt
+  const depts = allDepartments(DEPARTMENTS, (await fetchRaw()).page?.sections).map((d) => ({ slug: deptSlug(d), updated: undefined as string | undefined, own: d.updatedAt + 'T00:00:00Z' }));
   const ordered = [...pages.map((p) => ({ ...p, own: undefined as string | undefined })), ...depts]
     .sort((a, b) => (a.slug === 'home' ? -1 : b.slug === 'home' ? 1 : a.slug.localeCompare(b.slug)));
   return ordered.flatMap((p) => {

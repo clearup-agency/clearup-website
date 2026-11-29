@@ -5771,6 +5771,13 @@
           "description": "اسم القسم بالرابط: operations أو finance أو monitoring-evaluation أو donations أو funding-efficiency. تغييره يفصل هذا النص عن صفحته."
         },
         {
+          "name": "updated",
+          "title": "تاريخ آخر تحديث (YYYY-MM-DD)",
+          "type": "string",
+          "group": "settings",
+          "description": "يظهر بالصفحة «آخر تحديث» ويدخل بخريطة الموقع وبيانات جوجل. غيّره عند تعديل النص. مثال: 2026-11-29"
+        },
+        {
           "name": "name",
           "title": "اسم القسم",
           "type": "localeString",

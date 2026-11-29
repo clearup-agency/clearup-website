@@ -15,7 +15,7 @@ import { Ph } from './Blocks';
    the FAQ, the closing band). A «[…]» is a fact not received yet: shown as a striped «to fill» chip, except the
    figure and the quote, which wait (with their whole «results» block) until they are real. */
 
-export default function DepartmentPage({ d, lang, base }: { d: Dept; lang: Lang; base: Dict }) {
+export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d: Dept; lang: Lang; base: Dict; all?: Dept[] }) {
   const t = (k: keyof typeof DEPT_COPY) => tx(DEPT_COPY[k], lang);
   const n = (k: keyof typeof DEPT_COPY) => withName(DEPT_COPY[k], lang, d);
   const name = d.name[lang];
@@ -37,7 +37,7 @@ export default function DepartmentPage({ d, lang, base }: { d: Dept; lang: Lang;
       {/* the five departments: real links, the current one marked */}
       <nav className="wrap dpage__tabs" aria-label={t('tabsLabel')}>
         <ul className="vdept__tabs">
-          {DEPARTMENTS.map((x, i) => (
+          {all.map((x, i) => (
             <li key={x.slug}>
               <a className={'vdept__tab' + (x.slug === d.slug ? ' is-on' : '')} href={deptPath(lang, x)} aria-current={x.slug === d.slug ? 'page' : undefined}>
                 <span className="vdept__i" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{x.name[lang]}
