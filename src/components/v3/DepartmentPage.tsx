@@ -39,7 +39,7 @@ export default function DepartmentPage({ d, lang, base }: { d: Dept; lang: Lang;
         <ul className="vdept__tabs">
           {DEPARTMENTS.map((x, i) => (
             <li key={x.slug}>
-              <a className={'vdept__tab' + (x === d ? ' is-on' : '')} href={deptPath(lang, x)} aria-current={x === d ? 'page' : undefined}>
+              <a className={'vdept__tab' + (x.slug === d.slug ? ' is-on' : '')} href={deptPath(lang, x)} aria-current={x.slug === d.slug ? 'page' : undefined}>
                 <span className="vdept__i" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{x.name[lang]}
               </a>
             </li>

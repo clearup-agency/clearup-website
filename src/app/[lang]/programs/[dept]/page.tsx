@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { DEPARTMENTS, deptBySlug } from '@/content/departments';
 import { asLang, siteView } from '@/components/SitePage';
 import { deptJsonLd, deptMetadata } from '@/lib/departments';
+import { withOverride } from '@/lib/dept-override';
+import { fetchRaw } from '@/lib/cms';
 import { ldJson } from '@/lib/geo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
@@ -24,8 +26,9 @@ type P = { params: Promise<{ lang: string; dept: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang: l, dept } = await params;
-  const d = deptBySlug(dept);
-  if (!d) return { title: 'ClearUp' };
+  const base = deptBySlug(dept);
+  if (!base) return { title: 'ClearUp' };
+  const d = withOverride(base, (await fetchRaw()).page?.sections);
   const lang = asLang(l);
   const view = await siteView(lang, 'services');
   return deptMetadata(d, lang, view.settings);
@@ -35,8 +38,10 @@ const aiReady = () => process.env.STATIC_EXPORT !== '1' && !!(process.env.GEMINI
 
 export default async function Page({ params }: P) {
   const { lang: l, dept } = await params;
-  const d = deptBySlug(dept);
-  if (!d) notFound();
+  const base = deptBySlug(dept);
+  if (!base) notFound();
+  // the text is the admin's («صفحة قسم» section) and falls back to the bundled text, field by field
+  const d = withOverride(base, (await fetchRaw()).page?.sections);
   const lang = asLang(l);
   // the Programs page's view: the header marks «الحلول», and the footer, links and chat are the site's own
   const view = await siteView(lang, 'services');

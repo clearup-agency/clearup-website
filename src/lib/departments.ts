@@ -15,7 +15,7 @@ const openAny = (...v: L[]) => v.some((x) => isOpen(x.ar) || isOpen(x.en));
 
 export const deptSlug = (d: Dept) => `programs/${d.slug}`;
 export const deptPath = (lang: Lang, d: Dept) => langPath(lang, deptSlug(d));
-export const deptNo = (d: Dept) => String(DEPARTMENTS.indexOf(d) + 1).padStart(2, '0');
+export const deptNo = (d: Dept) => String(DEPARTMENTS.findIndex((x) => x.slug === d.slug) + 1).padStart(2, '0');
 
 /** the figure is shown only when every part of it (value, label, source) is real; same for the quote */
 export const shownStat = (d: Dept) => (d.stat && !openAny(d.stat.value, d.stat.label, d.stat.source) ? d.stat : null);
