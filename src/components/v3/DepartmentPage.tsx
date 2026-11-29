@@ -1,4 +1,5 @@
 import type { Lang } from '@/content';
+import type { L } from '@/content/departments';
 import type { Dict } from '@/lib/dict';
 import { DEPARTMENTS, DEPT_COPY, DEPT_SECTORS, type Dept } from '@/content/departments';
 import { deptNo, deptPath, shownQuote, shownStat, tx, withName } from '@/lib/departments';
@@ -17,8 +18,9 @@ import DeptHeroFx from './DeptHeroFx';
    figure and the quote, which wait (with their whole «results» block) until they are real. */
 
 export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d: Dept; lang: Lang; base: Dict; all?: Dept[] }) {
-  const t = (k: keyof typeof DEPT_COPY) => tx(DEPT_COPY[k], lang);
-  const n = (k: keyof typeof DEPT_COPY) => withName(DEPT_COPY[k], lang, d);
+  const cp = (k: keyof typeof DEPT_COPY) => (d.copy as Record<string, L> | undefined)?.[k] ?? DEPT_COPY[k];
+  const t = (k: keyof typeof DEPT_COPY) => tx(cp(k), lang);
+  const n = (k: keyof typeof DEPT_COPY) => withName(cp(k), lang, d);
   const name = d.name[lang];
   const programs = pagePath(lang, 'services');
   const book = base.links?.book ?? pagePath(lang, 'contact') + '#book';

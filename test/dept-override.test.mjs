@@ -72,3 +72,14 @@ test('home products band goes light once and never overrides an admin colour', a
   const b = m.patch(mk({ tone: 'dark', bg: '#112233' })).content.sections[0].data.design;
   assert.equal(b.tone, 'dark');
 });
+
+test('department page texts (headings, buttons, fit line, closing band) are editable and an untouched row equals the bundled page', () => {
+  const row = seeded().content.sections.find((s) => s.type === 'departmentPage' && s.data.anchor === 'donations');
+  assert.ok(row.data.texts && row.data.texts.hFaq && row.data.texts.fit, 'seeded with every page text');
+  const d = DEPARTMENTS.find((x) => x.slug === 'donations');
+  const rowOf = (texts) => [{ ...cleanSection('departmentPage', { ...row.data, texts }), _type: 'departmentPage', _key: row.id }];
+  assert.equal(withOverride(d, rowOf(row.data.texts)).copy, undefined);
+  const changed = withOverride(d, rowOf({ ...row.data.texts, hFaq: { _type: 'localeString', ar: 'أسئلتكم عن {name}', en: '' }, fit: { _type: 'localeText', ar: '', en: '' } }));
+  assert.equal(changed.copy.hFaq.ar, 'أسئلتكم عن {name}');
+  assert.equal(changed.copy.fit, undefined, 'an emptied field keeps the bundled text');
+});

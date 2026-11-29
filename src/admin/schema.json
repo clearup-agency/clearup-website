@@ -5945,6 +5945,106 @@
               ]
             }
           ]
+        },
+        {
+          "name": "texts",
+          "title": "نصوص الصفحة (العناوين والأزرار وشريط الدعوة)",
+          "type": "object",
+          "group": "content",
+          "description": "كل النصوص الثابتة بصفحة القسم. لو تركت خانة فارغة يرجع النص الأصلي.",
+          "fields": [
+            {
+              "name": "transform",
+              "title": "زر «حوّل هذا القسم»",
+              "type": "localeString"
+            },
+            {
+              "name": "book",
+              "title": "زر «احجز جلسة التشخيص»",
+              "type": "localeString"
+            },
+            {
+              "name": "byline",
+              "title": "سطر «إعداد ... آخر تحديث» (قبل التاريخ)",
+              "type": "localeString"
+            },
+            {
+              "name": "hChange",
+              "title": "عنوان قسم «قبل وبعد»",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "before",
+              "title": "عنوان عمود «قبل»",
+              "type": "localeString"
+            },
+            {
+              "name": "after",
+              "title": "عنوان عمود «بعد»",
+              "type": "localeString"
+            },
+            {
+              "name": "hProblems",
+              "title": "عنوان قسم المشاكل",
+              "type": "localeString"
+            },
+            {
+              "name": "hSteps",
+              "title": "عنوان قسم الخطوات",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "hPrograms",
+              "title": "عنوان قسم البرامج",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "programCta",
+              "title": "رابط بطاقة البرنامج",
+              "type": "localeString"
+            },
+            {
+              "name": "hResults",
+              "title": "عنوان قسم النتائج",
+              "type": "localeString"
+            },
+            {
+              "name": "hFit",
+              "title": "عنوان «لمن يناسب»",
+              "type": "localeString"
+            },
+            {
+              "name": "fit",
+              "title": "نص «لمن يناسب»",
+              "type": "localeText",
+              "description": "النص بين [قوسين] معلومة لم تصل بعد."
+            },
+            {
+              "name": "hFaq",
+              "title": "عنوان الأسئلة الشائعة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaTitle",
+              "title": "عنوان شريط الدعوة أسفل الصفحة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaLead",
+              "title": "وصف شريط الدعوة",
+              "type": "localeText"
+            },
+            {
+              "name": "whatsapp",
+              "title": "زر واتساب بشريط الدعوة",
+              "type": "localeString"
+            }
+          ]
         }
       ]
     }

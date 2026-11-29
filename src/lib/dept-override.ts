@@ -1,4 +1,4 @@
-import type { Dept, L } from '@/content/departments';
+import { DEPT_COPY, DEPT_COPY_EDITABLE, type Dept, type DeptCopyKey, type L } from '../content/departments.ts';
 
 /* The five «الحلول» department pages read their text from the admin (a `departmentPage` section, anchor = the
    department's address name) and fall back, field by field, to the text bundled in src/content/departments.ts.
@@ -35,6 +35,16 @@ export function withOverride(d: Dept, rows: Raw[] | null | undefined): Dept {
     programs: list(r.programs, (x) => ({ name: loc(x.name, { ar: '', en: '' }), line: loc(x.line, { ar: '', en: '' }) }), d.programs).filter((x) => x.name.ar || x.name.en),
     faq: list(r.faq, (x) => ({ q: loc(x.q, { ar: '', en: '' }), a: loc(x.a, { ar: '', en: '' }) }), d.faq).filter((x) => x.q.ar || x.q.en),
   };
+  // page texts: only the ones changed from the bundled wording are carried (so an untouched row equals the bundled page)
+  const t = r.texts && typeof r.texts === 'object' ? (r.texts as Raw) : null;
+  if (t) {
+    const copy: Partial<Record<DeptCopyKey, L>> = {};
+    for (const k of DEPT_COPY_EDITABLE) {
+      const v = loc(t[k], DEPT_COPY[k]);
+      if (v.ar !== DEPT_COPY[k].ar || v.en !== DEPT_COPY[k].en) copy[k] = v;
+    }
+    if (Object.keys(copy).length) out.copy = copy;
+  }
   const E: L = { ar: '', en: '' };
   if ('stat' in r) {
     const s = r.stat ?? {};
@@ -62,6 +72,7 @@ export function deptRowData(d: Dept, key: (p: string) => string): Raw {
     programs: d.programs.map((p) => ({ _key: key('r'), _type: 'deptProgram', name: LS(p.name), line: LS(p.line) })),
     faq: d.faq.map((f) => ({ _key: key('q'), _type: 'deptFaq', q: LS(f.q), a: LT(f.a) })),
   };
+  data.texts = { _type: 'object', ...Object.fromEntries(DEPT_COPY_EDITABLE.map((k) => [k, k === 'fit' || k === 'ctaLead' ? LT(DEPT_COPY[k]) : LS(DEPT_COPY[k])])) };
   if (d.stat) data.stat = { _type: 'object', value: LS(d.stat.value), label: LS(d.stat.label), source: LS(d.stat.source) };
   if (d.quote) data.quote = { _type: 'object', text: LT(d.quote.text), name: LS(d.quote.name), role: LS(d.quote.role), org: LS(d.quote.org) };
   return data;
