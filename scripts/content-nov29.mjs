@@ -11,7 +11,7 @@
       strip sends visitors to the grant page. Every «/accelerator/#apply|#eligibility» link goes to the grant page;
       the home offer and the Programs page's first step describe the document's programme.
    3. The menu: «المسرّعة الذكية» opens a dropdown (عن المسرّعة · منحة العقل الذكي), like «القطاعات».
-   4. English: every text whose English is empty or still a copy of the Arabic gets its English from
+   4. English: every text whose English is empty, a copy of the Arabic, or older Arabic gets its English from
       scripts/content-nov29-en.mjs. A text the admin already wrote in English is never touched.
 
    Like content-nov14.mjs: one transaction, the content as it was before kept in «السجل» (site_v2_versions →
@@ -347,7 +347,9 @@ function english(node, where, changes, missing) {
   if (!node || typeof node !== 'object') return;
   if ((node._type === 'localeString' || node._type === 'localeText') && typeof node.ar === 'string' && /[؀-ۿ]/.test(node.ar)) {
     const en = typeof node.en === 'string' ? node.en : '';
-    if (!en.trim() || en.trim() === node.ar.trim()) {
+    // empty, a copy of the Arabic, or Arabic left over from an older wording (no Latin letters at all)
+    const stale = /[؀-ۿ]/.test(en) && !/[A-Za-z]/.test(en);
+    if (!en.trim() || en.trim() === node.ar.trim() || stale) {
       const t = translate(node.ar);
       if (t != null) { changes.push({ where, field: 'en', from: en, to: t, en: true }); node.en = t; }
       else missing.add(node.ar);

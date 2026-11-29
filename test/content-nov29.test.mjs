@@ -120,6 +120,9 @@ test('fills English only where it is empty or a copy of the Arabic; keeps what t
   assert.equal(c.settings.footerNote.en, 'Text the admin wrote');
   assert.equal(c.sections.find((s) => s.id === 'kv31f').data.title.en, 'The programme starts where you are, not from zero');
   assert.equal(translate('مين انتو\nشو بتعملوا'), 'who are you\nwhat do you do');
+  // the English holding an older Arabic wording counts as untranslated (seen on the live home lead)
+  const old = { settings: {}, sections: [{ id: 'h', page: 'home', type: 'heroSection', data: { lead: T('الذكاء الاصطناعي في نمو مؤسستك', 'نص عربي قديم') } }] };
+  assert.equal(patch(old).content.sections[0].data.lead.en, 'AI in your organization’s growth');
   assert.equal(translate('نص لا نعرفه'), null);
   assert.equal(translate('Already English'), null);
 });
