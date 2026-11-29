@@ -64,6 +64,8 @@ test('each page shows only its own sections, with breadcrumbs, its own title and
       for (const s of v.sections) assert.ok(ids.has(s.key), `${p}: ${s.type}`);
       assert.equal(v.base.nav.current, p);
       if (p === 'home') assert.equal(v.crumbs.length, 0);
+      // the grant sits under the accelerator (Nov 29, 2026): Home › المسرّعة الذكية › المنحة
+      else if (p === 'grant') { assert.equal(v.crumbs.length, 3); assert.equal(v.crumbs[1].href, `/${lang}/accelerator/`); }
       else assert.equal(v.crumbs.length, 2);
       if (p !== 'home') assert.ok(v.seo.title, p); // home uses the site's own title
     }

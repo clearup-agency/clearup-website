@@ -235,7 +235,7 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
   const links: Record<string, string> = {
     home: pagePath(lang, 'home'), services: pagePath(lang, 'services'), work: pagePath(lang, 'work'),
     about: pagePath(lang, 'about'), contact: pagePath(lang, 'contact'), book: (base as any).nav.ctaHref,
-    sectors: pagePath(lang, 'sectors'), accelerator: pagePath(lang, 'accelerator'), assessment: pagePath(lang, 'assessment'),
+    sectors: pagePath(lang, 'sectors'), accelerator: pagePath(lang, 'accelerator'), grant: pagePath(lang, 'grant'), assessment: pagePath(lang, 'assessment'),
   };
   // «احجز مكالمة وضوح» opens the booking form (Mohamed, Nov 9, 2026): a booking link that points at the Contact
   // page lands on its form (#book), wherever the button is — header, hero, bands, footer, phone bar, chat
@@ -315,7 +315,10 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
   const navF = (p: string) => { const i = ((base as any).nav.links as { page: string | null }[]).findIndex((l) => l.page === p); return i >= 0 ? `s:navLinks.${i}.label` : undefined; };
   const crumbs: Crumb[] = page === 'home' && !caseView ? [] : [
     { label: navLabel('home') || s.homeLabel || NEW_COPY.crumbsHome[lang], href: links.home, f: navF('home') ?? 's:homeLabel' },
-    ...(caseView ? [{ label: navLabel('work'), href: links.work, f: navF('work') }, { label: pageTitle, rec: caseView.key }] : [{ label: pageTitle, f: navF(page) }]),
+    ...(caseView ? [{ label: navLabel('work'), href: links.work, f: navF('work') }, { label: pageTitle, rec: caseView.key }]
+      // the grant sits under the accelerator (Nov 29, 2026): Home › المسرّعة الذكية › منحة العقل الذكي
+      : page === 'grant' ? [{ label: navLabel('accelerator'), href: links.accelerator, f: navF('accelerator') }, { label: pageTitle }]
+      : [{ label: pageTitle, f: navF(page) }]),
   ];
   const pm = (s.pageMeta ?? {})[page] ?? {};
   const cs = caseView?.data?.seo ?? {};

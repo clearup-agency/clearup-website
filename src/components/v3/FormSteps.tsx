@@ -12,18 +12,21 @@ import { Ph } from './Blocks';
    (?focus=المالية from «حوّل هذا القسم») pre-selects the matching option. */
 
 type Field = { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'select' | 'radio' | 'checks' | 'textarea'; options?: string[]; required?: boolean; prefill?: string; half?: boolean };
-type Step = { t: string; fields: Field[] };
+type Step = { t: string; fields: Field[]; gate?: boolean };
 type Data = {
   anchor?: string; kicker?: string; title?: string; lead?: string; heading?: 'h1' | 'h2';
   aside?: { t?: string; items?: string[]; fit?: string; fitTitle?: string };
   steps?: Step[]; labels?: { next?: string; back?: string; step?: string; of?: string; required?: string };
   submit?: string; success?: string; successLink?: { label?: string; href?: string }; previewNote?: string;
+  /** a «شروط» step (gate): «لا» (a choice field's second option) ends the form with this message (Nov 29, 2026: the grant) */
+  gateFail?: string; gateLink?: { label?: string; href?: string };
 };
 
 export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
   const steps = (s.steps ?? []).filter((x) => x && x.fields?.length);
   const [at, setAt] = useState(0);
   const [sent, setSent] = useState(false);
+  const [gated, setGated] = useState(false);
   const [err, setErr] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const lb = s.labels ?? {};
@@ -66,6 +69,14 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
   const next = () => {
     if (!stepOk()) { setErr(true); return; }
     setErr(false);
+    // a yes/no conditions step: any «لا» (the second option of a choice field) means the organization doesn't qualify
+    if (steps[at].gate) {
+      const root = form.current?.querySelector<HTMLElement>(`[data-step="${at}"]`);
+      const no = steps[at].fields.some((f) => (f.type === 'radio' || f.type === 'select') && f.options?.[1] != null
+        && Array.from(root?.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${f.name}"]`) ?? [])
+          .some((e) => (e instanceof HTMLInputElement ? e.checked : true) && e.value === f.options![1]));
+      if (no) { setGated(true); return; }
+    }
     if (at + 1 < steps.length) setAt(at + 1);
     else setSent(true);
   };
@@ -86,6 +97,14 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
           ) : null}
         </div>
         <div className="vfs__card">
+          {/* the «لا» message sits over the form, which stays mounted (hidden) so «رجوع» keeps the answers */}
+          {gated && !sent && (
+            <div className="vfs__ok vfs__ok--gate" role="status">
+              <p>{s.gateFail}</p>
+              {s.gateLink?.label && <a className="link link--light" href={s.gateLink.href ? (s.gateLink.href.startsWith('/') ? `/${lang}${s.gateLink.href}` : s.gateLink.href) : '#'}>{s.gateLink.label}<Arrow /></a>}
+              <button type="button" className="vfs__back" onClick={() => setGated(false)}>{lb.back}</button>
+            </div>
+          )}
           {sent ? (
             <div className="vfs__ok" role="status">
               <span className="vfs__tick" aria-hidden="true">✓</span>
@@ -93,7 +112,7 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
               {s.successLink?.label && <a className="link link--light" href={s.successLink.href ? `/${lang}${s.successLink.href}` : '#'}>{s.successLink.label}<Arrow /></a>}
             </div>
           ) : (
-            <form ref={form} onSubmit={(e) => { e.preventDefault(); next(); }} noValidate>
+            <form ref={form} onSubmit={(e) => { e.preventDefault(); next(); }} noValidate style={gated ? { display: 'none' } : undefined}>
               <div className="vfs__prog">
                 <p>{lb.step} {at + 1} {lb.of} {steps.length} · <b>{steps[at]?.t}</b></p>
                 <ol aria-hidden="true">{steps.map((_, i) => <li key={i} className={i <= at ? 'is-on' : ''} />)}</ol>

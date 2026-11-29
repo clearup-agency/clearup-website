@@ -46,6 +46,8 @@ export async function siteMetadata(lang: Lang, page: PageId, caseSlug?: string):
 export default async function SitePage({ lang, page, caseSlug }: { lang: Lang; page: PageId; caseSlug?: string }) {
   const view = await siteView(lang, page, caseSlug);
   if (caseSlug && !view.caseView) notFound();
+  // the grant page (Nov 29, 2026) is a 404 until its sections exist (scripts/content-nov29.mjs, or added in the admin)
+  if (page === 'grant' && !view.sections.length) notFound();
   return (
     <>
       <script
