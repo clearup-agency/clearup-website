@@ -8,6 +8,7 @@ import CtaBand from '../pages/CtaBand';
 import { FaqList } from '../Faq';
 import { Arrow } from '../Mark';
 import { Ph } from './Blocks';
+import DeptHeroFx from './DeptHeroFx';
 
 /* One «الحلول» department as its own page (Nov 29, 2026 — the GEO brief): everything is in the server HTML (no
    tabs that hide text, the FAQ answers inside <details>), one H1, then H2 → H3 in order. Built from
@@ -47,19 +48,17 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d
         </ul>
       </nav>
 
-      <section className="lhead dpage__head">
-        <div className="wrap">
+      <section className="dpage__hero">
+        <DeptHeroFx />
+        <div className="wrap dpage__hero-in">
           <p className="kicker"><span className="sq" aria-hidden="true" />{t('badge')} {deptNo(d)} · {name}</p>
-          <h1 className="lhead__t">{d.h1[lang]}</h1>
-          <div className="dpage__summary">
-            <p className="dpage__summary-k">{t('summaryLabel')}</p>
-            <p>{d.summary[lang]}</p>
-          </div>
-          <div className="cta-row lhead__cta">
+          <h1 className="dpage__t">{d.h1[lang]}</h1>
+          <p className="dpage__sum">{d.summary[lang]}</p>
+          <div className="cta-row dpage__cta">
             <a className="btn btn--lg" href={transform}>{t('transform')}<span className="btn__ic" aria-hidden="true"><Arrow /></span></a>
             <a className="btn btn--lg btn--ghost" href={book}>{t('book')}</a>
           </div>
-          <p className="lhead__note">{t('byline')} <time dateTime={d.updatedAt}>{dateText}</time></p>
+          <p className="dpage__note">{t('byline')} <time dateTime={d.updatedAt}>{dateText}</time></p>
         </div>
       </section>
 
