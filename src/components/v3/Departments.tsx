@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import SectionHead from '../SectionHead';
 import { Arrow } from '../Mark';
 import { Ph, vhref } from './Blocks';
+import { DEPT_COPY, deptByName } from '@/content/departments';
 
 /* «نحوّل أقسام مؤسستك بالذكاء الاصطناعي، قسماً بقسم» — the five departments as tabs instead of a table: pick a
    department, see its «before» next to its «after» (the expected output), the programmes that get it there and
@@ -19,6 +20,8 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
   const d = items[at] ?? items[0];
   const lb = s.labels ?? {};
   const href = vhref(`${s.href || '/contact/'}?focus=${encodeURIComponent(d.name)}#book`, lang);
+  // Nov 29, 2026: each department has its own page (/programs/<slug>/) — «اقرأ المزيد عن قسم …» in its tab
+  const page = deptByName(d.name);
   return (
     <section className="vdept section" id={s.anchor || 'dept'}>
       <div className="wrap">
@@ -52,6 +55,11 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
             {d.programs?.length ? (
               <p className="vdept__progs"><em>{lb.programs}</em>{d.programs.map((p) => <span key={p}>{p}</span>)}</p>
             ) : <span />}
+            {page && (
+              <a className="link vdept__more" href={`/${lang}/programs/${page.slug}/`}>
+                {DEPT_COPY.readMore[lang].replace('{name}', page.name[lang])}<Arrow />
+              </a>
+            )}
             <div className="vdept__end">
               <div className="vdept__step">
                 <button type="button" aria-label={lb.prev} disabled={at === 0} onClick={() => setAt(at - 1)}>{lang === 'ar' ? '→' : '←'}</button>
