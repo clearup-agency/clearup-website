@@ -63,3 +63,12 @@ test('an edit in the admin shows on the page, the rest stays; hiding the section
   assert.equal(withOverride(d, edited).h1.en, d.h1.en);
   assert.equal(withOverride(d, edited).h1.ar, 'عنوان');
 });
+
+test('home products band goes light once and never overrides an admin colour', async () => {
+  const m = await import('../scripts/content-nov29.mjs');
+  const mk = (design) => ({ settings: {}, sections: [{ id: 'p', page: 'home', type: 'productsSection', data: { design } }] });
+  const a = m.patch(mk({ tone: 'dark' })).content.sections[0].data.design;
+  assert.deepEqual(a, { tone: 'light', bg: '#F6F3FA' });
+  const b = m.patch(mk({ tone: 'dark', bg: '#112233' })).content.sections[0].data.design;
+  assert.equal(b.tone, 'dark');
+});

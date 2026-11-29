@@ -457,6 +457,16 @@ export function patch(content, depts = [], rowData = null) {
     changes.push({ where: 'services', field: 'departmentPage ' + d.slug, from: null, to: 'new section «صفحة قسم»: ' + d.name.ar });
   }
 
+  // 6c. home: «نماذج حيّة بنيناها…» (productsSection) sat dark right under the dark client-opinions band — the user asked
+  //     (Nov 29, 9:46 PM) for a light background there. Light band with a faint brand-purple tint; only while it is still the
+  //     dark band with no colour of its own (an admin choice is never overwritten).
+  for (const s of c.sections.filter((x) => x.type === 'productsSection' && (x.page || 'home') === 'home')) {
+    const d = s.data?.design && typeof s.data.design === 'object' ? s.data.design : {};
+    if (d.tone !== 'dark' || d.bg) continue;
+    s.data.design = { ...d, tone: 'light', bg: '#F6F3FA' };
+    changes.push({ where: where(s), field: 'design', from: 'tone dark', to: 'tone light, bg #F6F3FA' });
+  }
+
   // 7. English for everything else
   english(c.settings, 'settings', changes, missing);
   for (const s of c.sections) english(s.data, where(s), changes, missing);
