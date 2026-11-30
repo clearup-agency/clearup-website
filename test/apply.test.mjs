@@ -152,3 +152,15 @@ test('menu: «الحلول» gains the five department pages when the DB saved n
     assert.ok(item.children.every((c) => c.href.startsWith(`/${lang}/programs/`)), 'department URLs (' + lang + ')');
   }
 });
+
+test('email-only (no store): success only when Resend accepts; failure or missing config is an error', async () => {
+  const env = { RESEND_API_KEY: 're_x', CONTACT_TO: 'team@example.com' };
+  const sent = [];
+  const send = async (url, init) => { sent.push(init); return { ok: true, status: 200, text: async () => '{}' }; };
+  const ok = await A.handleApply(good, { ip: '9.9.9.1', env, store: null, log: () => {}, now: Date.now(), fetchImpl: send });
+  assert.equal(ok.status, 200); assert.equal(sent.length, 1);
+  const bad = await A.handleApply(good, { ip: '9.9.9.2', env, store: null, log: () => {}, now: Date.now(), fetchImpl: async () => ({ ok: false, status: 500, text: async () => '' }) });
+  assert.equal(bad.status, 502); assert.equal(bad.body.reason, 'send_failed');
+  const none = await A.handleApply(good, { ip: '9.9.9.3', env: {}, store: null, log: () => {}, now: Date.now(), fetchImpl: send });
+  assert.equal(none.status, 503); assert.equal(sent.length, 1);
+});
