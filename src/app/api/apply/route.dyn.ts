@@ -6,7 +6,7 @@ import { pgIntakeStore } from '@/lib/apply-pg';
 
 /* POST /api/apply — the stepped forms (the grant's «استمارة التقديم», the accelerator's): stored first in
    the preview database (src/lib/apply-pg.ts), then emailed when Resend is configured (src/lib/apply.ts).
-   Without a database there is no durable storage, so the route refuses rather than lose a submission.
+   Without INTAKE_DATABASE_URL it is email-only: sent through Resend, success only if Resend accepted it.
    The receiving address is read from the published site settings — one small query per application sent
    (never per page view) — else env CONTACT_TO. */
 
@@ -40,10 +40,11 @@ export async function POST(req: Request) {
   const len = Number(req.headers.get('content-length') ?? 0);
   if (len > 40_000) return NextResponse.json({ ok: false, reason: 'invalid' }, { status: 413, headers });
   const body = await req.json().catch(() => null);
-  // The dedicated intake connection is the only store; without it the route refuses rather than lose a submission.
-  if (!(process.env.INTAKE_DATABASE_URL ?? '').trim()) return NextResponse.json({ ok: false, reason: 'store_failed' }, { status: 503, headers });
+  // With the dedicated intake database (INTAKE_DATABASE_URL) every application is stored first. Without it the
+  // route runs email-only: success is returned only when Resend accepted the email (see src/lib/apply.ts).
+  const store = (process.env.INTAKE_DATABASE_URL ?? '').trim() ? pgIntakeStore() : null;
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'anon';
   const contactTo = await receivingAddress();
-  const r = await handleApply(body, { ip, env: process.env, contactTo, store: pgIntakeStore() });
+  const r = await handleApply(body, { ip, env: process.env, contactTo, store });
   return NextResponse.json(r.body, { status: r.status, headers });
 }
