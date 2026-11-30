@@ -280,7 +280,6 @@ function formData() {
     gateFail: T('شكراً لاهتمامكم. شروط هذه الدورة لا تنطبق على مؤسستكم الآن، ويسعدنا أن نبدأ معكم بجلسة تشخيص مجانية',
       'Thank you for your interest. This round’s conditions don’t fit your organization yet, and we’d be glad to start with a free diagnosis session'),
     gateLink: { label: L('احجز جلسة التشخيص المجانية', 'Book the free diagnosis session'), href: '/contact/#book' },
-    previewNote: L('نسخة معاينة: النموذج لا يرسل شيئاً بعد', 'Preview: the form doesn’t send anything yet'),
   };
 }
 
