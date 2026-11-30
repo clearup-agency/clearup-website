@@ -122,7 +122,8 @@ export type ApplyResult =
   | { status: 200; body: { ok: true } }
   | { status: 400; body: { ok: false; reason: 'invalid' } }
   | { status: 429; body: { ok: false; reason: 'rate' } }
-  | { status: 503; body: { ok: false; reason: 'store_failed' } };
+  | { status: 503; body: { ok: false; reason: 'store_failed' } }
+  | { status: 502; body: { ok: false; reason: 'send_failed' } };
 
 type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>;
 type Log = (msg: string, data?: Record<string, unknown>) => void;
@@ -137,7 +138,7 @@ export function applyRef(v: ApplyInput): string {
  *  write comes first so a submission is never lost when the email step is off or failing; logs name the
  *  reference and the reason codes only — never the applicant's answers. */
 export async function handleApply(body: unknown, ctx: {
-  ip: string; env: Record<string, string | undefined>; contactTo?: string; store: IntakeStore;
+  ip: string; env: Record<string, string | undefined>; contactTo?: string; store?: IntakeStore | null;
   fetchImpl?: Fetch; now?: number; log?: Log;
 }): Promise<ApplyResult> {
   const log: Log = ctx.log ?? ((m, d) => console.error('[apply] ' + m, d ? JSON.stringify(d) : ''));
@@ -154,6 +155,20 @@ export async function handleApply(body: unknown, ctx: {
   const v = c.value;
   const ipHash = hash((ctx.env.INTAKE_SALT ?? 'cu-preview') + '|' + ctx.ip);
   const ref = applyRef(v);
+  // EMAIL-ONLY mode: no intake database is configured, so there is nothing to store. The application is
+  // emailed through Resend and the visitor is told "sent" ONLY when Resend accepted it; any failure (or a
+  // missing key/address) is an error the form shows, so the applicant can retry instead of losing it.
+  if (!ctx.store) {
+    if (!emailOnlyAllow(ipHash, now)) { log('rate limited (email-only)', { ref, form: v.form }); return { status: 429, body: { ok: false, reason: 'rate' } }; }
+    const to0 = [ctx.contactTo, ctx.env.CONTACT_TO].map((x) => (x ?? '').trim()).find((x) => isEmail(x));
+    const key0 = ctx.env.RESEND_API_KEY?.trim();
+    if (!to0 || !key0) { log('email-only: not configured (NOT delivered)', { ref, form: v.form, missing: !key0 ? 'RESEND_API_KEY' : 'receiving address' }); return { status: 503, body: { ok: false, reason: 'store_failed' } }; }
+    const m0 = buildApplyEmail(v, { when: new Date(now) });
+    const r0 = await sendViaResend({ apiKey: key0, from: ctx.env.CONTACT_FROM?.trim() || DEFAULT_FROM, to: to0, replyTo: applicantOf(v.fields).email, mail: m0, idempotencyKey: ref, fetchImpl: ctx.fetchImpl, baseUrl: ctx.env.RESEND_BASE_URL || undefined });
+    if (!r0.ok) { log('email-only: send failed (NOT delivered)', { ref, form: v.form, resendStatus: r0.status }); return { status: 502, body: { ok: false, reason: 'send_failed' } }; }
+    log('email-only: delivered', { ref, form: v.form });
+    return { status: 200, body: { ok: true } };
+  }
   // ONE atomic step: the store checks the limits and inserts together, so concurrent submissions can't slip
   // past each other — 'rate' means over a limit (nothing stored), 'dup' means this exact application exists.
   let ins: 'new' | 'dup' | 'rate';
@@ -194,6 +209,16 @@ export async function handleApply(body: unknown, ctx: {
   if (!r.ok) log('stored, email failed (NOT delivered)', { ref, form: v.form, resendStatus: r.status });
   else log('stored and delivered', { ref, form: v.form });
   return { status: 200, body: { ok: true } };
+}
+
+/* Best-effort limit for email-only mode (no database to count in): per server instance, 3 per visitor per hour. */
+const emailOnlyHits = new Map<string, number[]>();
+function emailOnlyAllow(ipHash: string, now: number): boolean {
+  const recent = (emailOnlyHits.get(ipHash) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= RATE.perHour) { emailOnlyHits.set(ipHash, recent); return false; }
+  recent.push(now); emailOnlyHits.set(ipHash, recent);
+  if (emailOnlyHits.size > 5000) emailOnlyHits.clear();
+  return true;
 }
 
 function hash(s: string): string {
