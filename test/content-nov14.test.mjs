@@ -41,8 +41,8 @@ test('a headline the admin rewrote afterwards is kept', () => {
   assert.equal(patch(b).content.sections[0].data.title[0].ar, 'عنوان كتبه الأدمن');
 });
 
-test('retired: Netlify no longer runs it (Nov 16), and a later hero paragraph is never overwritten', () => {
-  assert.match(readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8'), /command = "npm run build"/);
+test('retired: Netlify runs content-nov14 no more (Nov 16; only content-nov29 behind CONTENT_MIGRATE=1), and a later hero paragraph is never overwritten', () => {
+  assert.match(readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8'), /npm run build'/);
   const c = before(); c.sections[0].data.lead = T('نعمل مع المؤسسات التنموية والإنسانية…');
   assert.equal(patch(c).content.sections[0].data.lead.ar, 'نعمل مع المؤسسات التنموية والإنسانية…');
 });

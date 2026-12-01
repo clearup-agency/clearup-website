@@ -9,7 +9,7 @@ import { polishContent } from './polish';
    Case studies («أعمالنا»): one row each on the pseudo-page "cases", type caseStudy; each is a page at
    /<lang>/work/<slug>/ and a card on the Work page (and on Home when «مميّزة»). */
 
-export const PAGE_IDS = ['home', 'services', 'work', 'about', 'contact', 'sectors', 'accelerator', 'assessment', 'sector-development', 'sector-education', 'sector-relief', 'sector-health'] as const;
+export const PAGE_IDS = ['home', 'services', 'work', 'about', 'contact', 'sectors', 'accelerator', 'grant', 'assessment', 'sector-development', 'sector-education', 'sector-relief', 'sector-health'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 export const CASES = 'cases';
 export const CASE_TYPE = 'caseStudy';
@@ -27,6 +27,8 @@ export const PAGE_INFO: Record<PageId | 'cases', { title: string; slug: string }
   'sector-relief': { title: 'المؤسسات الإغاثية', slug: 'sectors/relief' },
   'sector-health': { title: 'المؤسسات الصحية', slug: 'sectors/health' },
   accelerator: { title: 'المسرّعة الذكية', slug: 'accelerator' },
+  // Nov 29, 2026: «منحة العقل الذكي» — the accelerator's grant as its own landing page, under the accelerator
+  grant: { title: 'منحة العقل الذكي', slug: 'accelerator/grant' },
   assessment: { title: 'المشخّص الذكي', slug: 'assessment' },
   cases: { title: 'قصص العملاء', slug: 'work' },
 };
@@ -118,7 +120,7 @@ const row = (page: string, type: string, data: Record<string, unknown>, id?: str
 /** New wording this module writes (navigation, page headings, microcopy) — listed in the report as [CONFIRM]. */
 export const NEW_COPY = {
   nav: { home: ls('الرئيسية', 'Home'), services: ls('الخدمات والنظام', 'Services & System'), work: ls('أعمالنا', 'Our work'), about: ls('من نحن', 'About'), contact: ls('جلسة تشخيص مجانية', 'Free diagnosis session'),
-    sectors: ls('القطاعات', 'Sectors'), accelerator: ls('المسرّعة الذكية', 'AI Accelerator'), assessment: ls('المشخّص الذكي', 'Readiness assessment'),
+    sectors: ls('القطاعات', 'Sectors'), accelerator: ls('المسرّعة الذكية', 'AI Accelerator'), grant: ls('منحة العقل الذكي', 'Smart Brain Grant'), assessment: ls('المشخّص الذكي', 'Readiness assessment'),
     'sector-development': ls('المؤسسات التنموية', 'Development organizations'), 'sector-education': ls('المؤسسات التعليمية والمدارس', 'Schools & education'),
     'sector-relief': ls('المؤسسات الإغاثية', 'Relief organizations'), 'sector-health': ls('المؤسسات الصحية', 'Health organizations') },
   crumbsHome: ls('الرئيسية', 'Home'),
