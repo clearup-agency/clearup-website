@@ -244,9 +244,13 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
   // a children list saved in the admin («القائمة») always wins over this default.
   {
     const navLinks = (base as any).nav.links as { href: string; label: string; page: string | null; children?: { href: string; label: string }[] }[];
-    const deptKids = allDepartments(DEPARTMENTS, all).map((d) => ({ href: `/${lang}/programs/${d.slug}/`, label: d.name[lang] as string }));
+    const deptKids = allDepartments(DEPARTMENTS, all).map((d) => ({ href: `/${lang}/programs/${d.slug}/`, label: d.name[lang] as string, line: (d.programs[0]?.line?.[lang] as string) || '' }));
     const prog = navLinks.find((l) => l.page === 'services');
-    if (prog) { if (!prog.children?.length) prog.children = deptKids; }
+    if (prog) {
+      if (!prog.children?.length) prog.children = deptKids;
+      // Dec 7, 2026 (approved board 6): under «التحول بالذكاء الاصطناعي» the menu shows its six departments
+      else for (const k of prog.children as { href: string; kids?: typeof deptKids }[]) if (/\/ai-transformation\/?$/.test(k.href) && !k.kids) k.kids = deptKids;
+    }
     else navLinks.splice(1, 0, { href: pagePath(lang, 'services'), label: DEPT_COPY.solutions[lang] as string, page: 'services', children: deptKids });
   }
   // «احجز مكالمة وضوح» opens the booking form (Mohamed, Nov 9, 2026): a booking link that points at the Contact

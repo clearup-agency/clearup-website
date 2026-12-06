@@ -4292,6 +4292,43 @@
           "title": "سطر صغير تحت الأزرار",
           "type": "localeString",
           "group": "content"
+        },
+        {
+          "name": "motif",
+          "title": "رسمة بجانب العنوان",
+          "type": "string",
+          "options": {
+            "list": [
+              {
+                "title": "بدون",
+                "value": ""
+              },
+              {
+                "title": "شبكة نقاط (الذكاء الاصطناعي)",
+                "value": "network"
+              },
+              {
+                "title": "شاشات هاتف (التواجد الرقمي)",
+                "value": "phone"
+              },
+              {
+                "title": "مسارات (التدريب)",
+                "value": "path"
+              },
+              {
+                "title": "ملاحظات لاصقة (الابتكار)",
+                "value": "notes"
+              }
+            ]
+          },
+          "group": "settings"
+        },
+        {
+          "name": "deptChips",
+          "title": "يعرض روابط الأقسام الستة",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings"
         }
       ]
     },
@@ -4346,7 +4383,7 @@
         },
         {
           "name": "variant",
-          "title": "شكل البطاقات",
+          "title": "شكل العرض",
           "type": "string",
           "group": "content",
           "options": {
@@ -4380,9 +4417,66 @@
               {
                 "title": "مسارات متدرجة",
                 "value": "track"
+              },
+              {
+                "title": "قائمة بعنوان ثابت",
+                "value": "sticky"
+              },
+              {
+                "title": "صفوف تُفتح",
+                "value": "rows"
+              },
+              {
+                "title": "خط زمني",
+                "value": "timeline"
+              },
+              {
+                "title": "بينتو",
+                "value": "bento"
+              },
+              {
+                "title": "معرض يُسحب",
+                "value": "carousel"
+              },
+              {
+                "title": "جملة كبيرة + أدلة",
+                "value": "statement"
+              },
+              {
+                "title": "نص كبير (شريط داكن)",
+                "value": "big"
+              },
+              {
+                "title": "صورة ونص بالتناوب",
+                "value": "zigzag"
+              },
+              {
+                "title": "شبكة إنستغرام",
+                "value": "insta"
+              },
+              {
+                "title": "فحص ذاتي (نعم/لا)",
+                "value": "quiz"
+              },
+              {
+                "title": "خريطة مسارات",
+                "value": "metro"
+              },
+              {
+                "title": "خطة أسبوعية",
+                "value": "gantt"
+              },
+              {
+                "title": "حاسبة دعم",
+                "value": "calc"
+              },
+              {
+                "title": "صفوف الخدمات (صفحة الخدمات)",
+                "value": "services"
               }
             ]
-          }
+          },
+          "description": "نفس البطاقات بطرق عرض مختلفة. لا تكرر الشكل نفسه في قسمين متتاليين."
         },
         {
           "name": "min",
@@ -4397,6 +4491,199 @@
           "type": "boolean",
           "initialValue": false,
           "group": "settings"
+        },
+        {
+          "name": "marker",
+          "title": "علامة القائمة (للقائمة بعنوان ثابت)",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "layout": "radio",
+            "list": [
+              {
+                "title": "صح",
+                "value": "check"
+              },
+              {
+                "title": "أرقام",
+                "value": "number"
+              }
+            ]
+          }
+        },
+        {
+          "name": "weeks",
+          "title": "عدد الأسابيع (للخطة الأسبوعية)",
+          "type": "number",
+          "group": "settings",
+          "description": "فارغ = 12"
+        },
+        {
+          "name": "quiz",
+          "title": "نصوص الفحص الذاتي",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "yes",
+              "title": "نص «نعم»",
+              "type": "localeString"
+            },
+            {
+              "name": "no",
+              "title": "نص «لا»",
+              "type": "localeString"
+            },
+            {
+              "name": "score",
+              "title": "النتيجة",
+              "type": "localeString",
+              "description": "{ok} = عدد «نعم»، {total} = عدد الأسئلة"
+            },
+            {
+              "name": "start",
+              "title": "قبل الإجابة",
+              "type": "localeString"
+            },
+            {
+              "name": "all",
+              "title": "إذا كانت كل الإجابات نعم",
+              "type": "localeString"
+            },
+            {
+              "name": "some",
+              "title": "أثناء الإجابة",
+              "type": "localeString"
+            },
+            {
+              "name": "miss",
+              "title": "إذا كانت إحدى الإجابات لا",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "seats",
+          "title": "المقاعد (تحت الفحص الذاتي)",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "n",
+              "title": "عدد المقاعد",
+              "type": "number"
+            },
+            {
+              "name": "reserve",
+              "title": "مقاعد احتياط",
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "title": "النص بجانبها",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "plan",
+          "title": "نصوص «خطة تعلمك» (لخريطة المسارات)",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "label",
+              "title": "العنوان",
+              "type": "localeString"
+            },
+            {
+              "name": "count",
+              "title": "العدد",
+              "type": "localeString",
+              "description": "{n} = عدد المسارات المختارة"
+            },
+            {
+              "name": "empty",
+              "title": "قبل الاختيار",
+              "type": "localeString"
+            },
+            {
+              "name": "hint",
+              "title": "تلميح فوق الخطة",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "calc",
+          "title": "حاسبة الدعم",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "total",
+              "title": "المبلغ الكامل",
+              "type": "number"
+            },
+            {
+              "name": "units",
+              "title": "عدد المستفيدين",
+              "type": "number"
+            },
+            {
+              "name": "amounts",
+              "title": "المبالغ للاختيار",
+              "type": "array",
+              "of": [
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            {
+              "name": "currency",
+              "title": "رمز العملة",
+              "type": "string"
+            },
+            {
+              "name": "hours",
+              "title": "الساعات لكل مستفيد",
+              "type": "string"
+            },
+            {
+              "name": "pickLabel",
+              "title": "عنوان المبالغ",
+              "type": "localeString"
+            },
+            {
+              "name": "line",
+              "title": "السطر تحت الرقم",
+              "type": "localeString",
+              "description": "{n} {units} {amount} {per} {total} {hours}"
+            },
+            {
+              "name": "math",
+              "title": "سطر الحساب",
+              "type": "localeString"
+            },
+            {
+              "name": "funded",
+              "title": "وسم «مموّلة»",
+              "type": "localeString"
+            },
+            {
+              "name": "waiting",
+              "title": "وسم «بانتظار»",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "deptsLabel",
+          "title": "زر الأقسام (صفوف الخدمات)",
+          "type": "localeString",
+          "group": "content",
+          "description": "فارغ = «الأقسام الستة»"
         },
         {
           "name": "items",
@@ -4427,6 +4714,26 @@
                   "name": "d",
                   "title": "النص",
                   "type": "localeText"
+                },
+                {
+                  "name": "image",
+                  "title": "صورة (لمعرض الصور / الصورة والنص / إنستغرام)",
+                  "type": "image",
+                  "options": {
+                    "compress": "story"
+                  }
+                },
+                {
+                  "name": "group",
+                  "title": "الخط (لخريطة المسارات)",
+                  "type": "localeString",
+                  "description": "البطاقات التي لها نفس الخط تظهر على نفس الخط."
+                },
+                {
+                  "name": "weeks",
+                  "title": "الأسابيع (للخطة الأسبوعية)",
+                  "type": "string",
+                  "description": "مثل 3-5 أو 7"
                 },
                 {
                   "name": "rows",
@@ -4510,6 +4817,12 @@
                   "title": "معرّف البطاقة (رابط #)",
                   "type": "string",
                   "description": "اسم إنجليزي بدون مسافات"
+                },
+                {
+                  "name": "depts",
+                  "title": "يعرض الأقسام الستة تحته (صفوف الخدمات)",
+                  "type": "boolean",
+                  "initialValue": false
                 }
               ]
             }
@@ -6098,7 +6411,7 @@
     },
     {
       "name": "videoSection",
-      "title": "فيديو (إنستغرام / يوتيوب / درايف)",
+      "title": "فيديو (ملف / إنستغرام / يوتيوب / درايف)",
       "type": "object",
       "groups": [
         {
@@ -6146,6 +6459,24 @@
           }
         },
         {
+          "name": "shape",
+          "title": "شكل الفيديوهات",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "list": [
+              {
+                "title": "طولي 9:16 (ريلز)",
+                "value": "tall"
+              },
+              {
+                "title": "عريض 16:9",
+                "value": "wide"
+              }
+            ]
+          }
+        },
+        {
           "name": "eyebrow",
           "title": "العنوان الصغير",
           "type": "localeString",
@@ -6174,7 +6505,7 @@
           "title": "الفيديوهات",
           "type": "array",
           "group": "content",
-          "description": "الصق رابط إنستغرام أو يوتيوب أو Google Drive. فيديو بلا رابط لا يظهر للزوار.",
+          "description": "ارفع ملف الفيديو (أو الصق رابط Drive / إنستغرام واضغط «استيراد» لنسخه إلى الموقع)، أو اترك الرابط فقط فيُشغَّل من مصدره داخل الصفحة. فيديو بلا ملف ولا رابط لا يظهر.",
           "of": [
             {
               "name": "video",
@@ -6182,8 +6513,31 @@
               "type": "object",
               "fields": [
                 {
+                  "name": "file",
+                  "title": "ملف الفيديو (mp4)",
+                  "type": "file",
+                  "options": {
+                    "accept": "video/mp4",
+                    "compress": "story"
+                  }
+                },
+                {
                   "name": "link",
-                  "title": "رابط الفيديو",
+                  "title": "أو رابط الفيديو (إنستغرام / يوتيوب / Drive)",
+                  "type": "string"
+                },
+                {
+                  "name": "cover",
+                  "title": "صورة الغلاف",
+                  "type": "image",
+                  "options": {
+                    "compress": "story"
+                  },
+                  "description": "إنستغرام لا يعطي غلافاً: ارفع صورة، وإلا يظهر غلاف كلير أب."
+                },
+                {
+                  "name": "dur",
+                  "title": "المدة (مثل 1:45)",
                   "type": "string"
                 },
                 {
@@ -6195,11 +6549,6 @@
                   "name": "d",
                   "title": "سطر تحته",
                   "type": "localeText"
-                },
-                {
-                  "name": "watch",
-                  "title": "نص رابط المشاهدة (اختياري)",
-                  "type": "localeString"
                 }
               ]
             }

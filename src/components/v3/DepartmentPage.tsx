@@ -1,6 +1,7 @@
 import type { Lang } from '@/content';
 import type { L } from '@/content/departments';
 import type { Dict } from '@/lib/dict';
+import type { Raw } from '@/lib/view';
 import { DEPARTMENTS, DEPT_COPY, DEPT_SECTORS, type Dept } from '@/content/departments';
 import { deptNo, deptPath, shownQuote, shownStat, tx, withName } from '@/lib/departments';
 import { pagePath } from '@/lib/pages';
@@ -8,16 +9,21 @@ import Crumbs from '../pages/Crumbs';
 import CtaBand from '../pages/CtaBand';
 import { FaqList } from '../Faq';
 import { Arrow } from '../Mark';
-import { Ph } from './Blocks';
+import { Ph } from './Ph';
 import DeptHeroFx from './DeptHeroFx';
+import AiLevels from './AiLevels';
 
 /* One «الحلول» department as its own page (Nov 29, 2026 — the GEO brief): everything is in the server HTML (no
    tabs that hide text, the FAQ answers inside <details>), one H1, then H2 → H3 in order. Built from
-   src/content/departments.ts; the site's own pieces and styles (breadcrumbs, the before → after box, cards,
-   the FAQ, the closing band). A «[…]» is a fact not received yet: shown as a striped «to fill» chip, except the
-   figure and the quote, which wait (with their whole «results» block) until they are real. */
+   src/content/departments.ts. A «[…]» is a fact not received yet: shown as a striped «to fill» chip, except the
+   figure and the quote, which wait (with their whole «results» block) until they are real.
+   Dec 7, 2026 (approved board 8 — one structure for the six pages): the strip of departments 01–06 above the hero;
+   before → after across the whole width; the problems as plain rows; NEW «أين يقف قسمك؟» = the AI page's removal
+   test opened on this department (when it has that department); the steps as a timeline; the figure and quote on a
+   dark band; the linked programmes as rows; who it suits; the questions; NEW «القسم التالي»; the closing band.
+   The bands alternate white / light purple / dark, with the site's one section spacing. */
 
-export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d: Dept; lang: Lang; base: Dict; all?: Dept[] }) {
+export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, levels }: { d: Dept; lang: Lang; base: Dict; all?: Dept[]; levels?: Raw | null }) {
   const cp = (k: keyof typeof DEPT_COPY) => (d.copy as Record<string, L> | undefined)?.[k] ?? DEPT_COPY[k];
   const t = (k: keyof typeof DEPT_COPY) => tx(cp(k), lang);
   const n = (k: keyof typeof DEPT_COPY) => withName(cp(k), lang, d);
@@ -29,6 +35,10 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d
   const quote = shownQuote(d);
   const date = new Date(d.updatedAt + 'T12:00:00Z');
   const dateText = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+  const at = all.findIndex((x) => x.slug === d.slug);
+  const next = all.length > 1 ? all[(at + 1) % all.length] : null;
+  const hasLevels = !!levels && Array.isArray(levels.depts) && (levels.depts as Raw[]).some((x) => x && x.slug === d.slug);
+  const ar = lang === 'ar';
   return (
     <>
       <Crumbs items={[
@@ -37,7 +47,7 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d
         { label: name },
       ]} />
 
-      {/* the five departments: real links, the current one marked */}
+      {/* the six departments: real links, the current one marked */}
       <nav className="wrap dpage__tabs" aria-label={t('tabsLabel')}>
         <ul className="vdept__tabs">
           {all.map((x, i) => (
@@ -67,92 +77,112 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS }: { d
       <section className="section dpage__sec">
         <div className="wrap">
           <h2 className="h2">{n('hChange')}</h2>
-          <div className="vdept__panel dpage__ba">
-            <div className="vdept__col vdept__col--before">
-              <p className="vdept__lbl"><span aria-hidden="true">×</span>{t('before')}</p>
-              <p className="vdept__txt">{d.before[lang]}</p>
-            </div>
-            <span className="vdept__arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
-            <div className="vdept__col vdept__col--after">
-              <p className="vdept__lbl"><span aria-hidden="true">✓</span>{t('after')}</p>
-              <p className="vdept__txt">{d.after[lang]}</p>
-            </div>
+        </div>
+        <div className="dpage-ba" data-reveal>
+          <div className="dpage-ba__col dpage-ba__col--before">
+            <p className="dpage-ba__lbl"><span aria-hidden="true">×</span>{t('before')}</p>
+            <p className="dpage-ba__txt">{d.before[lang]}</p>
+          </div>
+          <span className="dpage-ba__arrow" aria-hidden="true">{ar ? '←' : '→'}</span>
+          <div className="dpage-ba__col dpage-ba__col--after">
+            <p className="dpage-ba__lbl"><span aria-hidden="true">✓</span>{t('after')}</p>
+            <p className="dpage-ba__txt">{d.after[lang]}</p>
           </div>
         </div>
       </section>
 
-      <section className="section dpage__sec">
-        <div className="wrap">
-          <h2 className="h2">{t('hProblems')}</h2>
-          <ul className="vcards__grid dpage__grid" style={{ ['--min' as string]: '240px' }}>
-            {d.problems.map((p, i) => (
-              <li key={i} className="vcard dpage__problem"><span className="dpage__x" aria-hidden="true">×</span><p>{p[lang]}</p></li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section dpage__sec">
-        <div className="wrap">
-          <h2 className="h2">{n('hSteps')}</h2>
-          <ol className="vcards__grid dpage__grid" style={{ ['--min' as string]: '220px' }}>
-            {d.steps.map((s, i) => (
-              <li key={i} className="vcard">
-                <span className="vcard__n" aria-hidden="true">{i + 1}</span>
-                <h3 className="vcard__t">{s.t[lang]}</h3>
-                <p className="vcard__d">{s.d[lang]}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section dpage__sec">
-        <div className="wrap">
-          <h2 className="h2">{n('hPrograms')}</h2>
-          <ul className="vcards__grid dpage__grid" style={{ ['--min' as string]: '280px' }}>
-            {d.programs.map((p, i) => (
-              <li key={i} className="vcard">
-                <h3 className="vcard__t">{p.name[lang]}</h3>
-                <p className="vcard__d">{p.line[lang]}</p>
-                <a className="link vcard__cta" href={programs + '#programs'}>{t('programCta')}<Arrow /></a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {(stat || quote) && (
+      <div className="tone--lav">
         <section className="section dpage__sec">
-          <div className="wrap dpage__results">
-            <h2 className="h2">{t('hResults')}</h2>
-            {stat && (
-              <p className="dpage__stat"><b className="num">{stat.value[lang]}</b><span>{stat.label[lang]}</span><small>{t('source')} {stat.source[lang]}</small></p>
-            )}
-            {quote && (
-              <figure className="dpage__quote">
-                <blockquote><p>{quote.text[lang]}</p></blockquote>
-                <figcaption>{[quote.name[lang], quote.role[lang], quote.org[lang]].join(lang === 'ar' ? '، ' : ', ')}</figcaption>
-              </figure>
-            )}
+          <div className="wrap">
+            <h2 className="h2">{t('hProblems')}</h2>
+            <ol className="dpage-rows">
+              {d.problems.map((p, i) => (
+                <li key={i} data-reveal style={{ ['--i' as string]: i }}><span className="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><p>{p[lang]}</p></li>
+              ))}
+            </ol>
           </div>
         </section>
+      </div>
+
+      {hasLevels && (
+        <AiLevels s={{ ...levels, anchor: 'levels', eyebrow: '', title: n('hLevels'), lead: t('levelsLead') }} lang={lang} only={d.slug} />
+      )}
+
+      <div className={hasLevels ? 'tone--lav' : undefined}>
+        <section className="section dpage__sec">
+          <div className="wrap">
+            <h2 className="h2">{n('hSteps')}</h2>
+            <ol className="vl-tl" data-reveal style={{ ['--n' as string]: d.steps.length }}>
+              {d.steps.map((s, i) => (
+                <li key={i} style={{ ['--i' as string]: i }}>
+                  <span className="vl-tl__dot num" aria-hidden="true">{i + 1}</span>
+                  <h3>{s.t[lang]}</h3>
+                  <p>{s.d[lang]}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      {(stat || quote) && (
+        <div className="tone--dark">
+          <section className="section dpage__sec dpage__results">
+            <div className="wrap">
+              <h2 className="h2">{t('hResults')}</h2>
+              {stat && (
+                <p className="dpage__stat"><b className="num">{stat.value[lang]}</b><span>{stat.label[lang]}</span><small>{t('source')} {stat.source[lang]}</small></p>
+              )}
+              {quote && (
+                <figure className="dpage__quote">
+                  <blockquote><p>{quote.text[lang]}</p></blockquote>
+                  <figcaption>{[quote.name[lang], quote.role[lang], quote.org[lang]].join(ar ? '، ' : ', ')}</figcaption>
+                </figure>
+              )}
+            </div>
+          </section>
+        </div>
       )}
 
       <section className="section dpage__sec">
         <div className="wrap">
-          <h2 className="h2">{t('hFit')}</h2>
-          <p className="dpage__p"><Ph t={t('fit')} /></p>
-          <ul className="lhead__chips dpage__sectors">
-            {DEPT_SECTORS.map((s) => <li key={s.slug}><a href={`/${lang}/sectors/${s.slug}/`}>{s.name[lang]}</a></li>)}
+          <h2 className="h2">{n('hPrograms')}</h2>
+          <ul className="dpage-prog">
+            {d.programs.map((p, i) => (
+              <li key={i} data-reveal>
+                <a href={programs + '#programs'}>
+                  <span><h3>{p.name[lang]}</h3><p>{p.line[lang]}</p></span>
+                  <span className="dpage-prog__go">{t('programCta')}<Arrow /></span>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
+
+      <div className="tone--lav">
+        <section className="section dpage__sec">
+          <div className="wrap">
+            <h2 className="h2">{t('hFit')}</h2>
+            <p className="dpage__p"><Ph t={t('fit')} /></p>
+            <ul className="lhead__chips dpage__sectors">
+              {DEPT_SECTORS.map((s) => <li key={s.slug}><a href={`/${lang}/sectors/${s.slug}/`}>{s.name[lang]}</a></li>)}
+            </ul>
+          </div>
+        </section>
+      </div>
 
       <section className="section dpage__sec">
         <div className="wrap">
           <h2 className="h2">{n('hFaq')}</h2>
           <FaqList items={d.faq.map((x) => ({ q: x.q[lang], a: x.a[lang] }))} reveal={false} />
+          {next && next.slug !== d.slug && (
+            <a className="dpage-next" href={deptPath(lang, next)}>
+              <span className="dpage-next__k">{t('next')} <span aria-hidden="true">{ar ? '←' : '→'}</span></span>
+              <span className="dpage-next__n"><b className="num">{String(((at + 1) % all.length) + 1).padStart(2, '0')}</b>{next.name[lang]}</span>
+              <span className="dpage-next__l">{next.programs[0]?.line[lang]}</span>
+            </a>
+          )}
         </div>
       </section>
 

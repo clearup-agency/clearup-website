@@ -1,10 +1,17 @@
 import type { Dict } from '@/lib/dict';
 import { Arrow } from './Mark';
 import Brand from './Brand';
-import NavDropdown from './NavDropdown';
+import NavDropdown, { type NavKid } from './NavDropdown';
 export default function Nav({ d }: { d: Dict }) {
   const links = d.nav.links.slice(0, 5);
   const cur = d.nav.current;
+  const ar = d.lang === 'ar';
+  // the dark card in the services panel (Dec 7, 2026 — approved board 6)
+  const promo = {
+    title: ar ? 'لا تعرف من أين تبدأ؟' : 'Not sure where to start?',
+    text: ar ? 'مكالمة وضوح مجانية تحدد أول قسم يستحق التحول في مؤسستك.' : 'A free clarity call finds the first department worth transforming.',
+    href: d.nav.ctaHref || '#book', cta: d.nav.cta,
+  };
   return (
     <header className="nav">
       <div className="wrap nav__in">
@@ -14,10 +21,10 @@ export default function Nav({ d }: { d: Dict }) {
         {d.showConcept !== false && <span className="concept-chip" title={d.concept} data-f="showConcept">Concept</span>}
         <nav className="nav__links" aria-label={d.lang === 'ar' ? 'القائمة الرئيسية' : 'Primary'}>
           {links.map((l, i) => {
-            const kids = (l as { children?: { href: string; label: string }[] }).children ?? [];
+            const kids = (l as { children?: NavKid[] }).children ?? [];
             if (!kids.length) return <span key={i} className="nav__item"><a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}</a></span>;
             // a page with sub-pages: the word opens the page, the arrow opens the dropdown
-            return <NavDropdown key={i} href={l.href} label={l.label} current={!!l.page && l.page === cur} kids={kids} lang={d.lang} />;
+            return <NavDropdown key={i} href={l.href} label={l.label} current={!!l.page && l.page === cur} kids={kids} lang={d.lang} promo={promo} />;
           })}
         </nav>
         <a className="nav__lang" data-f="langSwitch" href={d.nav.switchHref} hrefLang={d.lang === 'ar' ? 'en' : 'ar'}>{d.nav.switchLabel}</a>
@@ -32,7 +39,13 @@ export default function Nav({ d }: { d: Dict }) {
                 {links.map((l, i) => (
                   <span key={i} className="nav__sheet-item">
                     <a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}<Arrow /></a>
-                    {((l as { children?: { href: string; label: string }[] }).children ?? []).map((k) => <a key={k.href} className="nav__sheet-sub" href={k.href}>{k.label}</a>)}
+                    {((l as { children?: NavKid[] }).children ?? []).map((k) => (k.kids?.length ? (
+                      // a service with its departments: a fold with an arrow (Dec 7, 2026 — approved board 6)
+                      <details key={k.href} className="nav__sheet-fold">
+                        <summary><a className="nav__sheet-sub" href={k.href}>{k.label}</a><span className="nav__sheet-chev" aria-label={ar ? 'الأقسام' : 'Departments'}>▾</span></summary>
+                        {k.kids.map((x, j) => <a key={x.href} className="nav__sheet-sub nav__sheet-dept" href={x.href}><b className="num">{String(j + 1).padStart(2, '0')}</b>{x.label}</a>)}
+                      </details>
+                    ) : <a key={k.href} className="nav__sheet-sub" href={k.href}>{k.label}</a>))}
                   </span>
                 ))}
               </nav>

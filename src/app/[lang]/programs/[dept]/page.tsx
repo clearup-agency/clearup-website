@@ -5,6 +5,7 @@ import { asLang, siteView } from '@/components/SitePage';
 import { deptJsonLd, deptMetadata } from '@/lib/departments';
 import { allDepartments, withOverride } from '@/lib/dept-override';
 import { fetchRaw } from '@/lib/cms';
+import { localize } from '@/lib/view';
 import { ldJson } from '@/lib/geo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
@@ -46,6 +47,8 @@ export default async function Page({ params }: P) {
   const lang = asLang(l);
   // the Programs page's view: the header marks «الحلول», and the footer, links and chat are the site's own
   const view = await siteView(lang, 'services');
+  // «أين يقف قسمك؟» (Dec 7, 2026): the AI page's removal test, opened on this department
+  const lv = (rows as { _type?: string; hidden?: boolean }[] | undefined)?.find((x) => x?._type === 'aiLevelsSection' && !x.hidden);
   return (
     <>
       <script
@@ -55,7 +58,7 @@ export default async function Page({ params }: P) {
       />
       <Nav d={view.base} />
       <main id="top" className="pg pg--dept">
-        <DepartmentPage d={d} lang={lang} base={view.base} all={allDepartments(DEPARTMENTS, rows)} />
+        <DepartmentPage d={d} lang={lang} base={view.base} all={allDepartments(DEPARTMENTS, rows)} levels={lv ? localize(lv, lang) : null} />
       </main>
       <Footer d={view.base} />
       <Reveal />

@@ -284,6 +284,10 @@ export const DEPT_COPY = {
   ctaLead: l('جلسة تشخيص مجانية نحدد فيها أين يضيع وقت فريقك وما الذي يمكن تحسينه أولاً.', 'A free diagnosis session where we pinpoint where your team’s time is lost and what can be improved first.'),
   whatsapp: l('تحدّث معنا على واتساب', 'Talk to us on WhatsApp'),
   readMore: l('اقرأ المزيد عن قسم {name}', 'Read more about {name}'),
+  // Dec 7, 2026 (approved board 8): «أين يقف قسمك؟» (the removal test opened on this department) and «القسم التالي»
+  hLevels: l('أين يقف قسم {name} اليوم؟', 'Where does {name} stand today?'),
+  levelsLead: l('حرّك المؤشر بين المستويات الثلاثة، وانظر من ينجز العمل في كل مستوى، وماذا يحدث لو حذفت الذكاء الاصطناعي.', 'Move the slider across the three levels and see who does the work at each one, and what happens if you removed AI.'),
+  next: l('القسم التالي', 'Next department'),
   brand: l('كلير أب', 'Clear Up'),
   areaServed: l('غزة، فلسطين', 'Gaza, Palestine'),
   audience: l('المؤسسات غير الربحية', 'Non-profit organizations'),

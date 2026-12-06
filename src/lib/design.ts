@@ -26,7 +26,7 @@ export function designCss(key: string, d: unknown): string {
 
 /** The section's band colour («لون القسم»: افتراضي / غامق / بنفسجي / فاتح) — Nov 8, 2026, Mohamed: the site was all
  *  white but one section; dark and purple bands give it rhythm. '' = the section's own look. */
-export const TONES = ['dark', 'purple', 'light'] as const;
+export const TONES = ['dark', 'purple', 'light', 'lav'] as const;
 export function toneOf(d: unknown): (typeof TONES)[number] | '' {
   const t = d && typeof d === 'object' ? (d as Record<string, unknown>).tone : '';
   return (TONES as readonly string[]).includes(t as string) ? (t as (typeof TONES)[number]) : '';

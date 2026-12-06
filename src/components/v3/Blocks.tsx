@@ -1,6 +1,7 @@
 import type { Raw } from '@/lib/view';
 import { Arrow, MarkMono } from '../Mark';
 import SectionHead from '../SectionHead';
+import { CardsLayout, isLayout } from './Layouts';
 
 /* The value-proposition content (Nov 22, 2026 content document «محتوى موقع Clear Up المطوّر: عرض القيمة»): the
    generic blocks its pages are built from — a table, cards, a limited-offer strip, an inner-page landing head,
@@ -16,12 +17,9 @@ export const vhref = (h: unknown, lang: string, _page?: string): string => {
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const list = <T = Raw>(v: unknown): T[] => (Array.isArray(v) ? (v.filter(Boolean) as T[]) : []);
 
-/** «[التاريخ]» → a striped «needs confirming» chip inside the text. */
-export function Ph({ t }: { t: unknown }) {
-  const s = str(t);
-  if (!s) return null;
-  return <>{s.split(/(\[[^\]]+\])/).map((p, i) => (p.startsWith('[') ? <span key={i} className="ph-inline">{p}</span> : p))}</>;
-}
+export { Ph } from './Ph';
+import { Ph } from './Ph';
+import { DEPARTMENTS } from '@/content/departments';
 
 function Btn({ b, lang, page, ghost, light }: { b: Raw | undefined; lang: L; page: string; ghost?: boolean; light?: boolean }) {
   if (!b || !str(b.label)) return null;
@@ -35,16 +33,69 @@ function Btn({ b, lang, page, ghost, light }: { b: Raw | undefined; lang: L; pag
 }
 
 /** The top of an inner page with buttons (the accelerator, the assessment, the diagnosis session, the sectors). */
+/* Each service's own drawing beside its title (Dec 7, 2026 — approved board 9): AI = a network of connected
+   points, digital presence = phone screens, training = paths, innovation = sticky notes and an arrow. Line art in
+   the brand purple, quiet behind the text; hidden on a phone. */
+const MOTIFS: Record<string, React.ReactNode> = {
+  network: (
+    <svg viewBox="0 0 420 360" fill="none">
+      <g stroke="currentColor" strokeWidth="2" opacity=".55">
+        <path d="M60 80 L170 140 L300 70 L380 170 L270 250 L170 140 L120 280 L270 250 M60 80 L120 280 M300 70 L270 250" />
+      </g>
+      {[[60, 80, 9], [170, 140, 16], [300, 70, 11], [380, 170, 9], [270, 250, 13], [120, 280, 10]].map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill={i === 1 ? 'currentColor' : '#fff'} stroke="currentColor" strokeWidth="3" />
+      ))}
+    </svg>
+  ),
+  phone: (
+    <svg viewBox="0 0 420 360" fill="none" stroke="currentColor" strokeWidth="2.5">
+      <rect x="70" y="40" width="150" height="290" rx="26" opacity=".5" />
+      <rect x="220" y="20" width="150" height="290" rx="26" fill="#fff" />
+      <rect x="240" y="60" width="110" height="110" rx="6" fill="currentColor" stroke="none" opacity=".18" />
+      <path d="M240 190 H350 M240 212 H320 M240 234 H335" opacity=".6" />
+      <circle cx="295" cy="285" r="9" />
+      <rect x="90" y="80" width="50" height="50" rx="4" opacity=".4" /><rect x="150" y="80" width="50" height="50" rx="4" opacity=".4" />
+      <rect x="90" y="140" width="50" height="50" rx="4" opacity=".4" /><rect x="150" y="140" width="50" height="50" rx="4" opacity=".4" />
+    </svg>
+  ),
+  path: (
+    <svg viewBox="0 0 420 360" fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 90 H150 Q190 90 210 130 L250 210 Q270 250 310 250 H400" stroke="currentColor" />
+      <path d="M20 180 H400" stroke="currentColor" opacity=".45" />
+      <path d="M20 290 H140 Q180 290 200 250 L230 190 Q250 150 290 150 H400" stroke="currentColor" opacity=".25" />
+      {[[60, 90], [210, 130], [330, 250], [100, 180], [260, 180], [80, 290], [330, 150]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="11" fill="#fff" stroke="currentColor" strokeWidth="5" />
+      ))}
+    </svg>
+  ),
+  notes: (
+    <svg viewBox="0 0 420 360" fill="none" stroke="currentColor" strokeWidth="2.5">
+      <rect x="40" y="60" width="110" height="110" rx="4" transform="rotate(-6 95 115)" fill="currentColor" fillOpacity=".12" />
+      <rect x="170" y="40" width="110" height="110" rx="4" transform="rotate(4 225 95)" fill="#fff" />
+      <rect x="110" y="190" width="110" height="110" rx="4" transform="rotate(3 165 245)" fill="currentColor" fillOpacity=".2" />
+      <path d="M200 80 H250 M200 100 H240 M140 225 H190 M140 245 H180" opacity=".6" />
+      <path d="M250 260 Q330 250 360 170" strokeWidth="4" strokeLinecap="round" />
+      <path d="M335 180 L362 165 L375 195" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
 export function LandingHead({ s, lang, page }: { s: Raw; lang: L; page: string }) {
   const buttons = list(s.buttons);
   const chips = list<string>(s.chips);
+  const motif = str(s.motif);
   return (
-    <section className="lhead">
+    <section className={'lhead' + (MOTIFS[motif] ? ' lhead--motif' : '')}>
+      {MOTIFS[motif] && <span className={`lhead__motif lhead__motif--${motif}`} aria-hidden="true">{MOTIFS[motif]}</span>}
       <div className="wrap lhead__in">
         {str(s.kicker) && <p className="kicker"><span className="sq" aria-hidden="true" /><Ph t={s.kicker} /></p>}
         <h1 className="lhead__t"><Ph t={s.title} /></h1>
         {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
         {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
+        {s.deptChips === true && (
+          // the AI transformation page: its six departments, each a link (Dec 7, 2026 — approved board 3)
+          <ul className="lhead__chips lhead__depts">{DEPARTMENTS.map((x, i) => <li key={x.slug}><a href={`/${lang}/programs/${x.slug}/`}><b className="num">{String(i + 1).padStart(2, '0')}</b>{x.name[lang]}</a></li>)}</ul>
+        )}
         {buttons.length > 0 && <div className="cta-row lhead__cta">{buttons.map((b, i) => <Btn key={i} b={b} lang={lang} page={page} ghost={i > 0} />)}</div>}
         {str(s.note) && <p className="lhead__note"><Ph t={s.note} /></p>}
       </div>
@@ -95,6 +146,8 @@ export function CardsSection({ s, lang, page }: { s: Raw; lang: L; page: string 
   const items = list(s.items);
   if (!items.length) return null;
   const v = str(s.variant) || 'grid';
+  // Dec 7, 2026: the other ways of showing the same items (timeline, bento, sticky list, …)
+  if (isLayout(v)) return <CardsLayout s={s} lang={lang} v={v} />;
   const extra = list<string>(s.extra);
   return (
     <section className={`vcards vcards--${v} section` + (s.compact ? ' section--tight' : '')} id={str(s.anchor) || undefined}>
