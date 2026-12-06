@@ -19,6 +19,7 @@ const list = <T = Raw>(v: unknown): T[] => (Array.isArray(v) ? (v.filter(Boolean
 
 export { Ph } from './Ph';
 import { Ph } from './Ph';
+import DeptHeroFx from './DeptHeroFx';
 import { DEPARTMENTS } from '@/content/departments';
 
 function Btn({ b, lang, page, ghost, light }: { b: Raw | undefined; lang: L; page: string; ghost?: boolean; light?: boolean }) {
@@ -58,6 +59,22 @@ export const MOTIFS: Record<string, React.ReactNode> = {
       <rect x="90" y="140" width="50" height="50" rx="4" opacity=".4" /><rect x="150" y="140" width="50" height="50" rx="4" opacity=".4" />
     </svg>
   ),
+  // the digital presence page (Dec 7, 2026, replaces the phones): a video frame with a play button, three story
+  // rings above it, and a reach line that climbs past it
+  stories: (
+    <svg viewBox="0 0 420 360" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="96" cy="58" r="30" /><circle cx="96" cy="58" r="21" fill="currentColor" stroke="none" opacity=".18" />
+      <circle cx="176" cy="58" r="30" opacity=".6" /><circle cx="176" cy="58" r="21" fill="currentColor" stroke="none" opacity=".12" />
+      <circle cx="256" cy="58" r="30" opacity=".35" /><circle cx="256" cy="58" r="21" fill="currentColor" stroke="none" opacity=".08" />
+      <path d="M66 120 H330 V300 H96 Q66 300 66 270 Z" fill="#fff" />
+      <path d="M66 120 H300 Q330 120 330 150" stroke="none" />
+      <path d="M178 176 L178 244 L236 210 Z" fill="currentColor" stroke="none" />
+      <path d="M90 320 H300" opacity=".35" />
+      <path d="M90 320 H200" strokeWidth="5" />
+      <path d="M250 270 L300 236 L332 252 L392 184" strokeWidth="6" />
+      <path d="M362 184 H392 V214" strokeWidth="6" />
+    </svg>
+  ),
   path: (
     <svg viewBox="0 0 420 360" fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 90 H150 Q190 90 210 130 L250 210 Q270 250 310 250 H400" stroke="currentColor" />
@@ -84,6 +101,23 @@ export function LandingHead({ s, lang, page }: { s: Raw; lang: L; page: string }
   const buttons = list(s.buttons);
   const chips = list<string>(s.chips);
   const motif = str(s.motif);
+  // «fx»: the deep-purple head with the slowly turning 3D panels — the department pages' head, also used by the
+  // accelerator's two grant pages (Dec 7, 2026, Mohamed: «رجّع الهيرو المتحرك، وخلّي الثانية شبيهة فيه»)
+  if (s.hero === 'fx') {
+    return (
+      <section className="lhead lhead--fx">
+        <DeptHeroFx />
+        <div className="wrap lhead__in">
+          {str(s.kicker) && <p className="kicker"><span className="sq" aria-hidden="true" /><Ph t={s.kicker} /></p>}
+          <h1 className="lhead__t"><Ph t={s.title} /></h1>
+          {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
+          {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
+          {buttons.length > 0 && <div className="cta-row lhead__cta">{buttons.map((b, i) => <Btn key={i} b={b} lang={lang} page={page} ghost={i > 0} />)}</div>}
+          {str(s.note) && <p className="lhead__note"><Ph t={s.note} /></p>}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={'lhead' + (MOTIFS[motif] ? ' lhead--motif' : '')}>
       {MOTIFS[motif] && <span className={`lhead__motif lhead__motif--${motif}`} aria-hidden="true">{MOTIFS[motif]}</span>}

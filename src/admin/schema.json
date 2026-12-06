@@ -4294,6 +4294,24 @@
           "group": "content"
         },
         {
+          "name": "hero",
+          "title": "شكل البداية",
+          "type": "string",
+          "options": {
+            "list": [
+              {
+                "title": "فاتحة مع رسمة",
+                "value": ""
+              },
+              {
+                "title": "بنفسجية متحركة (الأقسام والمسرّعة)",
+                "value": "fx"
+              }
+            ]
+          },
+          "group": "settings"
+        },
+        {
           "name": "motif",
           "title": "رسمة بجانب العنوان",
           "type": "string",
@@ -4308,8 +4326,8 @@
                 "value": "network"
               },
               {
-                "title": "شاشات هاتف (التواجد الرقمي)",
-                "value": "phone"
+                "title": "إطار فيديو وقصص (التواجد الرقمي)",
+                "value": "stories"
               },
               {
                 "title": "مسارات (التدريب)",

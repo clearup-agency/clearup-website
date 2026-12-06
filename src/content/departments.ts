@@ -286,7 +286,7 @@ export const DEPT_COPY = {
   readMore: l('اقرأ المزيد عن قسم {name}', 'Read more about {name}'),
   // Dec 7, 2026 (approved board 8): «أين يقف قسمك؟» (the removal test opened on this department) and «القسم التالي»
   hLevels: l('أين يقف قسم {name} اليوم؟', 'Where does {name} stand today?'),
-  levelsLead: l('حرّك المؤشر بين المستويات الثلاثة، وانظر من ينجز العمل في كل مستوى، وماذا يحدث لو حذفت الذكاء الاصطناعي.', 'Move the slider across the three levels and see who does the work at each one, and what happens if you removed AI.'),
+  levelsLead: l('ثلاثة مستويات، من العمل اليدوي إلى قسم يكون الذكاء الاصطناعي محرّكه. أين يقف قسمكم اليوم؟', 'Three levels, from manual work to a department with AI as its engine. Where does yours stand today?'),
   next: l('القسم التالي', 'Next department'),
   brand: l('كلير أب', 'Clear Up'),
   areaServed: l('غزة، فلسطين', 'Gaza, Palestine'),

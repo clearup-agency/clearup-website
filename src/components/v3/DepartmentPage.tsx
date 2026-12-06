@@ -10,7 +10,7 @@ import CtaBand from '../pages/CtaBand';
 import { FaqList } from '../Faq';
 import { Arrow } from '../Mark';
 import { Ph } from './Ph';
-import { MOTIFS } from './Blocks';
+import DeptHeroFx from './DeptHeroFx';
 import AiLevels from './AiLevels';
 
 /* One «الحلول» department as its own page (Nov 29, 2026 — the GEO brief): everything is in the server HTML (no
@@ -22,8 +22,6 @@ import AiLevels from './AiLevels';
    test opened on this department (when it has that department); the steps as a timeline; the figure and quote on a
    dark band; the linked programmes as rows; who it suits; the questions; NEW «القسم التالي»; the closing band.
    The bands alternate white / light purple / dark, with the site's one section spacing. */
-
-const NETWORK = MOTIFS.network;
 
 export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, levels }: { d: Dept; lang: Lang; base: Dict; all?: Dept[]; levels?: Raw | null }) {
   const cp = (k: keyof typeof DEPT_COPY) => (d.copy as Record<string, L> | undefined)?.[k] ?? DEPT_COPY[k];
@@ -62,9 +60,9 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
         </ul>
       </nav>
 
-      {/* the same head as every service page (Dec 7, 2026 review: one look across the site) */}
-      <section className="lhead lhead--motif dpage__head">
-        <span className="lhead__motif lhead__motif--network" aria-hidden="true">{NETWORK}</span>
+      {/* the deep-purple head with the 3D panels (restored Dec 7, 2026, Mohamed); the accelerator's grant pages share it */}
+      <section className="lhead lhead--fx dpage__head">
+        <DeptHeroFx />
         <div className="wrap lhead__in">
           <p className="kicker"><span className="sq" aria-hidden="true" />{t('badge')} {deptNo(d)} · {name}</p>
           <h1 className="lhead__t">{d.h1[lang]}</h1>

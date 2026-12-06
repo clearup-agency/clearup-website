@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Raw } from '@/lib/view';
 import { fileUrl, cdnImage } from '@/lib/cdn';
 import { Arrow } from '../Mark';
@@ -19,6 +19,17 @@ const num = (n: number, lang: L) => n.toLocaleString(lang === 'ar' ? 'en-US' : '
 /** «معرض يُسحب أفقياً»: one card per item (its image on top when it has one); arrows and swipe. */
 export function Carousel({ items, lang }: { items: Raw[]; lang: L }) {
   const track = useRef<HTMLUListElement>(null);
+  // the arrows only when some cards are out of view (Dec 7, 2026: three products that fit need no buttons)
+  const [over, setOver] = useState(items.length > 3);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const check = () => setOver(el.scrollWidth > el.clientWidth + 4);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const go = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
@@ -31,23 +42,23 @@ export function Carousel({ items, lang }: { items: Raw[]; lang: L }) {
   const next = lang === 'ar' ? 'التالي' : 'Next';
   return (
     <div className="vl-car">
+      {/* every card has the same five rows (picture, tag, title, text, link) on a shared grid, so the titles, the
+          texts and the links line up across the cards (Dec 7, 2026) */}
       <ul className="vl-car__track" ref={track}>
         {items.map((it, i) => {
           const img = fileUrl(it.image);
           return (
             <li key={i} className={'vl-car__item' + (i === 0 ? ' is-first' : '')}>
               {img ? <img className="vl-car__img" src={cdnImage(img, 900)} alt="" loading="lazy" /> : <span className="vl-car__no num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
-              <div className="vl-car__body">
-                {str(it.tag) && <p className="vl-car__tag"><Ph t={it.tag} /></p>}
-                <h3><Ph t={it.t} /></h3>
-                {str(it.d) && <p><Ph t={it.d} /></p>}
-                {str(it.cta) && <a className="link" href={vh(it.href, lang)}>{str(it.cta)}<Arrow /></a>}
-              </div>
+              <p className="vl-car__tag">{str(it.tag) && <Ph t={it.tag} />}</p>
+              <h3><Ph t={it.t} /></h3>
+              <p className="vl-car__d">{str(it.d) && <Ph t={it.d} />}</p>
+              <div className="vl-car__end">{str(it.cta) && <a className="link" href={vh(it.href, lang)}>{str(it.cta)}<Arrow /></a>}</div>
             </li>
           );
         })}
       </ul>
-      {items.length > 1 && (
+      {over && (
         <div className="vl-car__nav">
           <button type="button" onClick={() => go(-1)} aria-label={prev}><span aria-hidden="true">→</span></button>
           <button type="button" onClick={() => go(1)} aria-label={next}><span aria-hidden="true">←</span></button>
@@ -75,6 +86,7 @@ export function Quiz({ s, items, lang }: { s: Raw; items: Raw[]; lang: L }) {
       <ol className="vl-quiz__list">
         {items.map((it, i) => (
           <li key={i} className={a[i] === true ? 'is-yes' : a[i] === false ? 'is-no' : ''}>
+            <span className="vl-quiz__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <span className="vl-quiz__q"><Ph t={it.t} />{str(it.d) && <small><Ph t={it.d} /></small>}</span>
             <span className="vl-quiz__tg" role="group" aria-label={str(it.t)}>
               <button type="button" aria-pressed={a[i] === true} onClick={() => setA((x) => x.map((v, j) => (j === i ? true : v)))}>{yes}</button>
@@ -83,22 +95,24 @@ export function Quiz({ s, items, lang }: { s: Raw; items: Raw[]; lang: L }) {
           </li>
         ))}
       </ol>
-      <div className={'vl-quiz__res' + (answered ? ' is-on' : '') + (ok === total ? ' is-all' : '')} aria-live="polite">
-        <p>
-          <b className="num">{fill(str(q.score) || (lang === 'ar' ? '{ok} من {total}' : '{ok} of {total}'), { ok, total })}</b>
-          {answered > 0 && msg && <span>{msg}</span>}
-          {!answered && str(q.start) && <span>{str(q.start)}</span>}
-        </p>
-        {s.cta && str((s.cta as Raw).label) && (
-          <a className="btn btn--sm" href={vh((s.cta as Raw).href, lang)}>{str((s.cta as Raw).label)}<span className="btn__ic"><Arrow /></span></a>
-        )}
-      </div>
-      {n > 0 && (
-        <div className="vl-quiz__seats" aria-label={str(seats?.label)}>
-          <span className="vl-quiz__dots" aria-hidden="true">{Array.from({ length: n + r }, (_, i) => <i key={i} className={i >= n ? 'is-res' : ''} />)}</span>
-          {str(seats?.label) && <span>{str(seats?.label)}</span>}
+      {/* the answer panel beside the questions (Dec 7, 2026: the whole width, not a list hanging on one side) */}
+      <aside className="vl-quiz__side">
+        <div className={'vl-quiz__res' + (answered ? ' is-on' : '') + (ok === total ? ' is-all' : '')} aria-live="polite">
+          <b className="vl-quiz__score">{fill(str(q.score) || (lang === 'ar' ? '{ok} من {total}' : '{ok} of {total}'), { ok, total })}</b>
+          <span className="vl-quiz__bars" aria-hidden="true">{a.map((x, i) => <i key={i} className={x === true ? 'is-yes' : x === false ? 'is-no' : ''} />)}</span>
+          {answered > 0 && msg && <p>{msg}</p>}
+          {!answered && str(q.start) && <p>{str(q.start)}</p>}
+          {s.cta && str((s.cta as Raw).label) && (
+            <a className="btn" href={vh((s.cta as Raw).href, lang)}>{str((s.cta as Raw).label)}<span className="btn__ic"><Arrow /></span></a>
+          )}
         </div>
-      )}
+        {n > 0 && (
+          <div className="vl-quiz__seats" aria-label={str(seats?.label)}>
+            <span className="vl-quiz__dots" aria-hidden="true">{Array.from({ length: n + r }, (_, i) => <i key={i} className={i >= n ? 'is-res' : ''} />)}</span>
+            {str(seats?.label) && <span>{str(seats?.label)}</span>}
+          </div>
+        )}
+      </aside>
     </div>
   );
 }
@@ -115,32 +129,32 @@ export function Metro({ s, items, lang }: { s: Raw; items: Raw[]; lang: L }) {
     return Array.from(m.values());
   }, [items]);
   const [sel, setSel] = useState<number[]>([]);
-  const [focus, setFocus] = useState<number | null>(null);
   const p = (s.plan ?? {}) as Raw;
-  const toggle = (i: number) => { setFocus(i); setSel((x) => (x.includes(i) ? x.filter((j) => j !== i) : [...x, i])); };
-  const f = focus ?? sel[sel.length - 1] ?? null;
+  const toggle = (i: number) => setSel((x) => (x.includes(i) ? x.filter((j) => j !== i) : [...x, i]));
   const cta = s.cta as Raw | undefined;
   const names = sel.map((i) => str(items[i]?.t));
   const href = cta ? vh(cta.href, lang) : '#';
+  // Dec 7, 2026 (Mohamed: «كتير سيء … نخليه أبسط»): no metro lines. One card per group, each track a row to tick,
+  // its line of text always in view; the plan under them gathers the ticked tracks.
   return (
     <div className="vl-metro" data-reveal>
-      {lines.map((ln, k) => (
-        <div key={k} className="vl-metro__line" style={{ ['--k' as string]: k }}>
-          {ln.name && <p className="vl-metro__name"><i aria-hidden="true" />{ln.name}</p>}
-          <ol className="vl-metro__track" style={{ ['--n' as string]: ln.idx.length }}>
-            {ln.idx.map((i) => (
-              <li key={i}>
-                <button type="button" aria-pressed={sel.includes(i)} className={f === i ? 'is-focus' : ''} onClick={() => toggle(i)}
-                  onMouseEnter={() => setFocus(i)} onFocus={() => setFocus(i)}>
-                  <span className="vl-metro__dot" aria-hidden="true" />
-                  <span className="vl-metro__t">{str(items[i].t)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-      <p className="vl-metro__d" aria-live="polite">{f !== null && str(items[f]?.d) ? <><b>{str(items[f].t)}:</b> {str(items[f].d)}</> : str(p.hint)}</p>
+      <div className="vl-metro__groups" style={{ ['--n' as string]: lines.length }}>
+        {lines.map((ln, k) => (
+          <div key={k} className="vl-metro__line" style={{ ['--k' as string]: k }}>
+            {ln.name && <p className="vl-metro__name"><i aria-hidden="true" />{ln.name}</p>}
+            <ul className="vl-metro__list">
+              {ln.idx.map((i) => (
+                <li key={i}>
+                  <button type="button" aria-pressed={sel.includes(i)} onClick={() => toggle(i)}>
+                    <span className="vl-metro__box" aria-hidden="true" />
+                    <span className="vl-metro__t">{str(items[i].t)}{str(items[i].d) && <small>{str(items[i].d)}</small>}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
       <div className={'vl-metro__plan' + (sel.length ? ' is-on' : '')}>
         <p>
           <b>{str(p.label) || (lang === 'ar' ? 'خطة تعلمك' : 'Your learning plan')}</b>
