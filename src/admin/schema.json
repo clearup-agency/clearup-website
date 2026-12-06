@@ -5737,6 +5737,331 @@
           "group": "content"
         }
       ]
+    },
+    {
+      "name": "departmentPage",
+      "title": "صفحة قسم من «الحلول» (صفحة مستقلة)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "description": "نص صفحة القسم كاملة على العنوان /programs/اسم-القسم/. هذا القسم لا يظهر على صفحة البرامج نفسها، هو مصدر النص لصفحة القسم المستقلة. النص بين [قوسين] يعني معلومة لم تصل بعد ولا يظهر للزوار.",
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "لو أخفيته ترجع صفحة القسم للنص الأصلي المحفوظ مع الموقع."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (لا تغيّره)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم القسم بالرابط: operations أو finance أو monitoring-evaluation أو donations أو funding-efficiency. تغييره يفصل هذا النص عن صفحته."
+        },
+        {
+          "name": "updated",
+          "title": "تاريخ آخر تحديث (YYYY-MM-DD)",
+          "type": "string",
+          "group": "settings",
+          "description": "يظهر بالصفحة «آخر تحديث» ويدخل بخريطة الموقع وبيانات جوجل. غيّره عند تعديل النص. مثال: 2026-11-29"
+        },
+        {
+          "name": "name",
+          "title": "اسم القسم",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "h1",
+          "title": "العنوان الرئيسي للصفحة",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "summary",
+          "title": "الملخص (الجملة التي تقتبسها محركات الذكاء الاصطناعي)",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "before",
+          "title": "قبل",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "after",
+          "title": "بعد (مخرج متوقع)",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "problems",
+          "title": "المشاكل",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "steps",
+          "title": "الخطوات",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptStep",
+              "title": "خطوة",
+              "fields": [
+                {
+                  "name": "t",
+                  "title": "اسم الخطوة",
+                  "type": "localeString"
+                },
+                {
+                  "name": "d",
+                  "title": "وصفها",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "programs",
+          "title": "البرامج",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptProgram",
+              "title": "برنامج",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم البرنامج",
+                  "type": "localeString"
+                },
+                {
+                  "name": "line",
+                  "title": "سطر واحد",
+                  "type": "localeString"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "stat",
+          "title": "رقم النتيجة",
+          "type": "object",
+          "group": "content",
+          "description": "يظهر فقط لو كل أجزائه حقيقية (بدون [أقواس]).",
+          "fields": [
+            {
+              "name": "value",
+              "title": "الرقم",
+              "type": "localeString"
+            },
+            {
+              "name": "label",
+              "title": "الوصف",
+              "type": "localeString"
+            },
+            {
+              "name": "source",
+              "title": "المصدر",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "quote",
+          "title": "اقتباس عميل",
+          "type": "object",
+          "group": "content",
+          "description": "يظهر فقط لو كل أجزائه حقيقية (بدون [أقواس]).",
+          "fields": [
+            {
+              "name": "text",
+              "title": "الاقتباس",
+              "type": "localeText"
+            },
+            {
+              "name": "name",
+              "title": "الاسم",
+              "type": "localeString"
+            },
+            {
+              "name": "role",
+              "title": "المنصب",
+              "type": "localeString"
+            },
+            {
+              "name": "org",
+              "title": "المؤسسة",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "faq",
+          "title": "الأسئلة الشائعة",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptFaq",
+              "title": "سؤال",
+              "fields": [
+                {
+                  "name": "q",
+                  "title": "السؤال",
+                  "type": "localeString"
+                },
+                {
+                  "name": "a",
+                  "title": "الجواب",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "texts",
+          "title": "نصوص الصفحة (العناوين والأزرار وشريط الدعوة)",
+          "type": "object",
+          "group": "content",
+          "description": "كل النصوص الثابتة بصفحة القسم. لو تركت خانة فارغة يرجع النص الأصلي.",
+          "fields": [
+            {
+              "name": "transform",
+              "title": "زر «حوّل هذا القسم»",
+              "type": "localeString"
+            },
+            {
+              "name": "book",
+              "title": "زر «احجز جلسة التشخيص»",
+              "type": "localeString"
+            },
+            {
+              "name": "byline",
+              "title": "سطر «إعداد ... آخر تحديث» (قبل التاريخ)",
+              "type": "localeString"
+            },
+            {
+              "name": "home",
+              "title": "مسار التصفح: «الرئيسية»",
+              "type": "localeString"
+            },
+            {
+              "name": "solutions",
+              "title": "مسار التصفح: «الحلول»",
+              "type": "localeString"
+            },
+            {
+              "name": "tabsLabel",
+              "title": "وصف شريط الأقسام لقارئات الشاشة (لا يظهر على الصفحة)",
+              "type": "localeString"
+            },
+            {
+              "name": "hChange",
+              "title": "عنوان قسم «قبل وبعد»",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "before",
+              "title": "عنوان عمود «قبل»",
+              "type": "localeString"
+            },
+            {
+              "name": "after",
+              "title": "عنوان عمود «بعد»",
+              "type": "localeString"
+            },
+            {
+              "name": "hProblems",
+              "title": "عنوان قسم المشاكل",
+              "type": "localeString"
+            },
+            {
+              "name": "hSteps",
+              "title": "عنوان قسم الخطوات",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "hPrograms",
+              "title": "عنوان قسم البرامج",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "programCta",
+              "title": "رابط بطاقة البرنامج",
+              "type": "localeString"
+            },
+            {
+              "name": "hResults",
+              "title": "عنوان قسم النتائج",
+              "type": "localeString"
+            },
+            {
+              "name": "hFit",
+              "title": "عنوان «لمن يناسب»",
+              "type": "localeString"
+            },
+            {
+              "name": "fit",
+              "title": "نص «لمن يناسب»",
+              "type": "localeText",
+              "description": "النص بين [قوسين] معلومة لم تصل بعد."
+            },
+            {
+              "name": "hFaq",
+              "title": "عنوان الأسئلة الشائعة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaTitle",
+              "title": "عنوان شريط الدعوة أسفل الصفحة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaLead",
+              "title": "وصف شريط الدعوة",
+              "type": "localeText"
+            },
+            {
+              "name": "whatsapp",
+              "title": "زر واتساب بشريط الدعوة",
+              "type": "localeString"
+            }
+          ]
+        }
+      ]
     }
   ],
   "settings": {
@@ -6186,6 +6511,40 @@
         "title": "شرح وسم «فارغ»",
         "type": "localeString",
         "group": "labels"
+      },
+      {
+        "name": "notFound",
+        "title": "صفحة 404 (الصفحة غير موجودة)",
+        "type": "object",
+        "group": "labels",
+        "description": "النصوص التي تظهر لما يفتح الزائر رابطاً غير موجود. لو تركت خانة فارغة يرجع النص الأصلي.",
+        "fields": [
+          {
+            "name": "title",
+            "title": "العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "body",
+            "title": "السطر تحت العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "home",
+            "title": "زر «الرئيسية»",
+            "type": "localeString"
+          },
+          {
+            "name": "work",
+            "title": "زر «أعمالنا»",
+            "type": "localeString"
+          },
+          {
+            "name": "book",
+            "title": "زر «احجز مكالمة مجانية»",
+            "type": "localeString"
+          }
+        ]
       },
       {
         "name": "fontAr",

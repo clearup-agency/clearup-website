@@ -4,7 +4,7 @@ import { asc } from 'drizzle-orm';
 import { db, isDbConfigured, schema } from '@/db/client';
 import type { ContentSnapshot } from '@/db/schema';
 import { seedContent, snapshotToRaw, type Raw } from './view';
-import { CASE_TYPE, fromLegacy, isMultiPage, PAGE_IDS } from './pages';
+import { CASE_TYPE, fromLegacy, isMultiPage, PAGE_IDS, PAGE_INFO } from './pages';
 
 export * from './view';
 
@@ -116,8 +116,10 @@ export async function fetchRaw(fresh = false): Promise<{ settings: Raw | null; p
 export async function fetchSitemapData(): Promise<{ settingsUpdated?: string; pages: { slug: string; updated?: string }[] }> {
   const c = await fetchContent();
   const t = c.pageUpdated ?? {};
+  // the public URL slug («grant» → «accelerator/grant», «sector-health» → «sectors/health»), never the raw page
+  //  id — Nov 29, 2026: /ar/grant/ and /ar/sector-*/ went into the sitemap as dead addresses
   const pages = PAGE_IDS.filter((p) => p === 'home' || c.sections.some((s) => (s.page || 'home') === p && !s.hidden))
-    .map((p) => ({ slug: p === 'home' ? 'home' : p, updated: t[p] ?? c.updatedAt }));
+    .map((p) => ({ slug: p === 'home' ? 'home' : PAGE_INFO[p].slug, updated: t[p] ?? c.updatedAt }));
   const cases = caseSlugs(c).map((slug) => ({ slug: `work/${slug}`, updated: t[`work/${slug}`] ?? c.updatedAt }));
   return { settingsUpdated: c.settingsUpdated, pages: [...pages, ...cases] };
 }

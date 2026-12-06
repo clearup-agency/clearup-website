@@ -7,6 +7,8 @@ import { asMotion, type Motion } from './theme';
 import { chatView, type BotView } from './chatbot';
 import { clientRecords } from './clients';
 import { CASE_TYPE, NEW_COPY, filled, hrefPage, isPageId, pagePath, resolveHref, type PageId } from './pages';
+import { DEPARTMENTS, DEPT_COPY } from '@/content/departments';
+import { allDepartments } from './dept-override';
 import { faqAnswer, scrub, sectionNumbers, storiesForVisitors } from './rules';
 
 /* Pure content → view code, shared by the public pages (server) and the admin's live preview (browser).
@@ -237,6 +239,15 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
     about: pagePath(lang, 'about'), contact: pagePath(lang, 'contact'), book: (base as any).nav.ctaHref,
     sectors: pagePath(lang, 'sectors'), accelerator: pagePath(lang, 'accelerator'), grant: pagePath(lang, 'grant'), assessment: pagePath(lang, 'assessment'),
   };
+  // Nov 29, 2026: «الحلول» opens a dropdown with the five department pages. Code-driven for now —
+  // a children list saved in the admin («القائمة») always wins over this default.
+  {
+    const navLinks = (base as any).nav.links as { href: string; label: string; page: string | null; children?: { href: string; label: string }[] }[];
+    const deptKids = allDepartments(DEPARTMENTS, all).map((d) => ({ href: `/${lang}/programs/${d.slug}/`, label: d.name[lang] as string }));
+    const prog = navLinks.find((l) => l.page === 'services');
+    if (prog) { if (!prog.children?.length) prog.children = deptKids; }
+    else navLinks.splice(1, 0, { href: pagePath(lang, 'services'), label: DEPT_COPY.solutions[lang] as string, page: 'services', children: deptKids });
+  }
   // «احجز مكالمة وضوح» opens the booking form (Mohamed, Nov 9, 2026): a booking link that points at the Contact
   // page lands on its form (#book), wherever the button is — header, hero, bands, footer, phone bar, chat
   if (links.book === links.contact) (base as any).nav.ctaHref = links.book = links.contact + '#book';

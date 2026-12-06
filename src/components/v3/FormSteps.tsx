@@ -2,22 +2,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arrow } from '../Mark';
 import { Ph } from './Blocks';
+import { track } from '../Analytics';
 
 /* The site's ONE form for the value-proposition pages (Mohamed, Nov 23, 2026: «بدنا نوحد الفورم… شغل كومبوننت»):
    the diagnosis session booking and the accelerator application are the same component, the same look, only
    their fields differ. Short steps instead of one long form: a progress line, a few fields per step, «التالي»
    checks the step's required fields. Beside it, what the visitor gets (and who it is for).
-   In this preview it sends nothing: the last step shows the confirmation. Wiring it to /api/contact (the team's
-   inbox, as the current booking form does) is part of building it for real. `prefill`: a query parameter
-   (?focus=المالية from «حوّل هذا القسم») pre-selects the matching option. */
+   The last step really sends (Nov 29, 2026): every labelled field goes to /api/apply, which emails it to the
+   team's inbox through Resend (src/lib/apply.ts) with a honeypot, a typing-speed check and rate limits. A send
+   that can't go through keeps the answers on the page and shows the error line.
+   `prefill`: a query parameter (?focus=المالية from «حوّل هذا القسم») pre-selects the matching option. */
 
 type Field = { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'select' | 'radio' | 'checks' | 'textarea'; options?: string[]; required?: boolean; prefill?: string; half?: boolean };
 type Step = { t: string; fields: Field[]; gate?: boolean };
 type Data = {
   anchor?: string; kicker?: string; title?: string; lead?: string; heading?: 'h1' | 'h2';
   aside?: { t?: string; items?: string[]; fit?: string; fitTitle?: string };
-  steps?: Step[]; labels?: { next?: string; back?: string; step?: string; of?: string; required?: string };
+  steps?: Step[]; labels?: { next?: string; back?: string; step?: string; of?: string; required?: string; sending?: string };
   submit?: string; success?: string; successLink?: { label?: string; href?: string }; previewNote?: string;
+  /** the send-failed line (a default per language exists); `labels.sending` is the button while sending */
+  errorText?: string;
   /** a «شروط» step (gate): «لا» (a choice field's second option) ends the form with this message (Nov 29, 2026: the grant) */
   gateFail?: string; gateLink?: { label?: string; href?: string };
 };
@@ -28,6 +32,9 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
   const [sent, setSent] = useState(false);
   const [gated, setGated] = useState(false);
   const [err, setErr] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const opened = useRef(Date.now());
   const form = useRef<HTMLFormElement>(null);
   const lb = s.labels ?? {};
   const H = s.heading === 'h1' ? 'h1' : 'h2';
@@ -77,8 +84,38 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
           .some((e) => (e instanceof HTMLInputElement ? e.checked : true) && e.value === f.options![1]));
       if (no) { setGated(true); return; }
     }
-    if (at + 1 < steps.length) setAt(at + 1);
-    else setSent(true);
+    if (at + 1 < steps.length) { setAt(at + 1); return; }
+    void submit();
+  };
+
+  // the last step: send every answered field, with its label, to the team's inbox (see src/lib/apply.ts)
+  const submit = async () => {
+    if (sending || !form.current) return;
+    setSending(true); setFailed(false);
+    const fd = new FormData(form.current);
+    const fields: { name: string; label: string; value: string }[] = [];
+    for (const st of steps) for (const f of st.fields) {
+      if (f.type === 'checks') {
+        const vs = fd.getAll(f.name).map(String).filter(Boolean);
+        if (vs.length) fields.push({ name: f.name, label: f.label, value: vs.join(lang === 'ar' ? '، ' : ', ') });
+      } else {
+        const v = String(fd.get(f.name) ?? '').trim();
+        if (v) fields.push({ name: f.name, label: f.label, value: v });
+      }
+    }
+    try {
+      const r = await fetch('/api/apply/', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ form: s.anchor || 'form', lang, page: location.pathname, t: Date.now() - opened.current, fax: String(fd.get('fax') ?? ''), fields }),
+      });
+      const j = (await r.json().catch(() => null)) as { ok?: boolean } | null;
+      if (r.ok && j?.ok) { setSent(true); track('generate_lead', { method: 'steps_form', form: s.anchor || 'form' }); return; }
+      setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -146,10 +183,13 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
                 </div>
               ))}
               {err && <p className="vfs__err" role="alert">{lb.required}</p>}
+              {failed && <p className="vfs__err" role="alert">{s.errorText || (lang === 'ar' ? 'تعذّر إرسال الطلب الآن. تحقق من الاتصال وجرّب مرة ثانية — إجاباتك ما زالت محفوظة في الصفحة.' : 'We couldn’t send the application right now. Check the connection and try again — your answers are still on the page.')}</p>}
               <div className="vfs__nav">
-                <button type="submit" className="btn btn--light btn--lg">{at + 1 < steps.length ? lb.next : s.submit}<span className="btn__ic"><Arrow /></span></button>
+                <button type="submit" className="btn btn--light btn--lg" disabled={sending}>{sending ? (lb.sending || (lang === 'ar' ? 'جاري الإرسال…' : 'Sending…')) : at + 1 < steps.length ? lb.next : s.submit}<span className="btn__ic"><Arrow /></span></button>
                 {at > 0 && <button type="button" className="vfs__back" onClick={() => { setErr(false); setAt(at - 1); }}>{lb.back}</button>}
               </div>
+              {/* bots only: people never see this field (the grant form asks for a real «website», so the trap is «fax») */}
+              <div className="book__hp" aria-hidden="true"><label>Fax<input name="fax" tabIndex={-1} autoComplete="off" /></label></div>
               {s.previewNote && <p className="vfs__note">{s.previewNote}</p>}
             </form>
           )}

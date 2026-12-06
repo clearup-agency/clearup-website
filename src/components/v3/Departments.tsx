@@ -20,8 +20,9 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
   const d = items[at] ?? items[0];
   const lb = s.labels ?? {};
   const href = vhref(`${s.href || '/contact/'}?focus=${encodeURIComponent(d.name)}#book`, lang);
-  // Nov 29, 2026: each department has its own page (/programs/<slug>/) — «اقرأ المزيد عن قسم …» in its tab
+  // Nov 29, 2026: the tab's main button («حوّل هذا القسم») opens the department's own page — not the form.
   const page = deptByName(d.name);
+  const primary = page ? `/${lang}/programs/${page.slug}/` : href;
   return (
     <section className="vdept section" id={s.anchor || 'dept'}>
       <div className="wrap">
@@ -65,7 +66,7 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
                 <button type="button" aria-label={lb.prev} disabled={at === 0} onClick={() => setAt(at - 1)}>{lang === 'ar' ? '→' : '←'}</button>
                 <button type="button" aria-label={lb.next} disabled={at === items.length - 1} onClick={() => setAt(at + 1)}>{lang === 'ar' ? '←' : '→'}</button>
               </div>
-              <a className="btn" href={href}>{lb.cta}<span className="btn__ic"><Arrow /></span></a>
+              <a className="btn" href={primary}>{lb.cta}<span className="btn__ic"><Arrow /></span></a>
             </div>
           </div>
         </div>

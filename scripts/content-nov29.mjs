@@ -34,6 +34,15 @@ const opts = (pairs) => pairs.map(([ar, en]) => K(L(ar, en), 'o'));
 const field = (name, ar, en, extra = {}) => ({ _key: key('f'), _type: 'field', name, label: L(ar, en), ...extra });
 const YES_NO = [['نعم', 'Yes'], ['لا', 'No']];
 
+// the bundled department texts (src/content/departments.ts, no imports) — read with Node's built-in TypeScript stripping;
+// when that is unavailable the department sections are simply not created and the pages keep the bundled text
+async function loadDepartments() {
+  try {
+    const { DEPARTMENTS } = await import('../src/content/departments.ts');
+    const { deptRowData } = await import('../src/lib/dept-override.ts');
+    return [DEPARTMENTS ?? [], deptRowData];
+  } catch (e) { console.log('content-nov29: department texts not read (' + String(e.message).split('\n')[0] + ') — department sections skipped'); return [[], null]; }
+}
 const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -271,7 +280,6 @@ function formData() {
     gateFail: T('شكراً لاهتمامكم. شروط هذه الدورة لا تنطبق على مؤسستكم الآن، ويسعدنا أن نبدأ معكم بجلسة تشخيص مجانية',
       'Thank you for your interest. This round’s conditions don’t fit your organization yet, and we’d be glad to start with a free diagnosis session'),
     gateLink: { label: L('احجز جلسة التشخيص المجانية', 'Book the free diagnosis session'), href: '/contact/#book' },
-    previewNote: L('نسخة معاينة: النموذج لا يرسل شيئاً بعد', 'Preview: the form doesn’t send anything yet'),
   };
 }
 
@@ -360,7 +368,7 @@ function english(node, where, changes, missing) {
 }
 
 /** { content, changes, missing } — idempotent (a second run reports no changes). */
-export function patch(content) {
+export function patch(content, depts = [], rowData = null) {
   const c = clone(content ?? {});
   c.settings = c.settings ?? {};
   c.sections = c.sections ?? [];
@@ -439,6 +447,25 @@ export function patch(content) {
     changes.push({ where: 'settings', field: 'pageMeta.grant', from: null, to: GRANT_META.title.ar });
   }
 
+  // 6b. the five department pages (programs/<slug>/): their text becomes admin sections («صفحة قسم»), one each, written
+  //     from the bundled text — only for a department that has no such section yet (an admin edit or delete is never undone)
+  for (const d of rowData ? depts : []) {
+    if (c.sections.some((s) => s.type === 'departmentPage' && s.data?.anchor === d.slug)) continue;
+    const row = { id: 'k29dept-' + d.slug, page: 'services', type: 'departmentPage', hidden: false, data: rowData(d, key) };
+    c.sections.push(row);
+    changes.push({ where: 'services', field: 'departmentPage ' + d.slug, from: null, to: 'new section «صفحة قسم»: ' + d.name.ar });
+  }
+
+  // 6c. home: «نماذج حيّة بنيناها…» (productsSection) sat dark right under the dark client-opinions band — the user asked
+  //     (Nov 29, 9:46 PM) for a light background there. Light band with a faint brand-purple tint; only while it is still the
+  //     dark band with no colour of its own (an admin choice is never overwritten).
+  for (const s of c.sections.filter((x) => x.type === 'productsSection' && (x.page || 'home') === 'home')) {
+    const d = s.data?.design && typeof s.data.design === 'object' ? s.data.design : {};
+    if (d.tone !== 'dark' || d.bg) continue;
+    s.data.design = { ...d, tone: 'light', bg: '#F6F3FA' };
+    changes.push({ where: where(s), field: 'design', from: 'tone dark', to: 'tone light, bg #F6F3FA' });
+  }
+
   // 7. English for everything else
   english(c.settings, 'settings', changes, missing);
   for (const s of c.sections) english(s.data, where(s), changes, missing);
@@ -461,7 +488,7 @@ async function main() {
     const rows = await client.query('SELECT id, page, type, hidden, data FROM site_v2_sections ORDER BY position');
     const before = { settings: s.rows[0]?.data ?? {}, sections: rows.rows.map((r) => ({ id: r.id, type: r.type, hidden: r.hidden, data: r.data, page: r.page })) };
     if (!before.sections.length) { await client.query('ROLLBACK'); console.log('content-nov29: no content in site_v2_sections — skipped'); return; }
-    const { content, changes, missing } = patch(before);
+    const { content, changes, missing } = patch(before, ...(await loadDepartments()));
     const draft = await client.query('SELECT data FROM site_v2_drafts WHERE id = 1');
     const dp = draft.rows[0] ? patch(draft.rows[0].data) : null;
     const nEn = changes.filter((x) => x.en).length;

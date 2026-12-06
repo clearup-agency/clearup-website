@@ -22,7 +22,13 @@ export type Dept = {
   quote?: { text: L; name: L; role: L; org: L };
   faq: { q: L; a: L }[];
   updatedAt: string;
+  /** page texts the admin changed (only those that differ from DEPT_COPY) */
+  copy?: Partial<Record<DeptCopyKey, L>>;
 };
+
+/** the page texts (headings, buttons, the «who is it for» line, the closing band) editable per department */
+export const DEPT_COPY_EDITABLE = ['transform', 'book', 'hChange', 'before', 'after', 'hProblems', 'hSteps', 'hPrograms', 'programCta', 'hResults', 'hFit', 'fit', 'hFaq', 'ctaTitle', 'ctaLead', 'whatsapp', 'byline', 'home', 'solutions', 'tabsLabel'] as const;
+export type DeptCopyKey = (typeof DEPT_COPY_EDITABLE)[number];
 
 const l = (ar: string, en: string): L => ({ ar, en });
 const UPDATED = '2026-11-29';
