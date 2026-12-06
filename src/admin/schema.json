@@ -1598,6 +1598,14 @@
           "description": "اسم إنجليزي بدون مسافات، مثل system. روابط القائمة تستخدمه: #system"
         },
         {
+          "name": "ownText",
+          "title": "أسئلة خاصة بهذه الصفحة",
+          "type": "boolean",
+          "initialValue": false,
+          "description": "مفعّل: هذا القسم يعرض أسئلته هو (صفحات الخدمات). غير مفعّل: يعرض أسئلة الموقع المشتركة.",
+          "group": "settings"
+        },
+        {
           "name": "index",
           "title": "الرقم الصغير (مثل 01)",
           "description": "يظهر بجانب عنوان القسم",
@@ -3037,6 +3045,31 @@
           "name": "whatsapp",
           "title": "نص زر واتساب",
           "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "href",
+          "title": "رابط الزر (اختياري)",
+          "type": "string",
+          "description": "فارغ: جلسة التشخيص. أو صفحة مثل /accelerator/grant/#apply",
+          "group": "content"
+        },
+        {
+          "name": "second",
+          "title": "زر ثانٍ (اختياري)",
+          "type": "object",
+          "fields": [
+            {
+              "name": "label",
+              "title": "نص الزر",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ],
           "group": "content"
         }
       ]
@@ -6060,6 +6093,310 @@
               "type": "localeString"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "videoSection",
+      "title": "فيديو (إنستغرام / يوتيوب / درايف)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "يخفي القسم من الموقع بدون حذفه."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (anchor)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم إنجليزي بدون مسافات، مثل programs. روابط القائمة تستخدمه: #programs"
+        },
+        {
+          "name": "layout",
+          "title": "الشكل",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "list": [
+              {
+                "title": "بطاقات فيديو",
+                "value": "grid"
+              },
+              {
+                "title": "النص بجانب الفيديو",
+                "value": "side"
+              }
+            ]
+          }
+        },
+        {
+          "name": "eyebrow",
+          "title": "العنوان الصغير",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "title",
+          "title": "العنوان",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "lead",
+          "title": "النص التمهيدي",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "text",
+          "title": "نص إضافي",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "items",
+          "title": "الفيديوهات",
+          "type": "array",
+          "group": "content",
+          "description": "الصق رابط إنستغرام أو يوتيوب أو Google Drive. فيديو بلا رابط لا يظهر للزوار.",
+          "of": [
+            {
+              "name": "video",
+              "title": "فيديو",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "link",
+                  "title": "رابط الفيديو",
+                  "type": "string"
+                },
+                {
+                  "name": "t",
+                  "title": "عنوان الفيديو",
+                  "type": "localeString"
+                },
+                {
+                  "name": "d",
+                  "title": "سطر تحته",
+                  "type": "localeText"
+                },
+                {
+                  "name": "watch",
+                  "title": "نص رابط المشاهدة (اختياري)",
+                  "type": "localeString"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aiLevelsSection",
+      "title": "اختبار الإزالة (مستويات الذكاء الاصطناعي)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "يخفي القسم من الموقع بدون حذفه."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (anchor)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم إنجليزي بدون مسافات، مثل programs. روابط القائمة تستخدمه: #programs"
+        },
+        {
+          "name": "eyebrow",
+          "title": "العنوان الصغير",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "title",
+          "title": "العنوان",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "lead",
+          "title": "النص",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "levels",
+          "title": "المستويات (من اليدوي إلى الأصيل)",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "name": "level",
+              "title": "مستوى",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم المستوى",
+                  "type": "localeString"
+                },
+                {
+                  "name": "share",
+                  "title": "نصيب الموظف %",
+                  "type": "number"
+                },
+                {
+                  "name": "role",
+                  "title": "دور الموظف",
+                  "type": "localeString"
+                },
+                {
+                  "name": "removed",
+                  "title": "لو حذفت الذكاء الاصطناعي",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "depts",
+          "title": "الأقسام",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "name": "dept",
+              "title": "قسم",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم القسم",
+                  "type": "localeString"
+                },
+                {
+                  "name": "steps",
+                  "title": "كيف يسير العمل في كل مستوى (بالترتيب)",
+                  "type": "array",
+                  "of": [
+                    {
+                      "type": "localeText"
+                    }
+                  ]
+                },
+                {
+                  "name": "output",
+                  "title": "المخرج",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "labels",
+          "title": "الكلمات الثابتة",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "who",
+              "title": "من ينجز العمل",
+              "type": "localeString"
+            },
+            {
+              "name": "staff",
+              "title": "الموظف",
+              "type": "localeString"
+            },
+            {
+              "name": "ai",
+              "title": "الذكاء الاصطناعي",
+              "type": "localeString"
+            },
+            {
+              "name": "how",
+              "title": "كيف يسير العمل",
+              "type": "localeString"
+            },
+            {
+              "name": "removed",
+              "title": "لو حذفت الذكاء الاصطناعي",
+              "type": "localeString"
+            },
+            {
+              "name": "output",
+              "title": "المخرج",
+              "type": "localeString"
+            },
+            {
+              "name": "level",
+              "title": "المستوى",
+              "type": "localeString"
+            },
+            {
+              "name": "depts",
+              "title": "الأقسام",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "cta",
+          "title": "الزر",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "label",
+              "title": "نص الزر",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "note",
+          "title": "ملاحظة صغيرة",
+          "type": "localeString",
+          "group": "content"
         }
       ]
     }

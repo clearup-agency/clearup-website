@@ -100,7 +100,7 @@ export function CardsSection({ s, lang, page }: { s: Raw; lang: L; page: string 
     <section className={`vcards vcards--${v} section` + (s.compact ? ' section--tight' : '')} id={str(s.anchor) || undefined}>
       <div className="wrap">
         <SectionHead eyebrow={str(s.eyebrow)} title={str(s.title)} lead={str(s.lead)} />
-        <ol className="vcards__grid" style={{ ['--min' as string]: (s.min ?? (v === 'sector' ? 290 : 240)) + 'px' }}>
+        <ol className="vcards__grid" style={{ ['--min' as string]: (s.min ?? (v === 'sector' ? 290 : 240)) + 'px', ...(v === 'dept' ? { ['--cols' as string]: Math.min(6, Math.max(3, items.filter((it) => !it.feature).length)) } : {}) }}>
           {items.map((it, i) => (
             <li key={i} className={'vcard' + (it.feature ? ' vcard--feature' : '')} id={str(it.id) || undefined} data-reveal style={{ ['--i' as string]: i }}>
               {v === 'numbered' && <span className="vcard__n">{i + 1}</span>}

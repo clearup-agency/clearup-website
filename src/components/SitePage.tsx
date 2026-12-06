@@ -29,6 +29,9 @@ export async function siteView(lang: Lang, page: PageId, caseSlug?: string) {
   return v;
 }
 
+// pages that are a 404 until their sections exist (written by a content script, or added in the admin)
+const OWN_CONTENT = new Set<string>(['grant', 'svc-ai', 'svc-digital', 'svc-training', 'svc-innovation', 'sector-commercial', 'empower-her']);
+
 const PAGE_SHARE_AR = new Set(['home','about','accelerator','assessment','contact','sectors','sectors/development','sectors/education','sectors/health','sectors/relief','programs','work','work/al-noon-digital','work/emmar-clean','work/masahat','work/mishwar','work/sawt','work/tob-tarha','work/women-empowerment-program','accelerator/grant']);
 
 export async function siteMetadata(lang: Lang, page: PageId, caseSlug?: string): Promise<Metadata> {
@@ -55,7 +58,7 @@ export default async function SitePage({ lang, page, caseSlug }: { lang: Lang; p
   const view = await siteView(lang, page, caseSlug);
   if (caseSlug && !view.caseView) notFound();
   // the grant page (Nov 29, 2026) is a 404 until its sections exist (scripts/content-nov29.mjs, or added in the admin)
-  if (page === 'grant' && !view.sections.length) notFound();
+  if (OWN_CONTENT.has(page) && !view.sections.length) notFound();
   return (
     <>
       <script

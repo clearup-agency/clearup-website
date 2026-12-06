@@ -143,12 +143,12 @@ test('sitemap: public URL slugs, no raw page ids (the dead /ar/grant/ bug)', asy
   for (const id of P.PAGE_IDS) assert.ok(id === 'home' ? P.PAGE_INFO[id] && P.PAGE_INFO[id].slug === '' : P.PAGE_INFO[id]?.slug, 'every page id has a public slug: ' + id);
 });
 
-test('menu: «الحلول» gains the five department pages when the DB saved no children', () => {
+test('menu: «الحلول» gains the six department pages when the DB saved no children', () => {
   for (const lang of ['ar', 'en']) {
     const view = buildView({ settings: seed.settings, page: null, source: 'fallback' }, lang);
     const item = view.base.nav.links.find((n) => n.page === 'services');
     assert.ok(item, 'programs item exists (' + lang + ')');
-    assert.equal(item.children?.length, 5, 'five departments (' + lang + ')');
+    assert.equal(item.children?.length, 6, 'six departments (' + lang + ')');
     assert.ok(item.children.every((c) => c.href.startsWith(`/${lang}/programs/`)), 'department URLs (' + lang + ')');
   }
 });

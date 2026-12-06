@@ -19,8 +19,8 @@ const C = await bundle('src/content/departments.ts', 'content.mjs');
 const D = await bundle('src/lib/departments.ts', 'lib.mjs');
 const { DEPARTMENTS } = C;
 
-test('five departments, at the addresses the brief asks for, each with its full content', () => {
-  assert.deepEqual(DEPARTMENTS.map((d) => d.slug), ['operations', 'finance', 'monitoring-evaluation', 'donations', 'funding-efficiency']);
+test('six departments (recruitment added Dec 6, 2026), at the addresses the brief asks for, each with its full content', () => {
+  assert.deepEqual(DEPARTMENTS.map((d) => d.slug), ['operations', 'finance', 'monitoring-evaluation', 'donations', 'funding-efficiency', 'recruitment']);
   assert.equal(D.deptPath('ar', DEPARTMENTS[2]), '/ar/programs/monitoring-evaluation/');
   assert.equal(D.deptPath('en', DEPARTMENTS[0]), '/en/programs/operations/');
   for (const d of DEPARTMENTS) {

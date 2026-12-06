@@ -9,7 +9,9 @@ import { polishContent } from './polish';
    Case studies («أعمالنا»): one row each on the pseudo-page "cases", type caseStudy; each is a page at
    /<lang>/work/<slug>/ and a card on the Work page (and on Home when «مميّزة»). */
 
-export const PAGE_IDS = ['home', 'services', 'work', 'about', 'contact', 'sectors', 'accelerator', 'grant', 'assessment', 'sector-development', 'sector-education', 'sector-relief', 'sector-health'] as const;
+export const PAGE_IDS = ['home', 'services', 'work', 'about', 'contact', 'sectors', 'accelerator', 'grant', 'assessment', 'sector-development', 'sector-education', 'sector-relief', 'sector-health',
+  // Dec 6, 2026: the four services (each its own page under /programs/), the 5th sector and the second grant
+  'svc-ai', 'svc-digital', 'svc-training', 'svc-innovation', 'sector-commercial', 'empower-her'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 export const CASES = 'cases';
 export const CASE_TYPE = 'caseStudy';
@@ -17,7 +19,7 @@ export const CASE_TYPE = 'caseStudy';
 /** Arabic names in the admin's page switcher, and each page's URL segment. */
 export const PAGE_INFO: Record<PageId | 'cases', { title: string; slug: string }> = {
   home: { title: 'الرئيسية', slug: '' },
-  services: { title: 'البرامج', slug: 'programs' }, // Nov 24, 2026: /programs/ (the old /services/ redirects)
+  services: { title: 'الخدمات', slug: 'programs' }, // Nov 24, 2026: /programs/ (the old /services/ redirects)
   work: { title: 'أعمالنا', slug: 'work' },
   about: { title: 'من نحن', slug: 'about' },
   contact: { title: 'تواصل', slug: 'contact' },
@@ -28,9 +30,21 @@ export const PAGE_INFO: Record<PageId | 'cases', { title: string; slug: string }
   'sector-health': { title: 'المؤسسات الصحية', slug: 'sectors/health' },
   accelerator: { title: 'المسرّعة الذكية', slug: 'accelerator' },
   // Nov 29, 2026: «منحة العقل الذكي» — the accelerator's grant as its own landing page, under the accelerator
-  grant: { title: 'منحة العقل الذكي', slug: 'accelerator/grant' },
+  grant: { title: 'منحة المسرّعة الذكية', slug: 'accelerator/grant' },
+  // Dec 6, 2026: the services («الخدمات», the menu's first item) and the accelerator's second grant
+  'svc-ai': { title: 'التحول بالذكاء الاصطناعي', slug: 'programs/ai-transformation' },
+  'svc-digital': { title: 'التواجد الرقمي', slug: 'programs/digital-presence' },
+  'svc-training': { title: 'التدريب وبناء القدرات', slug: 'programs/training' },
+  'svc-innovation': { title: 'بناء وإدارة قسم الابتكار', slug: 'programs/innovation-department' },
+  'sector-commercial': { title: 'المنشآت التجارية', slug: 'sectors/commercial' },
+  'empower-her': { title: 'منحة Empower Her', slug: 'accelerator/grants/empower-her' },
   assessment: { title: 'المشخّص الذكي', slug: 'assessment' },
   cases: { title: 'قصص العملاء', slug: 'work' },
+};
+/** Pages that sit under another one (the breadcrumb's middle step): Home › الخدمات › التواجد الرقمي. */
+export const PAGE_PARENT: Partial<Record<PageId, PageId>> = {
+  grant: 'accelerator', 'empower-her': 'accelerator',
+  'svc-ai': 'services', 'svc-digital': 'services', 'svc-training': 'services', 'svc-innovation': 'services',
 };
 export const isPageId = (p: unknown): p is PageId => typeof p === 'string' && (PAGE_IDS as readonly string[]).includes(p);
 export const pageOf = (s: { page?: string | null }) => s.page || 'home';
@@ -120,9 +134,12 @@ const row = (page: string, type: string, data: Record<string, unknown>, id?: str
 /** New wording this module writes (navigation, page headings, microcopy) — listed in the report as [CONFIRM]. */
 export const NEW_COPY = {
   nav: { home: ls('الرئيسية', 'Home'), services: ls('الخدمات والنظام', 'Services & System'), work: ls('أعمالنا', 'Our work'), about: ls('من نحن', 'About'), contact: ls('جلسة تشخيص مجانية', 'Free diagnosis session'),
-    sectors: ls('القطاعات', 'Sectors'), accelerator: ls('المسرّعة الذكية', 'AI Accelerator'), grant: ls('منحة العقل الذكي', 'Smart Brain Grant'), assessment: ls('المشخّص الذكي', 'Readiness assessment'),
+    sectors: ls('القطاعات', 'Sectors'), accelerator: ls('المسرّعة الذكية', 'AI Accelerator'), grant: ls('منحة المسرّعة الذكية', 'Smart Accelerator Grant'), assessment: ls('المشخّص الذكي', 'Readiness assessment'),
     'sector-development': ls('المؤسسات التنموية', 'Development organizations'), 'sector-education': ls('المؤسسات التعليمية والمدارس', 'Schools & education'),
-    'sector-relief': ls('المؤسسات الإغاثية', 'Relief organizations'), 'sector-health': ls('المؤسسات الصحية', 'Health organizations') },
+    'sector-relief': ls('المؤسسات الإغاثية', 'Relief organizations'), 'sector-health': ls('المؤسسات الصحية', 'Health organizations'),
+    'svc-ai': ls('التحول بالذكاء الاصطناعي', 'AI transformation'), 'svc-digital': ls('التواجد الرقمي', 'Digital presence'),
+    'svc-training': ls('التدريب وبناء القدرات', 'Training & capacity building'), 'svc-innovation': ls('بناء وإدارة قسم الابتكار', 'Building & running an innovation department'),
+    'sector-commercial': ls('المنشآت التجارية', 'Businesses'), 'empower-her': ls('منحة Empower Her', 'Empower Her Grant') },
   crumbsHome: ls('الرئيسية', 'Home'),
   /** each inner page's opening summary (pageHeadSection.summary): one or two plain sentences that name ClearUp,
    *  built from wording already on the site, for readers, Google and AI answers. Editable per page. */

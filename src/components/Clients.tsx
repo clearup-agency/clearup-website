@@ -15,9 +15,10 @@ export default function Clients({ d }: { d: Dict }) {
   const group = Array.from({ length: reps }, () => list).flat();
   const secs = Math.max(20, group.length * 3.2);
   return (
-    <section className="clients" aria-label={d.clients.label}>
-      <div className="wrap clients__in">
-        <p className="clients__label">{d.clients.label}{d.clients.note && <span className={d.clients.note.includes('[') ? 'ph-inline' : 'clients__note'}>{d.clients.note}</span>}</p>
+    <section className="clients" aria-label={d.clients.label || (d.lang === 'en' ? 'Organizations we’ve worked with' : 'مؤسسات عملنا معها')}>
+      {/* Dec 6, 2026 (Mohamed): with no heading and no note, the logos fill one row on their own, no side text */}
+      <div className={'wrap clients__in' + (d.clients.label || d.clients.note ? '' : ' clients__in--solo')}>
+        {(d.clients.label || d.clients.note) && <p className="clients__label">{d.clients.label}{d.clients.note && <span className={d.clients.note.includes('[') ? 'ph-inline' : 'clients__note'}>{d.clients.note}</span>}</p>}
         <div className={'marquee' + (logos.length ? ' marquee--logos' : '')}>
           <div className="marquee__track" style={{ ['--dur' as string]: secs + 's' }}>
             {[0, 1].map((g) => (

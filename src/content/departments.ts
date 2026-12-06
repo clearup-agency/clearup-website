@@ -1,4 +1,4 @@
-/* The five «الحلول» departments, each with its own page at /<lang>/programs/<slug>/ (Nov 29, 2026 — Mohamed's
+/* The six «الحلول» departments (recruitment added Dec 6, 2026), each with its own page at /<lang>/programs/<slug>/ (Nov 29, 2026 — Mohamed's
    GEO brief: one page per department, written so AI answers can understand and quote it).
    ONE data file, ONE template (src/components/v3/DepartmentPage.tsx). The Arabic is the brief's text as given;
    the English is ClearUp's translation of it.
@@ -214,6 +214,48 @@ export const DEPARTMENTS: Dept[] = [
     ],
     updatedAt: UPDATED,
   },
+  // Dec 6, 2026: the sixth solution (Mohamed: «التوظيف (جديد)»). No figure or quote yet: none is invented.
+  {
+    slug: 'recruitment',
+    name: l('التوظيف', 'Recruitment'),
+    h1: l('التوظيف الذكي للمؤسسات والشركات', 'Smart recruitment for organizations and businesses'),
+    summary: l(
+      'حل التوظيف من كلير أب ينظّم رحلة التوظيف في المؤسسات والشركات بغزة وفلسطين بالذكاء الاصطناعي: من كتابة الوصف الوظيفي، إلى فرز الطلبات بمعايير معلنة، وجدولة المقابلات وتوثيقها، وحتى أول أسبوع للموظف الجديد. النظام يرتّب ويقترح، والقرار يبقى لفريقكم.',
+      'Clear Up’s recruitment solution organizes the hiring journey of organizations and businesses in Gaza and Palestine with AI: from writing the job description, to screening applications against published criteria, scheduling and documenting interviews, through to the new hire’s first week. The system sorts and suggests; the decision stays with your team.',
+    ),
+    before: l('مئات الطلبات تُقرأ يدوياً، ومقابلات بلا معايير موحّدة، وشهور حتى يُملأ الشاغر', 'Hundreds of applications read by hand, interviews without shared criteria, and months to fill a role'),
+    after: l('فرز أولي بمعايير معلنة خلال أيام، ومقابلات موحّدة وموثّقة، وموظف جديد يبدأ بخطة واضحة', 'A first screening against published criteria within days, consistent documented interviews, and a new hire who starts with a clear plan'),
+    problems: [
+      l('إعلان وظيفة واحد يجلب مئات الطلبات، ولا وقت لقراءتها كلها بعناية', 'One job ad brings hundreds of applications, with no time to read them all carefully'),
+      l('كل عضو في لجنة المقابلة يقيّم بطريقته، فيصعب الدفاع عن القرار أمام المانح أو الإدارة', 'Every interview panel member scores in their own way, so the decision is hard to defend to the funder or the board'),
+      l('الشاغر يبقى مفتوحاً أسابيع، والمشروع ينتظر', 'A role stays open for weeks while the project waits'),
+      l('الموظف الجديد يبدأ بلا خطة، ويأخذ شهوراً حتى ينتج', 'A new hire starts without a plan and takes months to become productive'),
+    ],
+    steps: [
+      { t: l('تشخيص', 'Diagnosis'), d: l('نراجع رحلة التوظيف عندكم من الشاغر حتى أول شهر، ونحدد أين يضيع الوقت.', 'We review your hiring journey from the vacancy to the first month and find where time is lost.') },
+      { t: l('معايير واضحة', 'Clear criteria'), d: l('نكتب مع الإدارة الوصف الوظيفي ومعايير التقييم وأوزانها قبل نشر الإعلان.', 'With management we write the job description and the scoring criteria and their weights before the ad goes out.') },
+      { t: l('أتمتة الفرز والمقابلات', 'Automating screening and interviews'), d: l('نبني نظاماً يفرز الطلبات على المعايير، ويقترح القائمة القصيرة، وينظّم المقابلات ونماذج التقييم. فريقكم يراجع ويقرر.', 'We build a system that screens applications against the criteria, suggests the shortlist and organizes interviews and scoring forms. Your team reviews and decides.') },
+      { t: l('الاستقبال والتدريب', 'Onboarding and training'), d: l('خطة أول 30 يوماً لكل موظف جديد، وندرّب فريق الموارد البشرية على تشغيل النظام.', 'A first-30-days plan for every new hire, and we train your HR team to run the system.') },
+    ],
+    programs: [
+      { name: l('التوظيف الذكي والموارد البشرية', 'Smart recruitment & HR'), line: l('الشخص المناسب أسرع، بقرار تستطيع الدفاع عنه.', 'The right person, faster, with a decision you can defend.') },
+    ],
+    faq: [
+      { q: l('هل يتخذ الذكاء الاصطناعي قرار التوظيف؟', 'Does AI make the hiring decision?'),
+        a: l('لا. النظام يفرز الطلبات على معايير تضعونها أنتم ويقترح قائمة قصيرة مع سبب كل ترشيح، ولجنة التوظيف تراجع وتقرر. كل خطوة موثّقة.', 'No. The system screens applications against criteria you set and suggests a shortlist with the reason for each pick; the hiring panel reviews and decides. Every step is documented.') },
+      { q: l('كيف تضمنون عدالة الفرز؟', 'How do you keep screening fair?'),
+        a: l('المعايير وأوزانها مكتوبة ومعلنة قبل فتح الطلبات، ولا يدخل الفرز ما لا علاقة له بالوظيفة كالاسم أو العمر أو الحالة الاجتماعية، ونراجع النتائج مع فريقكم قبل اعتمادها.', 'The criteria and their weights are written and published before applications open, nothing unrelated to the job (such as name, age or marital status) goes into the screening, and we review the results with your team before they’re approved.') },
+      { q: l('هل يناسب الحل المؤسسات والشركات معاً؟', 'Does it suit both organizations and businesses?'),
+        a: l('نعم. يناسب المؤسسات غير الربحية التي توظّف على مشاريع ممولة وتحتاج قرارات موثّقة أمام المانح، والشركات والمنشآت التجارية التي تريد ملء الشواغر أسرع وبجودة أعلى.', 'Yes. It suits non-profits hiring for funded projects who need decisions documented for the funder, and companies and businesses that want to fill roles faster and better.') },
+      { q: l('ماذا عن خصوصية بيانات المتقدمين؟', 'What about applicants’ data privacy?'),
+        a: l('البيانات تبقى في أنظمتكم وتحت صلاحيات فريقكم، ولا تُستخدم إلا لغرض الوظيفة التي تقدّم لها الشخص، مع سياسة استخدام مكتوبة.', 'The data stays in your systems under your team’s permissions and is used only for the role the person applied for, under a written usage policy.') },
+    ],
+    copy: {
+      fit: l('يناسب المؤسسات غير الربحية والشركات والمنشآت التجارية في غزة وفلسطين التي توظّف أكثر من مرة في السنة، وتريد قرارات توظيف أسرع وموثّقة.', 'It suits non-profits, companies and businesses in Gaza and Palestine that hire more than once a year and want faster, documented hiring decisions.'),
+      ctaTitle: l('ابدأ بالشاغر القادم: نجهّز معكم معاييره قبل أن تنشروا الإعلان', 'Start with your next vacancy: we set its criteria with you before the ad goes out'),
+    },
+    updatedAt: '2026-12-06',
+  },
 ];
 
 /** The words every department page shares (headings use {name}). */
@@ -253,6 +295,7 @@ export const DEPT_SECTORS: { slug: string; name: L }[] = [
   { slug: 'education', name: l('التعليمية والمدارس', 'Education & schools') },
   { slug: 'relief', name: l('الإغاثية', 'Relief') },
   { slug: 'health', name: l('الصحية', 'Health') },
+  { slug: 'commercial', name: l('المنشآت التجارية', 'Businesses') },
 ];
 
 export const deptBySlug = (slug: string) => DEPARTMENTS.find((d) => d.slug === slug) ?? null;

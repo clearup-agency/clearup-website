@@ -38,6 +38,8 @@ import Assessment from './v3/Assessment';
 import FormSteps from './v3/FormSteps';
 import Departments from './v3/Departments';
 import ProgramsJourney from './v3/ProgramsJourney';
+import VideoSection from './v3/VideoSection';
+import AiLevels from './v3/AiLevels';
 
 // the id each built-in section already carries; a different anchor set in the CMS gets its own marker
 const DEFAULT_ID: Record<string, string> = {
@@ -112,6 +114,9 @@ export default function Sections({ sections, mark, focus, ctx }: { sections: Sec
           case 'caseSpotlightSection': el = <CaseSpotlight s={data} />; break;
           case 'assessmentSection': el = <Assessment s={data} hrefs={{ book: ctx?.links.book ?? '#book', accelerator: ctx?.links.accelerator ?? '/', assessment: ctx?.links.assessment ?? '/' }} />; break;
           case 'formSection': el = <FormSteps s={data} lang={lng(d)} />; break;
+          // Dec 6, 2026: embedded videos (Instagram / YouTube / Drive) and the AI page's «اختبار الإزالة»
+          case 'videoSection': el = <VideoSection s={data} lang={lng(d)} />; break;
+          case 'aiLevelsSection': el = <AiLevels s={data} lang={lng(d)} />; break;
           default: return null; // unknown block type: skip quietly
         }
         if (!el) return null;
