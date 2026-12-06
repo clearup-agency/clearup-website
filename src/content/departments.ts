@@ -261,13 +261,13 @@ export const DEPARTMENTS: Dept[] = [
 /** The words every department page shares (headings use {name}). */
 export const DEPT_COPY = {
   home: l('الرئيسية', 'Home'),
-  solutions: l('الحلول', 'Solutions'),
+  solutions: l('الخدمات', 'Services'),
   badge: l('القسم', 'Department'),
   summaryLabel: l('الخلاصة', 'In short'),
   transform: l('حوّل هذا القسم', 'Transform this department'),
   book: l('احجز جلسة التشخيص المجانية', 'Book the free diagnosis session'),
   byline: l('إعداد: فريق كلير أب · آخر تحديث:', 'By the Clear Up team · Last updated:'),
-  tabsLabel: l('أقسام الحلول', 'Solution departments'),
+  tabsLabel: l('أقسام التحول بالذكاء الاصطناعي', 'AI transformation departments'),
   hChange: l('ما الذي يتغير في قسم {name}؟', 'What changes in {name}?'),
   before: l('قبل', 'Before'),
   after: l('بعد (مخرج متوقع)', 'After (expected output)'),

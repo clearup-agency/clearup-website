@@ -10,7 +10,7 @@ import CtaBand from '../pages/CtaBand';
 import { FaqList } from '../Faq';
 import { Arrow } from '../Mark';
 import { Ph } from './Ph';
-import DeptHeroFx from './DeptHeroFx';
+import { MOTIFS } from './Blocks';
 import AiLevels from './AiLevels';
 
 /* One «الحلول» department as its own page (Nov 29, 2026 — the GEO brief): everything is in the server HTML (no
@@ -22,6 +22,8 @@ import AiLevels from './AiLevels';
    test opened on this department (when it has that department); the steps as a timeline; the figure and quote on a
    dark band; the linked programmes as rows; who it suits; the questions; NEW «القسم التالي»; the closing band.
    The bands alternate white / light purple / dark, with the site's one section spacing. */
+
+const NETWORK = MOTIFS.network;
 
 export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, levels }: { d: Dept; lang: Lang; base: Dict; all?: Dept[]; levels?: Raw | null }) {
   const cp = (k: keyof typeof DEPT_COPY) => (d.copy as Record<string, L> | undefined)?.[k] ?? DEPT_COPY[k];
@@ -60,17 +62,18 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
         </ul>
       </nav>
 
-      <section className="dpage__hero">
-        <DeptHeroFx />
-        <div className="wrap dpage__hero-in">
+      {/* the same head as every service page (Dec 7, 2026 review: one look across the site) */}
+      <section className="lhead lhead--motif dpage__head">
+        <span className="lhead__motif lhead__motif--network" aria-hidden="true">{NETWORK}</span>
+        <div className="wrap lhead__in">
           <p className="kicker"><span className="sq" aria-hidden="true" />{t('badge')} {deptNo(d)} · {name}</p>
-          <h1 className="dpage__t">{d.h1[lang]}</h1>
-          <p className="dpage__sum">{d.summary[lang]}</p>
-          <div className="cta-row dpage__cta">
+          <h1 className="lhead__t">{d.h1[lang]}</h1>
+          <p className="lhead__lead">{d.summary[lang]}</p>
+          <div className="cta-row lhead__cta">
             <a className="btn btn--lg" href={transform}>{t('transform')}<span className="btn__ic" aria-hidden="true"><Arrow /></span></a>
             <a className="btn btn--lg btn--ghost" href={book}>{t('book')}</a>
           </div>
-          <p className="dpage__note">{t('byline')} <time dateTime={d.updatedAt}>{dateText}</time></p>
+          <p className="lhead__note">{t('byline')} <time dateTime={d.updatedAt}>{dateText}</time></p>
         </div>
       </section>
 
@@ -78,15 +81,17 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
         <div className="wrap">
           <h2 className="h2">{n('hChange')}</h2>
         </div>
-        <div className="dpage-ba" data-reveal>
-          <div className="dpage-ba__col dpage-ba__col--before">
-            <p className="dpage-ba__lbl"><span aria-hidden="true">×</span>{t('before')}</p>
-            <p className="dpage-ba__txt">{d.before[lang]}</p>
-          </div>
-          <span className="dpage-ba__arrow" aria-hidden="true">{ar ? '←' : '→'}</span>
-          <div className="dpage-ba__col dpage-ba__col--after">
-            <p className="dpage-ba__lbl"><span aria-hidden="true">✓</span>{t('after')}</p>
-            <p className="dpage-ba__txt">{d.after[lang]}</p>
+        <div className="dpage-ba">
+          <div className="wrap dpage-ba__in">
+            <div className="dpage-ba__col dpage-ba__col--before" data-reveal>
+              <p className="dpage-ba__lbl"><span aria-hidden="true">×</span>{t('before')}</p>
+              <p className="dpage-ba__txt">{d.before[lang]}</p>
+            </div>
+            <span className="dpage-ba__arrow" aria-hidden="true">{ar ? '←' : '→'}</span>
+            <div className="dpage-ba__col dpage-ba__col--after" data-reveal style={{ '--i': 1 } as React.CSSProperties}>
+              <p className="dpage-ba__lbl"><span aria-hidden="true">✓</span>{t('after')}</p>
+              <p className="dpage-ba__txt">{d.after[lang]}</p>
+            </div>
           </div>
         </div>
       </section>

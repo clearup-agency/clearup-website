@@ -24,7 +24,15 @@ function Cta({ s, lang }: { s: Raw; lang: L }) {
   if (!c || !str(c.label)) return null;
   return <div className="cta-row vl__cta"><a className="btn btn--lg" href={vh(c.href, lang)}>{str(c.label)}<span className="btn__ic"><Arrow /></span></a></div>;
 }
-const Bullets = ({ it }: { it: Raw }) => (list<string>(it.bullets).length ? <ul className="vl__ul">{list<string>(it.bullets).map((b, j) => <li key={j}><Ph t={b} /></li>)}</ul> : null);
+const Bullets = ({ it }: { it: Raw }) => (
+  <>
+    {list<string>(it.bullets).length ? <ul className="vl__ul">{list<string>(it.bullets).map((b, j) => <li key={j}><Ph t={b} /></li>)}</ul> : null}
+    {/* an outcome card's «how we get there» chips keep showing when the section moves to a list layout */}
+    {list<string>(it.chips).length ? (
+      <p className="vl__chips">{str(it.chipsLabel) && <span className="vl__chips-l">{str(it.chipsLabel)}</span>}{list<string>(it.chips).map((c, j) => <span key={j} className="vl__chip">{c}</span>)}</p>
+    ) : null}
+  </>
+);
 const Link = ({ it, lang }: { it: Raw; lang: L }) => (str(it.cta) ? <a className="link vl__link" href={vh(it.href, lang)}>{str(it.cta)}<Arrow /></a> : null);
 
 /** The bento grid's cell spans: the first item is the big one (2 rows); the leftovers close each row neatly. */
@@ -157,6 +165,7 @@ export function CardsLayout({ s, lang, v }: { s: Raw; lang: L; v: string }) {
               {str(it.tag) && <p className="vl-big__v num"><Ph t={it.tag} /></p>}
               <h3><Ph t={it.t} /></h3>
               {str(it.d) && <p><Ph t={it.d} /></p>}
+              <Bullets it={it} />
             </li>
           ))}
         </ul>
@@ -182,9 +191,10 @@ export function CardsLayout({ s, lang, v }: { s: Raw; lang: L; v: string }) {
         <ul className="vl-insta">
           {items.map((it, i) => {
             const img = fileUrl(it.image);
+            // a tile without a picture is a plain card: number, title and text always shown (Dec 7 review: no empty purple squares)
             return (
-              <li key={i} data-reveal style={{ ['--i' as string]: i % 3, ['--c' as string]: i % 5 }} className={img ? 'has-img' : undefined} tabIndex={str(it.d) ? 0 : undefined}>
-                {img && <img src={cdnImage(img, 640, true)} alt="" loading="lazy" />}
+              <li key={i} data-reveal style={{ ['--i' as string]: i % 3, ['--c' as string]: i % 5 }} className={img ? 'has-img' : 'no-img'} tabIndex={img && str(it.d) ? 0 : undefined}>
+                {img ? <img src={cdnImage(img, 640, true)} alt="" loading="lazy" /> : <span className="vl-insta__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
                 <h3><Ph t={it.t} /></h3>
                 {str(it.d) && <p className="vl-insta__d"><Ph t={it.d} /></p>}
               </li>

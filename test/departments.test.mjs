@@ -67,7 +67,7 @@ test('Service, BreadcrumbList and the site\'s Organization', () => {
   assert.equal(svc.audience.audienceType, 'المؤسسات غير الربحية');
   assert.deepEqual(svc.areaServed.map((x) => x.name), ['غزة', 'فلسطين']);
   const bc = g.find((x) => x['@type'] === 'BreadcrumbList');
-  assert.deepEqual(bc.itemListElement.map((x) => x.name), ['الرئيسية', 'الحلول', 'العمليات']);
+  assert.deepEqual(bc.itemListElement.map((x) => x.name), ['الرئيسية', 'الخدمات', 'العمليات']); // Dec 7, 2026 review: the middle step reads «الخدمات», as in the menu
   assert.match(bc.itemListElement[1].item, /\/ar\/programs\/$/);
   assert.ok(g.some((x) => String(x['@id']).endsWith('/#organization')));
 });

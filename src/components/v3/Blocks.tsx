@@ -36,7 +36,7 @@ function Btn({ b, lang, page, ghost, light }: { b: Raw | undefined; lang: L; pag
 /* Each service's own drawing beside its title (Dec 7, 2026 — approved board 9): AI = a network of connected
    points, digital presence = phone screens, training = paths, innovation = sticky notes and an arrow. Line art in
    the brand purple, quiet behind the text; hidden on a phone. */
-const MOTIFS: Record<string, React.ReactNode> = {
+export const MOTIFS: Record<string, React.ReactNode> = {
   network: (
     <svg viewBox="0 0 420 360" fill="none">
       <g stroke="currentColor" strokeWidth="2" opacity=".55">
