@@ -44,7 +44,7 @@ const SEEN_KEY = 'cu-stories-seen';
 const keyOf = (c: Client, i: number) => c._key || c.name || String(i);
 const hasMedia = (it: Item | undefined) => !!it && !!(it.video || it.image?.src || storyEmbed(it.link) || it.quote?.trim());
 // what an item plays: its own video, else a YouTube/Instagram link, else its image
-const kindOf = (it: Item): 'video' | 'youtube' | 'instagram' | 'image' => (it.video ? 'video' : storyEmbed(it.link)?.kind ?? 'image');
+const kindOf = (it: Item): 'video' | 'youtube' | 'instagram' | 'facebook' | 'image' => (it.video ? 'video' : storyEmbed(it.link)?.kind ?? 'image');
 
 // which clients this visitor already watched (grey ring), kept in this browser only
 const seenRaw = () => { try { return localStorage.getItem(SEEN_KEY) || '[]'; } catch { return '[]'; } };
@@ -174,7 +174,7 @@ function Viewer({ clients, start, lang, onClose, onSeen, originOf }: VProps) {
   const kind = kindOf(item);
   // a testimonial written down with no video: its quote is the slide (runs like an image)
   const textOnly = kind === 'image' && !item.image?.src && !!item.quote;
-  const embed = kind === 'youtube' || kind === 'instagram' ? storyEmbed(item.link) : null;
+  const embed = kind === 'youtube' || kind === 'instagram' || kind === 'facebook' ? storyEmbed(item.link) : null;
   const calm = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   // ——— the cube (transform only: no layout, no React render while a finger moves) ———
@@ -286,7 +286,7 @@ function Viewer({ clients, start, lang, onClose, onSeen, originOf }: VProps) {
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
-    const dur = item.duration && item.duration > 0 ? item.duration * 1000 : kind === 'instagram' || kind === 'youtube' ? EMBED_MS : IMAGE_MS;
+    const dur = item.duration && item.duration > 0 ? item.duration * 1000 : kind === 'instagram' || kind === 'facebook' || kind === 'youtube' ? EMBED_MS : IMAGE_MS;
     const tick = (now: number) => {
       const dt = now - last; last = now;
       let p = 0;
@@ -680,7 +680,7 @@ function Viewer({ clients, start, lang, onClose, onSeen, originOf }: VProps) {
             <video ref={video} src={cdnVideo(item.video)} poster={poster || undefined} playsInline preload="auto" muted={muted}
               aria-label={item.caption || label}
               onLoadedData={() => setReady(true)} onEnded={next} onError={() => { setFailed(true); setReady(true); }} />
-          ) : embed?.kind === 'instagram' ? (
+          ) : embed?.kind === 'instagram' || embed?.kind === 'facebook' ? (
             /* Instagram's player as a 9:16 window: its header, caption and white card are cropped away, so only
                the reel shows (a link the import couldn't copy — e.g. a private post — lands here) */
             <div className="sview__igbox">
@@ -708,7 +708,7 @@ function Viewer({ clients, start, lang, onClose, onSeen, originOf }: VProps) {
           {nextVideo && nextVideo !== cdnVideo(item.video) && <video className="sview__pre" src={nextVideo} preload="auto" muted playsInline aria-hidden="true" tabIndex={-1} />}
         </div>
         {/* the tap layer (over the media; an Instagram post keeps its middle clickable for its own play button) */}
-        {kind === 'instagram' ? (
+        {kind === 'instagram' || kind === 'facebook' ? (
           <>
             <div className="sview__tap sview__tap--start" {...tap} />
             <div className="sview__tap sview__tap--end" {...tap} />
@@ -885,4 +885,4 @@ export function TestimonialStories({ clients, lang, kind = 'testimonial' }: { cl
       )}
     </>
   );
-}
+   }
