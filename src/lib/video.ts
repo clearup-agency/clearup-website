@@ -1,4 +1,4 @@
-import { driveLink, instagramPost, youtubeId } from './links';
+import { driveLink, facebookVideo, instagramPost, youtubeId } from './links';
 import { cdnFrame, cdnImage } from './cdn';
 
 /** The cover shown before a video plays: the uploaded cover image, else a frame of the uploaded video, else YouTube's /
@@ -14,10 +14,9 @@ export function videoCover(link = '', file = '', cover = '', w = 1280): string {
   return '';
 }
 
-/** Something the page can play: an uploaded file, or an Instagram / YouTube / Drive file link. */
+/** Something the page can play: an uploaded file, or an Instagram / Facebook / YouTube / Drive file link. */
 export function playable(link = '', file = ''): boolean {
   if (file) return true;
   const dr = driveLink(link);
-  return !!(instagramPost(link) || youtubeId(link) || (dr && dr.kind !== 'folder'));
+  return !!(instagramPost(link) || facebookVideo(link) || youtubeId(link) || (dr && dr.kind !== 'folder'));
 }
-
