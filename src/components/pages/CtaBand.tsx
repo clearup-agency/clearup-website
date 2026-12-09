@@ -3,7 +3,7 @@ import type { Raw } from '@/lib/view';
 import { filled } from '@/lib/pages';
 import { Arrow } from '../Mark';
 import { waWithText } from '@/lib/rules';
-import { vhref } from '../v3/Blocks';
+import { vh } from '../v3/shared';
 
 const ext = (h: unknown) => (typeof h === 'string' && /^https?:/i.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 
@@ -18,9 +18,9 @@ export default function CtaBand({ s, d }: { s: Raw; d: Dict }) {
           {filled(s.lead) && <p className="band__lead">{s.lead}</p>}
           <div className="cta-row">
             {/* Dec 6, 2026: a band can send its button elsewhere (the grant's «قدّم على المنحة») and carry a second link */}
-            <a className="btn btn--light btn--lg" href={s.href ? vhref(s.href, d.lang) : d.links?.book ?? d.links?.contact ?? '#book'} {...ext(s.href)}>{s.cta}<span className="btn__ic"><Arrow /></span></a>
+            <a className="btn btn--light btn--lg" href={s.href ? vh(s.href, d.lang) : d.links?.book ?? d.links?.contact ?? '#book'} {...ext(s.href)}>{s.cta}<span className="btn__ic"><Arrow /></span></a>
             {d.site.whatsapp && s.whatsapp && <a className="btn btn--line btn--lg" href={waWithText(d.site.whatsapp, d.lang)} target="_blank" rel="noopener">{s.whatsapp}</a>}
-            {s.second?.label && s.second?.href && <a className="btn btn--line btn--lg" href={vhref(s.second.href, d.lang)} {...ext(s.second.href)}>{s.second.label}</a>}
+            {s.second?.label && s.second?.href && <a className="btn btn--line btn--lg" href={vh(s.second.href, d.lang)} {...ext(s.second.href)}>{s.second.label}</a>}
           </div>
         </div>
       </div>
