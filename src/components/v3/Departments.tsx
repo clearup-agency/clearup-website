@@ -2,8 +2,10 @@
 import { useRef, useState } from 'react';
 import SectionHead from '../SectionHead';
 import { Arrow } from '../Mark';
-import { Ph, vhref } from './Blocks';
+import { Ph } from './Blocks';
+import { vh, fwdArrow, backArrow } from './shared';
 import { DEPT_COPY, deptByName } from '@/content/departments';
+import ArrowButton from '@/components/ArrowButton';
 
 /* «نحوّل أقسام مؤسستك بالذكاء الاصطناعي، قسماً بقسم» — the five departments as tabs instead of a table: pick a
    department, see its «before» next to its «after» (the expected output), the programmes that get it there and
@@ -19,7 +21,7 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
   if (!items.length) return null;
   const d = items[at] ?? items[0];
   const lb = s.labels ?? {};
-  const href = vhref(`${s.href || '/contact/'}?focus=${encodeURIComponent(d.name)}#book`, lang);
+  const href = vh(`${s.href || '/contact/'}?focus=${encodeURIComponent(d.name)}#book`, lang);
   // Nov 29, 2026: the tab's main button («حوّل هذا القسم») opens the department's own page — not the form.
   const page = deptByName(d.name);
   const primary = page ? `/${lang}/programs/${page.slug}/` : href;
@@ -44,10 +46,10 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
             setAt(Math.max(0, Math.min(items.length - 1, at + (fwd ? 1 : -1))));
           }}>
           <div className="vdept__col vdept__col--before">
-            <p className="vdept__lbl"><span aria-hidden="true">×</span>{lb.before}</p>
+            <p className="vdept__lbl"><span aria-hidden="true" />{lb.before}</p>
             <p className="vdept__txt"><Ph t={d.before} /></p>
           </div>
-          <span className="vdept__arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+          <span className="vdept__arrow" aria-hidden="true">{fwdArrow(lang)}</span>
           <div className="vdept__col vdept__col--after">
             <p className="vdept__lbl"><span aria-hidden="true">✓</span>{lb.after}</p>
             <p className="vdept__txt"><Ph t={d.after} /></p>
@@ -63,10 +65,10 @@ export default function Departments({ s, lang }: { s: Data; lang: 'ar' | 'en' })
             )}
             <div className="vdept__end">
               <div className="vdept__step">
-                <button type="button" aria-label={lb.prev} disabled={at === 0} onClick={() => setAt(at - 1)}>{lang === 'ar' ? '→' : '←'}</button>
-                <button type="button" aria-label={lb.next} disabled={at === items.length - 1} onClick={() => setAt(at + 1)}>{lang === 'ar' ? '←' : '→'}</button>
+                <button type="button" aria-label={lb.prev} disabled={at === 0} onClick={() => setAt(at - 1)}>{backArrow(lang)}</button>
+                <button type="button" aria-label={lb.next} disabled={at === items.length - 1} onClick={() => setAt(at + 1)}>{fwdArrow(lang)}</button>
               </div>
-              <a className="btn" href={primary}>{lb.cta}<span className="btn__ic"><Arrow /></span></a>
+              <ArrowButton href={primary}>{lb.cta}</ArrowButton>
             </div>
           </div>
         </div>
