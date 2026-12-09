@@ -1,4 +1,5 @@
 import type { Raw } from '@/lib/view';
+import Kicker from '../v3/Kicker';
 
 const real = (v: unknown): v is string => typeof v === 'string' && !!v.trim() && !/\[[^\]]*\]/.test(v);
 
@@ -11,7 +12,7 @@ export default function PageHead({ s }: { s: Raw }) {
   return (
     <section className="phead">
       <div className="wrap phead__in">
-        {s.eyebrow && <p className="kicker"><span className="sq" aria-hidden="true" />{s.eyebrow}</p>}
+        {s.eyebrow && <Kicker>{s.eyebrow}</Kicker>}
         <h1 className="phead__t">{s.title}</h1>
         {sum && <p className="phead__sum">{sum}</p>}
         {real(s.lead) && <p className="phead__lead">{s.lead}</p>}
