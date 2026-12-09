@@ -1,4 +1,4 @@
-import { instagramPost, youtubeId } from './links';
+import { facebookEmbedSrc, facebookVideo, instagramPost, youtubeId } from './links';
 /* Cloudinary delivery URLs: the stored file stays as uploaded; the transformation in the URL asks the CDN
    for a resized, compressed copy (f_auto → AVIF/WebP where the browser takes it, q_auto → the smallest
    file that still looks the same). Any other URL (database media, /media/…) is returned unchanged. */
@@ -27,8 +27,13 @@ export function cdnVideo(url: string | undefined | null): string {
   if (!url) return '';
   const p = parts(url);
   if (!p || p.kind !== 'video') return url;
-  return p.base + p.rest.replace(/\.[a-z0-9]{2,4}$/i, '') + '.mp4';
+  const id = p.rest.replace(/\.[a-z0-9]{2,4}$/i, '');
+  // Dec 7, 2026: the two Mishwar reels were uploaded as they came off the phone (720p at ~10.7 Mbps, 41 and 51 MB;
+  // every other clip is under 1 Mbps), so they stalled and buffered on a normal connection. The CDN serves them
+  // re-encoded to ~1.2 Mbps (4–5 MB), same picture size, the stored files untouched.
+  return p.base + (HEAVY.test(id) ? 'br_1200k,vc_h264:main,w_720,c_limit/' : '') + id + '.mp4';
 }
+const HEAVY = /(^|\/)mishwar_reel\d/;
 
 /** The first frame of a Cloudinary video as a JPEG poster — the same transformation the import makes
  *  eagerly, so it is ready the first time (undefined for other videos). */
@@ -50,12 +55,14 @@ export function cdnFrame(url: string | undefined | null, w: number, square = fal
 }
 
 /** A YouTube / Instagram link → what the story viewer embeds (played from there; nothing stored here). */
-export function storyEmbed(url: unknown): { kind: 'youtube' | 'instagram'; src: string; id: string } | null {
+export function storyEmbed(url: unknown): { kind: 'youtube' | 'instagram' | 'facebook'; src: string; id: string } | null {
   if (typeof url !== 'string') return null;
   const yt = youtubeId(url);
   if (yt) return { kind: 'youtube', id: yt, src: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1` };
   const ig = instagramPost(url);
   if (ig) return { kind: 'instagram', id: ig.code, src: `https://www.instagram.com/${ig.type}/${ig.code}/embed/` };
+  const fb = facebookVideo(url);
+  if (fb) return { kind: 'facebook', id: fb.url, src: facebookEmbedSrc(fb.url) };
   return null;
 }
 
@@ -89,4 +96,3 @@ export function storyThumb(it: StoryMedia | null | undefined, logo: { src: strin
   if (e?.kind === 'youtube') return `https://i.ytimg.com/vi/${e.id}/mqdefault.jpg`;
   return logo?.src ? cdnImage(logo.src, size, true) : '';
 }
-
