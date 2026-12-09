@@ -222,7 +222,7 @@ function MediaInput({ f, value, onChange, lang, path }: P) {
     try {
       const r = await importLink(link.trim(), compress === 'logo' ? 'logo' : 'story', setStep);
       const want = isVideo ? 'video' : 'image';
-      if (r.kind === 'embed') throw new Error('روابط يوتيوب وإنستغرام الصقها في مربع «ضيف أعمال» (صفحة «أعمال العملاء»).');
+      if (r.kind === 'embed') throw new Error('روابط يوتيوب وإنستغرام وفيسبوك الصقها في مربع «ضيف أعمال» (صفحة «أعمال العملاء»).');
       if (!r.url || r.kind !== want) throw new Error(r.folder ? 'هذا رابط مجلد. استخدم صفحة «أعمال العملاء» لإضافة مجلد كامل.' : `هذا الرابط ${r.kind === 'video' ? 'فيديو' : 'صورة'}، ضعه في خانة ${r.kind === 'video' ? 'الفيديو' : 'الصورة'}`);
       onChange({ ...(v ?? {}), _type: f.type, url: r.url, ...(isVideo ? {} : { width: r.width, height: r.height }) });
       setSizes({ before: r.before, after: r.after });
@@ -255,7 +255,7 @@ function MediaInput({ f, value, onChange, lang, path }: P) {
           <span className="desc">{preset === 'story-video' ? 'أي حجم: الفيديو الكبير بينضغط على جهازك أولاً، وبعدين إلى 720p (~10 MB للدقيقة)' : preset ? 'PNG أو JPG أو WebP بأي حجم، بتنضغط لحالها' : isVideo ? 'MP4 · يُفضّل أقل من 4 ميغابايت' : 'PNG أو JPG أو WebP — أو اسحب الصورة إلى هنا'}</span>
           {preset && (
             <div className="row2 linkrow">
-              <input type="url" className="inp" dir="ltr" placeholder="أو الصق رابط (Drive، يوتيوب، إنستغرام)" value={link} onChange={(e) => setLink(e.target.value)}
+              <input type="url" className="inp" dir="ltr" placeholder="أو الصق رابط (Drive، يوتيوب، إنستغرام، فيسبوك)" value={link} onChange={(e) => setLink(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fromLink(); } }} disabled={busy} aria-label="رابط" />
               <button type="button" className="btn btn--soft" onClick={fromLink} disabled={busy || !link.trim()}>استيراد</button>
             </div>
@@ -404,7 +404,7 @@ function StoryBulk({ member, items, set }: { member: Field; items: any[]; set: (
     <div className="bulk">
       <p className="bulk__t">إضافة أعمال بسرعة</p>
       <div className="row2 linkrow">
-        <input type="url" className="inp" dir="ltr" placeholder="رابط Google Drive (ملف أو مجلد) أو YouTube أو Instagram" value={link}
+        <input type="url" className="inp" dir="ltr" placeholder="رابط Google Drive (ملف أو مجلد) أو YouTube أو Instagram أو Facebook" value={link}
           onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fromLink(); } }} disabled={!!busy} aria-label="رابط الأعمال" />
         <button type="button" className="btn btn--soft" onClick={fromLink} disabled={!!busy || !link.trim()}>إضافة من رابط</button>
       </div>
