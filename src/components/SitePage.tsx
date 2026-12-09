@@ -36,19 +36,19 @@ const PAGE_SHARE_AR = new Set(['home','about','accelerator','assessment','contac
 
 export async function siteMetadata(lang: Lang, page: PageId, caseSlug?: string): Promise<Metadata> {
   const v = await siteView(lang, page, caseSlug);
-  if (caseSlug && !v.caseView) return { title: 'ClearUp' };
+  if (caseSlug && !v.caseView) return { title: 'Clear Up' };
   const slug = pagePath(lang, page, v.caseView?.slug).split('/').slice(2).join('/').replace(/\/$/, '') || 'home';
   // description: the admin's own for this page, else the page's opening summary (the same words AI answers quote)
   const md = pageMetadata(lang, v.settings, { slug, title: v.seo.title, description: v.seo.description || (page === 'home' && !caseSlug ? undefined : pageSummary(v)) });
   // a page's own share image (or the case's cover) instead of the site's
   if (v.seo.image?.src && md.openGraph) {
-    md.openGraph = { ...md.openGraph, images: [{ url: v.seo.image.src, alt: v.seo.title || 'ClearUp' }] };
+    md.openGraph = { ...md.openGraph, images: [{ url: v.seo.image.src, alt: v.seo.title || 'Clear Up' }] };
     md.twitter = { ...(md.twitter ?? {}), images: [{ url: v.seo.image.src }] } as Metadata['twitter'];
   }
   // per-page share card (public/brand/og/ar/ and /en/); a page image set in the admin wins, a case's cover only changes in the share preview
   if (md.openGraph && !(v.seo.image?.src && !caseSlug) && PAGE_SHARE_AR.has(slug)) {
     const url = `/brand/og/${lang}/${slug.replace(/\//g, '-')}.jpg`;
-    md.openGraph = { ...md.openGraph, images: [{ url, width: 1200, height: 630, alt: v.seo.title || 'ClearUp' }] };
+    md.openGraph = { ...md.openGraph, images: [{ url, width: 1200, height: 630, alt: v.seo.title || 'Clear Up' }] };
     md.twitter = { ...(md.twitter ?? {}), images: [{ url }] } as Metadata['twitter'];
   }
   return md;
