@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Arrow } from '../Mark';
 import { Ph } from './Blocks';
 import { track } from '../Analytics';
+import Kicker from './Kicker';
+import Honeypot from '../Honeypot';
 
 /* The site's ONE form for the value-proposition pages (Mohamed, Nov 23, 2026: «بدنا نوحد الفورم… شغل كومبوننت»):
    the diagnosis session booking and the accelerator application are the same component, the same look, only
@@ -122,7 +124,7 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
     <section className="vfs section" id={s.anchor || 'book'}>
       <div className="wrap vfs__grid">
         <div className="vfs__side">
-          {s.kicker && <p className="kicker"><span className="sq" aria-hidden="true" /><Ph t={s.kicker} /></p>}
+          {s.kicker && <Kicker><Ph t={s.kicker} /></Kicker>}
           <H className="vfs__t"><Ph t={s.title} /></H>
           {s.lead && <p className="vfs__lead"><Ph t={s.lead} /></p>}
           {s.aside?.items?.length ? (
@@ -189,7 +191,7 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
                 {at > 0 && <button type="button" className="vfs__back" onClick={() => { setErr(false); setAt(at - 1); }}>{lb.back}</button>}
               </div>
               {/* bots only: people never see this field (the grant form asks for a real «website», so the trap is «fax») */}
-              <div className="book__hp" aria-hidden="true"><label>Fax<input name="fax" tabIndex={-1} autoComplete="off" /></label></div>
+              <Honeypot name="fax" />
               {s.previewNote && <p className="vfs__note">{s.previewNote}</p>}
             </form>
           )}
