@@ -5,6 +5,7 @@ import { FORM_DEFAULTS, FORM_TEXT, validateContact, type ContactInput, type Fiel
 import { Arrow } from './Mark';
 import { waWithText } from '@/lib/rules';
 import { track } from './Analytics';
+import Honeypot from './Honeypot';
 
 type Mode = 'ask' | 'yes' | 'no' | 'sending' | 'sent' | 'error';
 type Errors = Partial<Record<keyof ContactInput, FieldError>>;
@@ -121,7 +122,7 @@ export default function Final({ d, focus, startOpen }: { d: Dict; focus?: string
                 {err('message')}
               </label>
               {/* people never see this; form-filling bots do */}
-              <div className="book__hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+              <Honeypot name="website" />
               <button className="btn btn--lg btn--light" type="submit" disabled={mode === 'sending'}>
                 {mode === 'sending' ? <span data-f="sending">{f.sending || def.sending}</span> : f.submit}<span className="btn__ic"><Arrow /></span>
               </button>
