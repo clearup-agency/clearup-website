@@ -7,6 +7,7 @@
 //   node scripts/content-release-dec09.mjs [--apply]          → the database (dry run without --apply)
 // Netlify runs it at build only while CONTENT_MIGRATE=1 is set (netlify.toml); a failure stops the deploy.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { patch as nov29, } from './content-nov29.mjs';
 import { transform as dec06 } from './content-dec06.mjs';
@@ -30,8 +31,27 @@ export function chain(snap, depts) {
   const b = a.content.sections.some((x) => x.id === 'kd6sv-services') ? clone(a.content) : dec06(clone(a.content));
   const c = dec07(clone(b));
   const d = media(clone(c));
-  return { content: { settings: d.content.settings, sections: d.content.sections }, steps: { nov29: a.changes.length, media: d.changes.length } };
+  return { content: withLayouts({ settings: d.content.settings, sections: d.content.sections }), steps: { nov29: a.changes.length, media: d.changes.length } };
 }
+
+const LAYOUTS = JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(new URL('./content-dec07-layouts.b64', import.meta.url), 'utf8').trim(), 'base64')).toString('utf8'));
+const MARK = 'نشر 9 ديسمبر: تصاميم الأقسام (التخطيطات والألوان) كما في المعاينة';
+// The Dec 7 layout choices of the approved preview. One time only (the marker row in «السجل» stops a second run),
+// so later admin edits are never overwritten. The preview-only "form sends nothing" notes are NOT copied.
+export function layouts(content) {
+  const by = new Map(LAYOUTS.sections.map((x) => [x.id, x]));
+  const sections = content.sections.map((s) => {
+    const l = by.get(s.id);
+    if (!l) return s;
+    const data = clone(l.data);
+    if (s.data && s.data.previewNote !== undefined) data.previewNote = s.data.previewNote; else delete data.previewNote;
+    return { ...s, hidden: l.hidden, data };
+  });
+  const pos = new Map(LAYOUTS.order.map((id, i) => [id, i]));
+  sections.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e6) - (pos.has(b.id) ? pos.get(b.id) : 1e6));
+  return { settings: content.settings, sections };
+}
+const withLayouts = (c) => layouts(c);
 
 const rowOf = (s) => ({ id: s.id, page: s.page, type: s.type, hidden: !!s.hidden, data: s.data });
 
@@ -55,6 +75,8 @@ async function main() {
   try {
     await client.connect();
     await client.query('BEGIN');
+    const done = await client.query('SELECT 1 FROM site_v2_versions WHERE detail = $1 LIMIT 1', [MARK]);
+    if (done.rows.length) { await client.query('ROLLBACK'); console.log('content-release-dec09: already applied (layouts step done) — nothing to do'); return; }
     const s = await client.query('SELECT data FROM site_v2_settings WHERE id = 1');
     const rows = await client.query('SELECT id, page, type, hidden, data FROM site_v2_sections ORDER BY position');
     const before = { settings: s.rows[0]?.data ?? {}, sections: rows.rows.map(rowOf) };
@@ -73,7 +95,7 @@ async function main() {
       return;
     }
     await client.query('INSERT INTO site_v2_versions (user_email, action, detail, snapshot) VALUES ($1, $2, $3, $4)',
-      ['content-script', 'content', `نشر 9 ديسمبر: ${added.length} قسم جديد، ${changed.length} معدّل${settingsChanged ? ' + الإعدادات' : ''}`, JSON.stringify(before)]);
+      ['content-script', 'content', MARK, JSON.stringify(before)]);
     if (settingsChanged) await client.query('UPDATE site_v2_settings SET data = $1, updated_at = now() WHERE id = 1', [JSON.stringify(content.settings)]);
     for (const [i, x] of content.sections.entries()) {
       const o = old.get(x.id);

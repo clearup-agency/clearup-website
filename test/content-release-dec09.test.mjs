@@ -27,3 +27,10 @@ test('running the chain again adds and removes no section', async () => {
   const b = json(chain(a, d).content);
   assert.deepEqual(b.sections.map((s) => s.id), a.sections.map((s) => s.id));
 });
+
+test('the layouts step is idempotent and keeps section order of the preview', async () => {
+  const { layouts } = await import('../scripts/content-release-dec09.mjs');
+  const d = await depts();
+  const a = json(chain(json({ settings: live.settings, sections: live.sections }), d).content);
+  assert.deepEqual(json(layouts(a)), a);
+});
