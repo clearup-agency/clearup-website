@@ -19,7 +19,7 @@ export type Dict = Omit<Base, 'hero' | 'stories' | 'founder' | 'results' | 'nav'
   showConcept?: boolean;
   /** the admin's live preview (placeholders, source tags and hidden sections are shown, striped) */
   preview?: boolean;
-  nav: Omit<Base['nav'], 'links'> & { ctaHref?: string; links: { href: string; label: string; page?: string | null }[]; home?: string; current?: string };
+  nav: Omit<Base['nav'], 'links'> & { ctaHref?: string; links: { href: string; label: string; page?: string | null }[]; home?: string; current?: string; more?: string; promo?: { title?: string; text?: string }; homeLabel?: string };
   /** internal URLs of the multi-page site (book = the main button's target, the Contact page) */
   links?: Record<string, string>;
   hero: Base['hero'] & { clip: Base['hero']['clip'] & Media & { posterAt?: number | null }; canvas?: { image?: Img | null }[] };
