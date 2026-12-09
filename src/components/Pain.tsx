@@ -20,7 +20,7 @@ export default function Pain({ d }: { d: Dict }) {
         <ol className="pain__list">
           {p.items.map((it, i) => (
             <li key={i} className="pain__item" data-reveal style={{ ['--i' as any]: i }}>
-              <span className="pain__x" aria-hidden="true">×</span>
+              <span className="pain__x" aria-hidden="true" />
               <h3>{it.k}</h3>
               <p>{it.t}</p>
             </li>
@@ -38,7 +38,7 @@ export default function Pain({ d }: { d: Dict }) {
             {before.length > 0 && (
               <div className="vs__col vs__col--before" data-reveal>
                 {p.beforeTitle && <h3 className="vs__t">{p.beforeTitle}</h3>}
-                <ul>{before.map((x, i) => <li key={i} style={{ ['--i' as any]: i }}><span className="vs__ic" aria-hidden="true">×</span>{x}</li>)}</ul>
+                <ul>{before.map((x, i) => <li key={i} style={{ ['--i' as any]: i }}><span className="vs__ic vs__ic--no" aria-hidden="true" />{x}</li>)}</ul>
               </div>
             )}
             {before.length > 0 && after.length > 0 && <span className="vs__arrow" aria-hidden="true"><Arrow /></span>}
