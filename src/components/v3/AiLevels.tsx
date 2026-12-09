@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import type { Raw } from '@/lib/view';
 import SectionHead from '../SectionHead';
-import { Arrow } from '../Mark';
+import ArrowButton from '@/components/ArrowButton';
+import { str, list, vh, type L } from './shared';
 
 /* «اختبار الإزالة» — what a department gains when AI becomes its engine.
    Dec 7, 2026 (Mohamed: «كتير في خربطة … بدنا نخليه أبسط بكتير»): no slider, no auto-advance, no tab marker. The three
@@ -11,10 +12,6 @@ import { Arrow } from '../Mark';
    transformation page plain buttons pick the department; `only` (a department's slug) = the block on that
    department's own page, without the buttons. Everything comes from the admin; the shares are illustrative. */
 
-type L = 'ar' | 'en';
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(Boolean) : []);
-const vh = (h: unknown, lang: L) => { const s = str(h).trim(); return s.startsWith('/') ? `/${lang}${s}` : s || '#'; };
 
 export default function AiLevels({ s, lang, only, head = true }: { s: Raw; lang: L; only?: string; head?: boolean }) {
   const levels = list(s.levels);
@@ -57,7 +54,7 @@ export default function AiLevels({ s, lang, only, head = true }: { s: Raw; lang:
         <div className="vlevels__foot">
           {str(dept.output) && <p className="vlevels__out"><span>{str(lb.output)}</span>{str(dept.output)}</p>}
           {s.cta && str(s.cta.label) && (
-            <a className="btn btn--lg vlevels__cta" href={vh(s.cta.href, lang)}>{str(s.cta.label)}<span className="btn__ic"><Arrow /></span></a>
+            <ArrowButton size="lg" className="vlevels__cta" href={vh(s.cta.href, lang)}>{str(s.cta.label)}</ArrowButton>
           )}
         </div>
         {str(s.note) && <p className="vlevels__note">{str(s.note)}</p>}
