@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import SectionHead from '../SectionHead';
-import { Arrow } from '../Mark';
-import { Ph, vhref } from './Blocks';
+import { Ph } from './Blocks';
+import { vh, fwdArrow } from './shared';
+import ArrowButton from '@/components/ArrowButton';
 
 /* «تبدأ صغيراً، وتكبر بقرارك» — the programmes as a journey of three stages (Mohamed chose option A of three,
    Nov 23, 2026, after the sticky scroll showed too much text at once):
@@ -90,7 +91,7 @@ export default function ProgramsJourney({ s, lang }: { s: Data; lang: 'ar' | 'en
                 <h4>{start.t}</h4>
                 {start.promise && <p><Ph t={start.promise} /></p>}
                 {(start.rows ?? []).map((r, i) => <p key={i} className="pj__row"><b>{r.k}: </b><Ph t={r.v} /></p>)}
-                {start.cta?.label && <a className="btn btn--light btn--lg" href={vhref(start.cta.href, lang)}>{start.cta.label}<span className="btn__ic"><Arrow /></span></a>}
+                {start.cta?.label && <ArrowButton size="lg" tone="light" href={vh(start.cta.href, lang)}>{start.cta.label}</ArrowButton>}
               </div>
               {(start.includes ?? []).length > 0 && <ul>{start.includes!.map((x, i) => <li key={i}>{x}</li>)}</ul>}
             </div>
@@ -118,7 +119,7 @@ export default function ProgramsJourney({ s, lang }: { s: Data; lang: 'ar' | 'en
                     <span className="pj__n num">{two(i + 1)}</span>
                     <span className="pj__t">{x.t}</span>
                     {x.promise && <span className="pj__p">{x.promise}</span>}
-                    <span className="pj__more">{lb.more} ←</span>
+                    <span className="pj__more">{lb.more} {fwdArrow(lang)}</span>
                   </button>
                 </li>
               );
@@ -135,7 +136,7 @@ export default function ProgramsJourney({ s, lang }: { s: Data; lang: 'ar' | 'en
                 {partner.text && <p><Ph t={partner.text} /></p>}
               </div>
               {cycle.length > 0 && <ol className="pj__cycle">{cycle.map((c) => <li key={c}>{c}</li>)}</ol>}
-              {partner.cta?.label && <a className="btn btn--light btn--lg" href={vhref(partner.cta.href, lang)}>{partner.cta.label}<span className="btn__ic"><Arrow /></span></a>}
+              {partner.cta?.label && <ArrowButton size="lg" tone="light" href={vh(partner.cta.href, lang)}>{partner.cta.label}</ArrowButton>}
             </div>
           </div>
         )}
@@ -155,7 +156,7 @@ export default function ProgramsJourney({ s, lang }: { s: Data; lang: 'ar' | 'en
             {p.ai && <div className="pj__blk pj__blk--ai"><h5>{lb.ai}</h5><p><Ph t={p.ai} /></p></div>}
             {(p.impact ?? []).length > 0 && <div className="pj__blk pj__blk--impact"><h5>{lb.impact}</h5><ul>{p.impact!.map((x, k) => <li key={k}>{x}</li>)}</ul></div>}
             {p.proof && <p className="pj__proof"><Ph t={p.proof} /></p>}
-            <a className="btn btn--lg pj__book" href={vhref(`/contact/?focus=${encodeURIComponent(p.d || '')}#book`, lang)}>{lb.book}<span className="btn__ic"><Arrow /></span></a>
+            <ArrowButton size="lg" className="pj__book" href={vh(`/contact/?focus=${encodeURIComponent(p.d || '')}#book`, lang)}>{lb.book}</ArrowButton>
           </>
         )}
       </aside>
