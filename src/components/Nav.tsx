@@ -8,8 +8,8 @@ export default function Nav({ d }: { d: Dict }) {
   const ar = d.lang === 'ar';
   // the dark card in the services panel (Dec 7, 2026 — approved board 6)
   const promo = {
-    title: ar ? 'لا تعرف من أين تبدأ؟' : 'Not sure where to start?',
-    text: ar ? 'مكالمة وضوح مجانية تحدد أول قسم يستحق التحول في مؤسستك.' : 'A free clarity call finds the first department worth transforming.',
+    title: d.nav.promo?.title || (ar ? 'لا تعرف من أين تبدأ؟' : 'Not sure where to start?'),
+    text: d.nav.promo?.text || (ar ? 'جلسة تشخيص مجانية تحدد أول قسم يستحق التحول في مؤسستك.' : 'A free diagnosis session finds the first department worth transforming.'),
     href: d.nav.ctaHref || '#book', cta: d.nav.cta,
   };
   return (
@@ -24,7 +24,7 @@ export default function Nav({ d }: { d: Dict }) {
             const kids = (l as { children?: NavKid[] }).children ?? [];
             if (!kids.length) return <span key={i} className="nav__item"><a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}</a></span>;
             // a page with sub-pages: the word opens the page, the arrow opens the dropdown
-            return <NavDropdown key={i} href={l.href} label={l.label} current={!!l.page && l.page === cur} kids={kids} lang={d.lang} promo={promo} />;
+            return <NavDropdown key={i} href={l.href} label={l.label} current={!!l.page && l.page === cur} kids={kids} lang={d.lang} promo={promo} more={d.nav.more} />;
           })}
         </nav>
         <a className="nav__lang" data-f="langSwitch" href={d.nav.switchHref} hrefLang={d.lang === 'ar' ? 'en' : 'ar'}>{d.nav.switchLabel}</a>
@@ -35,7 +35,7 @@ export default function Nav({ d }: { d: Dict }) {
             <summary aria-label={d.lang === 'ar' ? 'القائمة' : 'Menu'}><span className="nav__burger" aria-hidden="true"><i /><i /></span></summary>
             <div className="nav__sheet">
               <nav aria-label={d.lang === 'ar' ? 'قائمة الجوال' : 'Mobile menu'}>
-                {d.nav.home && <a href={d.nav.home} aria-current={cur === 'home' ? 'page' : undefined}>{d.lang === 'ar' ? 'الرئيسية' : 'Home'}</a>}
+                {d.nav.home && <a href={d.nav.home} aria-current={cur === 'home' ? 'page' : undefined}>{d.nav.homeLabel || (d.lang === 'ar' ? 'الرئيسية' : 'Home')}</a>}
                 {links.map((l, i) => (
                   <span key={i} className="nav__sheet-item">
                     <a href={l.href} aria-current={l.page && l.page === cur ? 'page' : undefined}>{l.label}<Arrow /></a>
