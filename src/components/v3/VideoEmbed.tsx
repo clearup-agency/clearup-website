@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { driveLink, instagramPost, youtubeId } from '@/lib/links';
+import { driveLink, facebookEmbedSrc, facebookVideo, instagramPost, youtubeId } from '@/lib/links';
 import { cdnVideo } from '@/lib/cdn';
 import { videoCover } from '@/lib/video';
 
@@ -17,8 +17,10 @@ export default function VideoEmbed({ link = '', file = '', cover = '', title, du
   const [noImg, setNoImg] = useState(false);
   const ig = instagramPost(link);
   const yt = youtubeId(link);
+  const fb = facebookVideo(link);
   const dr = driveLink(link);
   const src = file ? '' : ig ? `https://www.instagram.com/${ig.type}/${ig.code}/embed/`
+    : fb ? facebookEmbedSrc(fb.url)
     : yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`
     : dr && dr.kind !== 'folder' ? `https://drive.google.com/file/d/${dr.id}/preview`
     : '';
