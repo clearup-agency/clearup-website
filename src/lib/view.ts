@@ -215,6 +215,7 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
         ...(Array.isArray(l.children) && l.children.length ? { children: l.children.map((c: Raw) => ({ href: href(c.href), label: c.label })) } : {}) })),
       cta: s.cta, ctaShort: s.ctaShort, ctaHref: s.ctaHref ? href(s.ctaHref) : '#book',
       switchLabel: s.langSwitch || static_.nav.switchLabel, switchHref: `/${other}/${path}`,
+      more: s.navMore, promo: s.navPromo ? { title: s.navPromo.title, text: s.navPromo.text } : undefined, homeLabel: s.homeLabel,
       home: pagePath(lang, 'home'), current: PAGE_PARENT[page] ?? (page.startsWith('sector-') ? 'sectors' : page),
     },
     concept: pub ? '' : s.concept, // the chip's wording never ships in the public page's data
@@ -351,4 +352,3 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
     source: raw.source,
   };
 }
-
