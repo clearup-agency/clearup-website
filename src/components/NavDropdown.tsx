@@ -11,8 +11,8 @@ export type NavKid = { href: string; label: string; line?: string; kids?: NavKid
  *  A sub-page with its own list (the six departments under «التحول بالذكاء الاصطناعي») turns the list into a wide
  *  panel: that service with its departments (number + one line each), the other services, and a dark «لا تعرف من أين
  *  تبدأ؟» card. */
-export default function NavDropdown({ href, label, current, kids, lang, promo }: {
-  href: string; label: string; current?: boolean; kids: NavKid[]; lang: string;
+export default function NavDropdown({ href, label, current, kids, lang, promo, more }: {
+  more?: string; href: string; label: string; current?: boolean; kids: NavKid[]; lang: string;
   promo?: { title: string; text: string; href: string; cta: string };
 }) {
   const [open, setOpen] = useState(false);
@@ -60,7 +60,7 @@ export default function NavDropdown({ href, label, current, kids, lang, promo }:
               </span>
             </span>
             <span className="nav__mega-side">
-              <span className="nav__mega-k">{ar ? 'خدمات أخرى' : 'Other services'}</span>
+              <span className="nav__mega-k">{more || (ar ? 'خدمات أخرى' : 'Other services')}</span>
               {kids.filter((k) => k !== mega).map((k) => <a key={k.href} href={k.href} onClick={() => setOpen(false)}>{k.label}</a>)}
               {promo && (
                 <a className="nav__mega-promo" href={promo.href} onClick={() => setOpen(false)}>
