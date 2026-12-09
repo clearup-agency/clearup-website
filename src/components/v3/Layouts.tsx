@@ -5,15 +5,13 @@ import SectionHead from '../SectionHead';
 import { Ph } from './Ph';
 import { Calc, Carousel, Metro, Quiz } from './LayoutsClient';
 import { DEPARTMENTS } from '@/content/departments';
+import ArrowButton from '@/components/ArrowButton';
+import { str, list, vh, type L } from './shared';
 
 /* «12 طريقة عرض بدل مجموعة كروت» (Dec 7, 2026 — approved by Mohamed): the same «بطاقات» items, shown in a way that
    fits what they say, so a page stops looking the same from top to bottom. Picked per section in the admin
    («شكل العرض»); the content is unchanged. The interactive ones (carousel, quiz, metro, calc) are in LayoutsClient. */
 
-type L = 'ar' | 'en';
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = <T = Raw>(v: unknown): T[] => (Array.isArray(v) ? (v.filter(Boolean) as T[]) : []);
-const vh = (h: unknown, lang: L) => { const s = str(h).trim(); return s.startsWith('/') ? `/${lang}${s}` : s || '#'; };
 const two = (i: number) => String(i + 1).padStart(2, '0');
 
 export const LAYOUTS = ['sticky', 'rows', 'timeline', 'bento', 'carousel', 'statement', 'big', 'zigzag', 'insta', 'quiz', 'metro', 'gantt', 'calc', 'services'] as const;
@@ -22,7 +20,7 @@ export const isLayout = (v: string) => (LAYOUTS as readonly string[]).includes(v
 function Cta({ s, lang }: { s: Raw; lang: L }) {
   const c = s.cta as Raw | undefined;
   if (!c || !str(c.label)) return null;
-  return <div className="cta-row vl__cta"><a className="btn btn--lg" href={vh(c.href, lang)}>{str(c.label)}<span className="btn__ic"><Arrow /></span></a></div>;
+  return <div className="cta-row vl__cta"><ArrowButton size="lg" href={vh(c.href, lang)}>{str(c.label)}</ArrowButton></div>;
 }
 const Bullets = ({ it }: { it: Raw }) => (
   <>
@@ -178,7 +176,7 @@ export function CardsLayout({ s, lang, v }: { s: Raw; lang: L; v: string }) {
             const img = fileUrl(it.image);
             return (
               <li key={i} data-reveal>
-                <div className="vl-zz__media">{img ? <img src={cdnImage(img, 1000)} alt="" loading="lazy" /> : <span className="num" aria-hidden="true">{two(i)}</span>}</div>
+                <div className="vl-zz__media">{img ? <img src={cdnImage(img, 1000)} alt={str(it.t)} loading="lazy" /> : <span className="num" aria-hidden="true">{two(i)}</span>}</div>
                 <div className="vl-zz__text">{str(it.tag) && <p className="vl-zz__tag"><Ph t={it.tag} /></p>}<h3><Ph t={it.t} /></h3>{str(it.d) && <p><Ph t={it.d} /></p>}<Bullets it={it} /><Link it={it} lang={lang} /></div>
               </li>
             );
@@ -194,7 +192,7 @@ export function CardsLayout({ s, lang, v }: { s: Raw; lang: L; v: string }) {
             // a tile without a picture is a plain card: number, title and text always shown (Dec 7 review: no empty purple squares)
             return (
               <li key={i} data-reveal style={{ ['--i' as string]: i % 3, ['--c' as string]: i % 5 }} className={img ? 'has-img' : 'no-img'} tabIndex={img && str(it.d) ? 0 : undefined}>
-                {img ? <img src={cdnImage(img, 640, true)} alt="" loading="lazy" /> : <span className="vl-insta__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
+                {img ? <img src={cdnImage(img, 640, true)} alt={str(it.t)} loading="lazy" /> : <span className="vl-insta__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
                 <h3><Ph t={it.t} /></h3>
                 {str(it.d) && <p className="vl-insta__d"><Ph t={it.d} /></p>}
               </li>
