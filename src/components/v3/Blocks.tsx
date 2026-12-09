@@ -8,25 +8,19 @@ import { CardsLayout, isLayout } from './Layouts';
    the programmes and a case spotlight. Text written in [square brackets] still needs confirming by the client and
    is shown striped, so nothing is quietly published as fact. */
 
-type L = 'ar' | 'en';
-/** "/contact/?focus=x#book" → "/ar/contact/?focus=x#book"; "#faq" and full URLs as written. */
-export const vhref = (h: unknown, lang: string, _page?: string): string => {
-  const s = typeof h === 'string' ? h.trim() : '';
-  return s.startsWith('/') ? `/${lang}${s}` : s || '#';
-};
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = <T = Raw>(v: unknown): T[] => (Array.isArray(v) ? (v.filter(Boolean) as T[]) : []);
 
 export { Ph } from './Ph';
 import { Ph } from './Ph';
+import Kicker from './Kicker';
 import DeptHeroFx from './DeptHeroFx';
 import { DEPARTMENTS } from '@/content/departments';
+import { str, list, vh, type L } from './shared';
 
-function Btn({ b, lang, page, ghost, light }: { b: Raw | undefined; lang: L; page: string; ghost?: boolean; light?: boolean }) {
+function Btn({ b, lang, ghost, light }: { b: Raw | undefined; lang: L; ghost?: boolean; light?: boolean }) {
   if (!b || !str(b.label)) return null;
   const cls = 'btn btn--lg' + (ghost || b.ghost ? ' btn--ghost' : '') + (light ? ' btn--light' : '');
   return (
-    <a className={cls} href={vhref(b.href, lang, page)}>
+    <a className={cls} href={vh(b.href, lang)}>
       {b.label}
       {!(ghost || b.ghost) && <span className="btn__ic"><Arrow /></span>}
     </a>
@@ -97,42 +91,45 @@ export const MOTIFS: Record<string, React.ReactNode> = {
   ),
 };
 
-export function LandingHead({ s, lang, page }: { s: Raw; lang: L; page: string }) {
+const ACCELERATOR_PAGES = new Set(['accelerator', 'grant', 'empower-her']);
+
+/** The text column of an inner-page head: kicker, title, lead, chips, (the departments' links), buttons, note. */
+function HeadBody({ s, lang, depts = false }: { s: Raw; lang: L; depts?: boolean }) {
   const buttons = list(s.buttons);
   const chips = list<string>(s.chips);
+  return (
+    <div className="wrap lhead__in">
+      {str(s.kicker) && <Kicker><Ph t={s.kicker} /></Kicker>}
+      <h1 className="lhead__t"><Ph t={s.title} /></h1>
+      {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
+      {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
+      {depts && (
+        // the AI transformation page: its six departments, each a link (Dec 7, 2026 — approved board 3)
+        <ul className="lhead__chips lhead__depts">{DEPARTMENTS.map((x, i) => <li key={x.slug}><a href={`/${lang}/programs/${x.slug}/`}><b className="num">{String(i + 1).padStart(2, '0')}</b>{x.name[lang]}</a></li>)}</ul>
+      )}
+      {buttons.length > 0 && <div className="cta-row lhead__cta">{buttons.map((b, i) => <Btn key={i} b={b} lang={lang} ghost={i > 0} />)}</div>}
+      {str(s.note) && <p className="lhead__note"><Ph t={s.note} /></p>}
+    </div>
+  );
+}
+
+export function LandingHead({ s, lang, page }: { s: Raw; lang: L; page: string }) {
   const motif = str(s.motif);
-  // «fx»: the deep-purple head with the slowly turning 3D panels — the department pages' head, also used by the
-  // accelerator's two grant pages (Dec 7, 2026, Mohamed: «رجّع الهيرو المتحرك، وخلّي الثانية شبيهة فيه»)
-  if (s.hero === 'fx') {
+  // «fx»: the deep-purple head with the slowly turning 3D panels, the department pages' head. Dec 6, 2026 (Mohamed):
+  // the accelerator pages (the hub and its two grants) keep the original light head with its drawing; only the
+  // department pages (their own component) and any other page that sets it keep the purple one.
+  if (s.hero === 'fx' && !ACCELERATOR_PAGES.has(page)) {
     return (
       <section className="lhead lhead--fx">
         <DeptHeroFx />
-        <div className="wrap lhead__in">
-          {str(s.kicker) && <p className="kicker"><span className="sq" aria-hidden="true" /><Ph t={s.kicker} /></p>}
-          <h1 className="lhead__t"><Ph t={s.title} /></h1>
-          {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
-          {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
-          {buttons.length > 0 && <div className="cta-row lhead__cta">{buttons.map((b, i) => <Btn key={i} b={b} lang={lang} page={page} ghost={i > 0} />)}</div>}
-          {str(s.note) && <p className="lhead__note"><Ph t={s.note} /></p>}
-        </div>
+        <HeadBody s={s} lang={lang} />
       </section>
     );
   }
   return (
     <section className={'lhead' + (MOTIFS[motif] ? ' lhead--motif' : '')}>
       {MOTIFS[motif] && <span className={`lhead__motif lhead__motif--${motif}`} aria-hidden="true">{MOTIFS[motif]}</span>}
-      <div className="wrap lhead__in">
-        {str(s.kicker) && <p className="kicker"><span className="sq" aria-hidden="true" /><Ph t={s.kicker} /></p>}
-        <h1 className="lhead__t"><Ph t={s.title} /></h1>
-        {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
-        {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
-        {s.deptChips === true && (
-          // the AI transformation page: its six departments, each a link (Dec 7, 2026 — approved board 3)
-          <ul className="lhead__chips lhead__depts">{DEPARTMENTS.map((x, i) => <li key={x.slug}><a href={`/${lang}/programs/${x.slug}/`}><b className="num">{String(i + 1).padStart(2, '0')}</b>{x.name[lang]}</a></li>)}</ul>
-        )}
-        {buttons.length > 0 && <div className="cta-row lhead__cta">{buttons.map((b, i) => <Btn key={i} b={b} lang={lang} page={page} ghost={i > 0} />)}</div>}
-        {str(s.note) && <p className="lhead__note"><Ph t={s.note} /></p>}
-      </div>
+      <HeadBody s={s} lang={lang} depts={s.deptChips === true} />
     </section>
   );
 }
@@ -176,7 +173,7 @@ export function WeightsSection({ s }: { s: Raw }) {
 }
 
 /** Cards: plain grid, numbered steps, a check list, or detailed sector cards. */
-export function CardsSection({ s, lang, page }: { s: Raw; lang: L; page: string }) {
+export function CardsSection({ s, lang }: { s: Raw; lang: L; page?: string }) {
   const items = list(s.items);
   if (!items.length) return null;
   const v = str(s.variant) || 'grid';
@@ -210,7 +207,7 @@ export function CardsSection({ s, lang, page }: { s: Raw; lang: L; page: string 
                 <p className="vcard__chips">{str(it.chipsLabel) && <em>{it.chipsLabel}</em>}{list<string>(it.chips).map((c, j) => <span key={j}>{c}</span>)}</p>
               )}
               {list<string>(it.bullets).length > 0 && <ul className="vcard__ul">{list<string>(it.bullets).map((b, j) => <li key={j}><Ph t={b} /></li>)}</ul>}
-              {str(it.cta) && <a className="link vcard__cta" href={vhref(it.href, lang, page)}>{it.cta}<Arrow /></a>}
+              {str(it.cta) && <a className="link vcard__cta" href={vh(it.href, lang)}>{it.cta}<Arrow /></a>}
             </li>
           ))}
         </ol>
@@ -221,14 +218,14 @@ export function CardsSection({ s, lang, page }: { s: Raw; lang: L; page: string 
           </div>
         )}
         {str(s.foot) && <p className="vtab__note"><Ph t={s.foot} /></p>}
-        {s.cta && str(s.cta.label) && <div className="cta-row vcards__cta"><Btn b={s.cta} lang={lang} page={page} /></div>}
+        {s.cta && str(s.cta.label) && <div className="cta-row vcards__cta"><Btn b={s.cta} lang={lang} /></div>}
       </div>
     </section>
   );
 }
 
 /** «أطلقنا المسرّعة الذكية…» — the limited offer, in a different colour so it stands out. */
-export function OfferSection({ s, lang, page }: { s: Raw; lang: L; page: string }) {
+export function OfferSection({ s, lang }: { s: Raw; lang: L; page?: string }) {
   return (
     <section className="voffer section section--tight" id={str(s.anchor) || undefined}>
       <div className="wrap">
@@ -239,7 +236,7 @@ export function OfferSection({ s, lang, page }: { s: Raw; lang: L; page: string 
           <h2 className="voffer__t"><Ph t={s.title} /></h2>
           {str(s.lead) && <p className="voffer__lead"><Ph t={s.lead} /></p>}
           <div className="voffer__row">
-            <Btn b={s.cta} lang={lang} page={page} light />
+            <Btn b={s.cta} lang={lang} light />
             {str(s.note) && <p className="voffer__note"><Ph t={s.note} /></p>}
           </div>
         </div>
