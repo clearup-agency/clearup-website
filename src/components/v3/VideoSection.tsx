@@ -4,6 +4,7 @@ import SectionHead from '../SectionHead';
 import VideoEmbed from './VideoEmbed';
 import { playable } from '@/lib/video';
 import { Ph } from './Ph';
+import { str, list, type L } from './shared';
 
 /* «فيديو» (Dec 6, 2026; covers and in-place play Dec 7): one or more videos in the page. Each video is an uploaded
    file (or a Drive / Instagram link imported into one from the admin) or a pasted link (Instagram, YouTube, Drive),
@@ -11,9 +12,6 @@ import { Ph } from './Ph';
    other; otherwise a row of 9:16 reels (shape "wide" → 16:9 cards). A video with nothing to play is left out, and a
    section with no video at all shows only its text (empty slots wait quietly for the admin). */
 
-type L = 'ar' | 'en';
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(Boolean) : []);
 
 function One({ it, lang, tall }: { it: Raw; lang: L; tall?: boolean }) {
   return <VideoEmbed link={str(it.link).trim()} file={fileUrl(it.file)} cover={fileUrl(it.cover)} title={str(it.t)} dur={str(it.dur)} lang={lang} tall={tall} />;
