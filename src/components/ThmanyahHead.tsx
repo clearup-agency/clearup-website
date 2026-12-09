@@ -13,7 +13,7 @@ const PLEX = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght
 
 export const hasThmanyah = FILES.length > 0;
 
-export default async function ThmanyahHead({ preload = ['Black', 'Regular'] }: { preload?: string[] }) {
+export default async function ThmanyahHead({ preload = ['Black', 'Regular', 'Bold', 'Medium'] }: { preload?: string[] }) {
   if (hasThmanyah) {
     const css = FILES.map((f) => `@font-face{font-family:'Thmanyah Sans';font-weight:${FACES[f]};font-style:normal;font-display:swap;src:url('${url(f)}') format('woff2')}`).join('');
     // react-dom's preload(), not a <link rel="preload"> element: React 19 hoists such an element into <head>
