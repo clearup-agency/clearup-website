@@ -343,7 +343,7 @@ html[dir="rtl"] .curve figcaption { inset-inline-end: auto; inset-inline-start: 
 
 /* ---------- faq ---------- */
 .faq__grid { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
-.faq__list { border-top: 1px solid var(--ink); }
+.faq__list { border-top: 1px solid var(--line); }
 .qa { border-bottom: 1px solid var(--line); }
 .qa summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 22px; cursor: pointer; font-size: clamp(1.05rem, 1.4vw, 1.3rem); font-weight: 600; }
 .qa summary::-webkit-details-marker { display: none; }
@@ -2619,3 +2619,11 @@ html[dir="ltr"] .vlevels__col:not(:last-child)::after { content: "→"; translat
 .vl-quiz__dots i.is-res { background: transparent; border: 2px dashed var(--second); }
 @media (max-width: 900px) { .vl-quiz { grid-template-columns: 1fr; } .vl-quiz__side { position: static; } }
 @media (max-width: 600px) { .vl-quiz__list li { grid-template-columns: auto 1fr; } .vl-quiz__tg { grid-column: 2; justify-self: start; } }
+
+/* Dec 7 round 3: neighbouring sections never share a background (home: the sector cards sit on the soft paper, the process after the self-check goes back to white) */
+.vcards--sector { background: var(--paper-2); }
+.asx + .proc { background: var(--paper); }
+
+/* the × marks are drawn by CSS, so they are not text in the page (Dec 7 review) */
+.fit__col--no .fit__ic::before, .vdept__col--before .vdept__lbl span::before { content: '\00d7'; }
+.pain__x::before, .vs__ic--no::before, .dpage-ba__no::before { content: '\00d7'; }
