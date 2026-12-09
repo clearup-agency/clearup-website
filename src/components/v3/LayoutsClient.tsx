@@ -4,19 +4,22 @@ import type { Raw } from '@/lib/view';
 import { fileUrl, cdnImage } from '@/lib/cdn';
 import { Arrow } from '../Mark';
 import { Ph } from './Ph';
+import ArrowButton from '@/components/ArrowButton';
+import { str, list, vh, fill, fwdArrow, backArrow, type L } from './shared';
 
 /* The interactive layouts of «بطاقات» (Dec 7, 2026 — the approved «12 طريقة عرض بدل الكروت»): a strip that is swiped
    sideways, the yes/no self-check, the training map (stations on lines → «خطة تعلمك») and the support calculator.
    Everything they show comes from the admin; the static layouts are in Layouts.tsx. */
 
-type L = 'ar' | 'en';
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = <T = Raw>(v: unknown): T[] => (Array.isArray(v) ? (v.filter((x) => x != null) as T[]) : []);
-const vh = (h: unknown, lang: L) => { const s = str(h).trim(); return s.startsWith('/') ? `/${lang}${s}` : s || '#'; };
-const fill = (t: string, vars: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const num = (n: number, lang: L) => n.toLocaleString(lang === 'ar' ? 'en-US' : 'en-US');
 
 /** «معرض يُسحب أفقياً»: one card per item (its image on top when it has one); arrows and swipe. */
+// the query goes before the #anchor (a «?» after «#book» is part of the hash and never reaches the page)
+function withTracks(href: string, v: string) {
+  const [path, hash = ''] = href.split('#');
+  return `${path}${path.includes('?') ? '&' : '?'}tracks=${encodeURIComponent(v)}${hash ? '#' + hash : ''}`;
+}
+
 export function Carousel({ items, lang }: { items: Raw[]; lang: L }) {
   const track = useRef<HTMLUListElement>(null);
   // the arrows only when some cards are out of view (Dec 7, 2026: three products that fit need no buttons)
@@ -49,7 +52,7 @@ export function Carousel({ items, lang }: { items: Raw[]; lang: L }) {
           const img = fileUrl(it.image);
           return (
             <li key={i} className={'vl-car__item' + (i === 0 ? ' is-first' : '')}>
-              {img ? <img className="vl-car__img" src={cdnImage(img, 900)} alt="" loading="lazy" /> : <span className="vl-car__no num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
+              {img ? <img className="vl-car__img" src={cdnImage(img, 900)} alt={str(it.t)} loading="lazy" /> : <span className="vl-car__no num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
               <p className="vl-car__tag">{str(it.tag) && <Ph t={it.tag} />}</p>
               <h3><Ph t={it.t} /></h3>
               <p className="vl-car__d">{str(it.d) && <Ph t={it.d} />}</p>
@@ -60,8 +63,8 @@ export function Carousel({ items, lang }: { items: Raw[]; lang: L }) {
       </ul>
       {over && (
         <div className="vl-car__nav">
-          <button type="button" onClick={() => go(-1)} aria-label={prev}><span aria-hidden="true">→</span></button>
-          <button type="button" onClick={() => go(1)} aria-label={next}><span aria-hidden="true">←</span></button>
+          <button type="button" onClick={() => go(-1)} aria-label={prev}><span aria-hidden="true">{backArrow(lang)}</span></button>
+          <button type="button" onClick={() => go(1)} aria-label={next}><span aria-hidden="true">{fwdArrow(lang)}</span></button>
         </div>
       )}
     </div>
@@ -102,8 +105,8 @@ export function Quiz({ s, items, lang }: { s: Raw; items: Raw[]; lang: L }) {
           <span className="vl-quiz__bars" aria-hidden="true">{a.map((x, i) => <i key={i} className={x === true ? 'is-yes' : x === false ? 'is-no' : ''} />)}</span>
           {answered > 0 && msg && <p>{msg}</p>}
           {!answered && str(q.start) && <p>{str(q.start)}</p>}
-          {s.cta && str((s.cta as Raw).label) && (
-            <a className="btn" href={vh((s.cta as Raw).href, lang)}>{str((s.cta as Raw).label)}<span className="btn__ic"><Arrow /></span></a>
+          {s.cta && str((s.cta as Raw).label) && !a.some((x) => x === false) && (
+            <ArrowButton href={vh((s.cta as Raw).href, lang)}>{str((s.cta as Raw).label)}</ArrowButton>
           )}
         </div>
         {n > 0 && (
@@ -161,7 +164,7 @@ export function Metro({ s, items, lang }: { s: Raw; items: Raw[]; lang: L }) {
           <span>{sel.length ? fill(str(p.count) || '{n}', { n: sel.length }) + ' · ' + names.join(lang === 'ar' ? '، ' : ', ') : str(p.empty)}</span>
         </p>
         {cta && str(cta.label) && (
-          <a className="btn btn--sm btn--light" href={sel.length && href.startsWith('/') ? `${href}${href.includes('?') ? '&' : '?'}tracks=${encodeURIComponent(names.join(' | '))}` : href}>
+          <a className="btn btn--sm btn--light" href={sel.length && href.startsWith('/') ? withTracks(href, names.join(' | ')) : href}>
             {str(cta.label)}<span className="btn__ic"><Arrow /></span>
           </a>
         )}
@@ -198,7 +201,7 @@ export function Calc({ s, lang }: { s: Raw; lang: L }) {
         </span>
         <p className="vl-calc__key"><span className="is-on">{str(c.funded)}</span><span>{str(c.waiting)}</span></p>
         {cta && str(cta.label) && (
-          <a className="btn btn--lg vl-calc__cta" href={vh(cta.href, lang)}>{fill(str(cta.label), vars)}<span className="btn__ic"><Arrow /></span></a>
+          <ArrowButton size="lg" className="vl-calc__cta" href={vh(cta.href, lang)}>{fill(str(cta.label), vars)}</ArrowButton>
         )}
       </div>
     </div>
