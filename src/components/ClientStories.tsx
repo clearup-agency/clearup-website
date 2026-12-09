@@ -885,4 +885,4 @@ export function TestimonialStories({ clients, lang, kind = 'testimonial' }: { cl
       )}
     </>
   );
-   }
+}
