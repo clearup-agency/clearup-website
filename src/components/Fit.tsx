@@ -16,7 +16,7 @@ export default function Fit({ s }: { s: Data }) {
           {no.length > 0 && (
             <div className="fit__col fit__col--no" data-reveal>
               {s.noTitle && <h3>{s.noTitle}</h3>}
-              <ul>{no.map((x, i) => <li key={i}><span className="fit__ic" aria-hidden="true">×</span>{x}</li>)}</ul>
+              <ul>{no.map((x, i) => <li key={i}><span className="fit__ic" aria-hidden="true" />{x}</li>)}</ul>
             </div>
           )}
           {yes.length > 0 && (
