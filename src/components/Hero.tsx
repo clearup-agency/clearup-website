@@ -43,9 +43,9 @@ function Canvas({ blocks }: { blocks: Block[] }) {
           return (
             <figure key={b.area} className={'hl__b hl__b--' + b.area}>
               {src
-                ? <img src={cdnImage(src, 400)} alt="" loading="eager" decoding="async" fetchPriority="low" />
+                ? <img src={cdnImage(src, 400)} alt="" loading="eager" decoding="async" fetchPriority={b.key === 'value' ? 'high' : 'low'} />
                 : <img src={`/hero-canvas/${b.key}-400.webp`} srcSet={`/hero-canvas/${b.key}-400.webp 400w, /hero-canvas/${b.key}-800.webp 800w`}
-                    sizes={SIZES(b.area)} alt="" width={800} height={533} loading="eager" decoding="async" fetchPriority="low" />}
+                    sizes={SIZES(b.area)} alt="" width={800} height={533} loading="eager" decoding="async" fetchPriority={b.key === 'value' ? 'high' : 'low'} />}
             </figure>
           );
         })}
