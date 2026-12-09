@@ -12,6 +12,8 @@ import { Arrow } from '../Mark';
 import { Ph } from './Ph';
 import DeptHeroFx from './DeptHeroFx';
 import AiLevels from './AiLevels';
+import Kicker from './Kicker';
+import { fwdArrow } from './shared';
 
 /* One «الحلول» department as its own page (Nov 29, 2026 — the GEO brief): everything is in the server HTML (no
    tabs that hide text, the FAQ answers inside <details>), one H1, then H2 → H3 in order. Built from
@@ -64,7 +66,7 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
       <section className="lhead lhead--fx dpage__head">
         <DeptHeroFx />
         <div className="wrap lhead__in">
-          <p className="kicker"><span className="sq" aria-hidden="true" />{t('badge')} {deptNo(d)} · {name}</p>
+          <Kicker>{t('badge')} {deptNo(d)} · {name}</Kicker>
           <h1 className="lhead__t">{d.h1[lang]}</h1>
           <p className="lhead__lead">{d.summary[lang]}</p>
           <div className="cta-row lhead__cta">
@@ -82,10 +84,10 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
         <div className="dpage-ba">
           <div className="wrap dpage-ba__in">
             <div className="dpage-ba__col dpage-ba__col--before" data-reveal>
-              <p className="dpage-ba__lbl"><span aria-hidden="true">×</span>{t('before')}</p>
+              <p className="dpage-ba__lbl"><span className="dpage-ba__no" aria-hidden="true" />{t('before')}</p>
               <p className="dpage-ba__txt">{d.before[lang]}</p>
             </div>
-            <span className="dpage-ba__arrow" aria-hidden="true">{ar ? '←' : '→'}</span>
+            <span className="dpage-ba__arrow" aria-hidden="true">{fwdArrow(lang)}</span>
             <div className="dpage-ba__col dpage-ba__col--after" data-reveal style={{ '--i': 1 } as React.CSSProperties}>
               <p className="dpage-ba__lbl"><span aria-hidden="true">✓</span>{t('after')}</p>
               <p className="dpage-ba__txt">{d.after[lang]}</p>
@@ -181,7 +183,7 @@ export default function DepartmentPage({ d, lang, base, all = DEPARTMENTS, level
           <FaqList items={d.faq.map((x) => ({ q: x.q[lang], a: x.a[lang] }))} reveal={false} />
           {next && next.slug !== d.slug && (
             <a className="dpage-next" href={deptPath(lang, next)}>
-              <span className="dpage-next__k">{t('next')} <span aria-hidden="true">{ar ? '←' : '→'}</span></span>
+              <span className="dpage-next__k">{t('next')} <span aria-hidden="true">{fwdArrow(lang)}</span></span>
               <span className="dpage-next__n"><b className="num">{String(((at + 1) % all.length) + 1).padStart(2, '0')}</b>{next.name[lang]}</span>
               <span className="dpage-next__l">{next.programs[0]?.line[lang]}</span>
             </a>
