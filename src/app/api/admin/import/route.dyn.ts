@@ -3,7 +3,7 @@ import { db, schema } from '@/db/client';
 import { currentAdmin } from '@/admin/auth';
 import { cloudinary, cloudinaryFromUrl, cloudinaryResource, driveDownloadUrl, driveFolder, driveProbe, safeName, sameOrigin, type Preset } from '@/admin/media';
 import { newKey } from '@/admin/content';
-import { driveLink, instagramPost, instagramUrl, linkSource, normalizeLink, youtubeId, youtubeIsShort } from '@/lib/links';
+import { driveLink, facebookVideo, instagramPost, instagramUrl, linkSource, normalizeLink, youtubeId, youtubeIsShort } from '@/lib/links';
 import { instagramMedia, remoteSize } from '@/admin/instagram';
 
 export const dynamic = 'force-dynamic';
@@ -71,6 +71,12 @@ export async function POST(req: Request) {
       }
     }
     return NextResponse.json({ link, kind: 'embed', source: 'instagram' });
+  }
+
+  if (src === 'facebook') {
+    if (use === 'logo') return fail('للشعار الصق رابط صورة (من Drive مثلاً) أو ارفع الصورة');
+    // Facebook's own player embeds a public video or reel; the link is kept and plays from there
+    return NextResponse.json({ link: facebookVideo(raw)!.url, kind: 'embed', source: 'facebook' });
   }
 
   if (src === 'drive-folder' || src === 'drive-open') {
