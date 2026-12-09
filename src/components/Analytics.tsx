@@ -23,16 +23,29 @@ export default function Analytics() {
     if (!VALID || !OFFICIAL.test(location.hostname)) return;
     // Google's tag, added once after the page is up (the same as gtag.js's own snippet)
     const w = window as unknown as { dataLayer: unknown[]; gtag?: Gtag };
+    // Dec 9, 2026 (Lighthouse): the tag is fetched only after the visitor's first interaction, or after 8 s idle
+    // (the dataLayer queue below keeps every early event, so nothing is lost); page views are unchanged
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      const sc = document.createElement('script');
+      sc.async = true;
+      sc.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+      document.head.appendChild(sc);
+    };
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+    let timer = 0;
+    const stop = () => { evs.forEach((e) => window.removeEventListener(e, onFirst)); window.clearTimeout(timer); };
+    function onFirst() { stop(); load(); }
     if (!w.gtag) {
       w.dataLayer = w.dataLayer || [];
       // eslint-disable-next-line prefer-rest-params
       w.gtag = function gtag() { w.dataLayer.push(arguments); };
       w.gtag('js', new Date());
       w.gtag('config', GA_ID);
-      const sc = document.createElement('script');
-      sc.async = true;
-      sc.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-      document.head.appendChild(sc);
+      evs.forEach((e) => window.addEventListener(e, onFirst, { passive: true, once: true }));
+      timer = window.setTimeout(onFirst, 8000);
     }
     const click = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
@@ -43,7 +56,7 @@ export default function Analytics() {
       else if (href.startsWith('tel:')) track('phone_click');
     };
     document.addEventListener('click', click, { capture: true });
-    return () => document.removeEventListener('click', click, { capture: true });
+    return () => { stop(); document.removeEventListener('click', click, { capture: true }); };
   }, []);
   return null;
 }
