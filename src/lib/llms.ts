@@ -3,6 +3,9 @@ import { buildView, type Raw, type SiteView } from './view';
 import { abs } from './seo';
 import { filled, PAGE_IDS, pagePath } from './pages';
 import { ENTITY, entityLine, founderOf, pageFaq, pageSummary, serviceGroups } from './geo';
+import { DEPARTMENTS as DEPARTMENTS_BUNDLED } from '@/content/departments';
+import { allDepartments } from '@/lib/dept-override';
+import { deptPath, schemaFaq } from './departments';
 
 /* /llms.txt and /llms-full.txt (llmstxt.org): a plain-text map of the site for AI assistants, generated from
    the published content in Arabic and English — so it changes the moment the admin presses «نشر».
@@ -12,8 +15,8 @@ type RawSite = { settings: Raw | null; page: Raw | null; source: 'db' | 'fallbac
 
 const one = (v: unknown): string => (Array.isArray(v) ? v.map(one).filter(Boolean).join(' ') : filled(v) ? v.replace(/\s+/g, ' ').trim() : '');
 const L = {
-  ar: { lang: 'العربية', pages: 'الصفحات', cases: 'قصص العملاء', services: 'الخدمات', faq: 'أسئلة وأجوبة', contact: 'التواصل', founder: 'المؤسس', whatsapp: 'واتساب', email: 'البريد', city: 'المكان', social: 'الحسابات' },
-  en: { lang: 'English', pages: 'Pages', cases: 'Client stories', services: 'Services', faq: 'Questions & answers', contact: 'Contact', founder: 'Founder', whatsapp: 'WhatsApp', email: 'Email', city: 'Location', social: 'Profiles' },
+  ar: { lang: 'العربية', depts: 'أقسام الحلول', pages: 'الصفحات', cases: 'قصص العملاء', services: 'الخدمات', faq: 'أسئلة وأجوبة', contact: 'التواصل', founder: 'المؤسس', whatsapp: 'واتساب', email: 'البريد', city: 'المكان', social: 'الحسابات' },
+  en: { lang: 'English', depts: 'Solution departments', pages: 'Pages', cases: 'Client stories', services: 'Services', faq: 'Questions & answers', contact: 'Contact', founder: 'Founder', whatsapp: 'WhatsApp', email: 'Email', city: 'Location', social: 'Profiles' },
 } as const;
 
 function views(raw: RawSite, lang: Lang): SiteView[] {
@@ -37,6 +40,7 @@ function contactLines(v: SiteView): string[] {
 }
 
 function langBlock(raw: RawSite, lang: Lang): string[] {
+  const DEPARTMENTS = allDepartments(DEPARTMENTS_BUNDLED, raw.page?.sections);
   const vs = views(raw, lang);
   const t = L[lang];
   const home = vs[0];
@@ -46,6 +50,9 @@ function langBlock(raw: RawSite, lang: Lang): string[] {
     const title = v.page === 'home' ? (one(home.settings.metaTitle) || ENTITY) : v.pageTitle;
     out.push(`- [${title}](${abs(pagePath(lang, v.page))}): ${pageSummary(v)}`);
   }
+  // the five «الحلول» departments (Nov 29, 2026): each with its summary and its own page
+  out.push('', `### ${t.depts}`, '');
+  for (const d of DEPARTMENTS) out.push(`- [${d.name[lang]}: ${d.h1[lang]}](${abs(deptPath(lang, d))}): ${d.summary[lang]}`);
   const cases = vs.filter((x) => x.caseView);
   if (cases.length) {
     out.push('', `### ${t.cases}`, '');
@@ -57,7 +64,8 @@ function langBlock(raw: RawSite, lang: Lang): string[] {
     out.push('', `### ${t.services}`, '');
     for (const g of groups) out.push(`- ${g.name}${g.items.length ? ': ' + g.items.join(lang === 'ar' ? '، ' : ', ') : ''}`);
   }
-  const faq = vs.flatMap((v) => (v.caseView ? [] : pageFaq(v)));
+  // the departments' answered questions join the FAQ (unanswered «[…]» ones are left out, as in their schema)
+  const faq = [...vs.flatMap((v) => (v.caseView ? [] : pageFaq(v))), ...DEPARTMENTS.flatMap((d) => schemaFaq(d, lang).map((x) => ({ q: x.q[lang], a: x.a[lang] })))];
   if (faq.length) {
     out.push('', `### ${t.faq}`, '');
     for (const x of faq) out.push(`- ${x.q}`, `  ${x.a}`);
@@ -121,12 +129,19 @@ function pageText(v: SiteView): string[] {
 
 /** /llms-full.txt — the published text of every page and client story, AR then EN. */
 export function llmsFullTxt(raw: RawSite): string {
+  const DEPARTMENTS = allDepartments(DEPARTMENTS_BUNDLED, raw.page?.sections);
   const out = [`# ${ENTITY} — full text`, '', `> ${entityLine('en', buildView(raw, 'en', 'home').settings)}`, ''];
   for (const lang of LANGS) {
     out.push(`## ${L[lang].lang}`, '');
     for (const v of views(raw, lang)) {
       const title = v.caseView ? one(v.caseView.data.client) : v.page === 'home' ? (one(v.settings.metaTitle) || ENTITY) : v.pageTitle;
       out.push(`### ${title}`, `${abs(pagePath(lang, v.page, v.caseView?.slug))}`, '', pageSummary(v), '', ...pageText(v), '');
+    }
+    for (const d of DEPARTMENTS) {
+      const sep = lang === 'ar' ? ' ← ' : ' → ';
+      out.push(`### ${d.h1[lang]}`, abs(deptPath(lang, d)), '', d.summary[lang], '', `- ${d.before[lang]}${sep}${d.after[lang]}`,
+        ...d.problems.map((x) => `- ${x[lang]}`), ...d.steps.map((x, i) => `${i + 1}. ${x.t[lang]}: ${x.d[lang]}`),
+        ...d.programs.map((x) => `- ${x.name[lang]}: ${x.line[lang]}`), ...schemaFaq(d, lang).map((x) => `- ${x.q[lang]} ${x.a[lang]}`), '');
     }
     out.push(`### ${L[lang].contact}`, '', ...contactLines(views(raw, lang)[0]), '');
   }

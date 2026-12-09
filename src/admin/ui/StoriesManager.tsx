@@ -4,7 +4,7 @@ import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, 
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { newKey } from '@/admin/content';
-import { instagramPost, linkSource, splitLinks, youtubeId } from '@/lib/links';
+import { facebookVideo, instagramPost, linkSource, splitLinks, youtubeId } from '@/lib/links';
 import { slugify } from '@/lib/pages';
 import { fmtSize, importLink, stepText, uploadFile, type Imported, type Step } from './upload';
 import { IcGrip, IcImage, IcPlus, IcTrash } from './icons';
@@ -46,16 +46,17 @@ export function thumbOf(it: StoryItem): string | null {
   return null;
 }
 const logoThumb = (u?: string) => { const m = u ? CLD.exec(u) : null; return m ? `${m[1]}c_fill,w_120,h_120,q_auto,f_auto/${m[3]}${m[4] ?? ''}` : u; };
-export function sourceOf(it: StoryItem): 'youtube' | 'instagram' | 'drive' | 'upload' | 'link' {
-  if (it.source === 'youtube' || it.source === 'instagram' || it.source === 'drive' || it.source === 'upload') return it.source;
+export function sourceOf(it: StoryItem): 'youtube' | 'instagram' | 'facebook' | 'drive' | 'upload' | 'link' {
+  if (it.source === 'youtube' || it.source === 'instagram' || it.source === 'facebook' || it.source === 'drive' || it.source === 'upload') return it.source;
   if (youtubeId(it.link)) return 'youtube';
   if (instagramPost(it.link)) return 'instagram';
+  if (facebookVideo(it.link)) return 'facebook';
   if (it.link && /google\.com/.test(it.link)) return 'drive';
   if (it.video?.url || it.image?.url) return 'upload';
   return 'link';
 }
-const SRC: Record<string, string> = { youtube: 'يوتيوب', instagram: 'إنستغرام', drive: 'درايف', upload: 'من جهازك', link: 'رابط', direct: 'رابط' };
-const kindOf = (it: StoryItem) => (it.video?.url || youtubeId(it.link) || instagramPost(it.link) ? 'video' : 'image');
+const SRC: Record<string, string> = { youtube: 'يوتيوب', instagram: 'إنستغرام', facebook: 'فيسبوك', drive: 'درايف', upload: 'من جهازك', link: 'رابط', direct: 'رابط' };
+const kindOf = (it: StoryItem) => (it.video?.url || youtubeId(it.link) || instagramPost(it.link) || facebookVideo(it.link) ? 'video' : 'image');
 const nm = (c: StoryClient) => (c.name?.ar || c.name?.en || '').trim();
 const arNum = (n: number) => String(n);
 
@@ -238,7 +239,7 @@ function ClientEditor({ c, jobs, sensors, onChange, onFiles, onLinks, onDismiss,
   }
   function submit(t = text) {
     const n = onLinks(t);
-    if (!n) { setNote('ما لقينا رابط. الصق رابط يوتيوب أو إنستغرام أو Drive.'); return; }
+    if (!n) { setNote('ما لقينا رابط. الصق رابط يوتيوب أو إنستغرام أو فيسبوك أو Drive.'); return; }
     setNote(''); setText('');
   }
   const editing = items.find((i) => i._key === edit);
@@ -270,7 +271,7 @@ function ClientEditor({ c, jobs, sensors, onChange, onFiles, onLinks, onDismiss,
           aria-label="روابط الأعمال" />
         {found.length > 0 && <button type="button" className="btn btn--soft btn--block" onClick={() => submit()}>أضف {found.length === 1 ? 'الرابط' : `${arNum(found.length)} روابط`}</button>}
         {note && <span className="err">{note}</span>}
-        <p className="sm-drop__hint">بيقبل: يوتيوب وشورتس · ريلز وبوستات إنستغرام · ملف أو مجلد درايف (مشارك «أي شخص لديه الرابط») · صور وفيديوهات بأي حجم، الفيديو الكبير بينضغط لحاله.</p>
+        <p className="sm-drop__hint">بيقبل: يوتيوب وشورتس · ريلز وبوستات إنستغرام · فيديوهات وريلز فيسبوك العامة · ملف أو مجلد درايف (مشارك «أي شخص لديه الرابط») · صور وفيديوهات بأي حجم، الفيديو الكبير بينضغط لحاله.</p>
         <input ref={files} type="file" hidden multiple accept="image/*,video/*" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
       </div>
 
@@ -493,7 +494,7 @@ function OneMedia({ label, kind, value, onChange }: { label: string; kind: 'vide
           <button type="button" className="btn btn--soft" onClick={() => input.current?.click()} disabled={busy !== false}><IcImage /> {busy !== false ? stepText(busy) : kind === 'video' ? 'اختر فيديو' : 'اختر صورة'}</button>
           {busy && typeof busy.pct === 'number' && <i className="sm-bar"><i style={{ width: busy.pct + '%' }} /></i>}
           <div className="row2 linkrow">
-            <input type="url" className="inp" dir="ltr" placeholder={kind === 'video' ? 'أو الصق رابط (يوتيوب، إنستغرام، درايف)' : 'أو الصق رابط صورة (درايف…)'} value={link} disabled={busy !== false}
+            <input type="url" className="inp" dir="ltr" placeholder={kind === 'video' ? 'أو الصق رابط (يوتيوب، إنستغرام، فيسبوك، درايف)' : 'أو الصق رابط صورة (درايف…)'} value={link} disabled={busy !== false}
               onChange={(e) => setLink(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && link.trim()) { e.preventDefault(); go((s) => importLink(link.trim(), 'story', s)); } }}
               onPaste={(e) => { const u = splitLinks(e.clipboardData.getData('text'))[0]; if (u && !link.trim()) { e.preventDefault(); go((s) => importLink(u, 'story', s)); } }}

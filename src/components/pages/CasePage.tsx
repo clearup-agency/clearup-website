@@ -37,7 +37,7 @@ export default function CasePage({ c, ctx, d, labels }: { c: CaseView; ctx: Page
   const who = (filled(t.name) || filled(t.role)) ? <><b>{filled(t.name) ? t.name : ''}</b>{filled(t.role) && <span>{t.role}</span>}</> : null;
   const media = cover
     ? <img className="cs__cover" src={cdnImage(cover.src, 720)} srcSet={cdnImage(cover.src, 360) !== cdnImage(cover.src, 720) ? [360, 540, 720].map((w) => `${cdnImage(cover.src, w)} ${w}w`).join(', ') : undefined}
-        sizes="(max-width: 1080px) 300px, 360px" alt="" width={cover.width ?? 432} height={cover.height ?? 768} fetchPriority="high" />
+        sizes="(max-width: 1080px) 300px, 360px" alt={x.client ?? ''} width={cover.width ?? 432} height={cover.height ?? 768} fetchPriority="high" />
     : videoTop ? <VideoPlayer item={x.tvideo} name={x.client} lang={L} label={labels.watch} labelField="s:caseLabels.watch" className="vf--big"
         priority={{ sizes: '(max-width: 1080px) 300px, 360px' }} />
     : null;

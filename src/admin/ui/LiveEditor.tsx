@@ -29,7 +29,7 @@ const FREE = ['clientStoriesSection', 'textImageSection', 'gallerySection', 'sta
 type EditPage = (typeof PAGE_IDS)[number] | typeof CASES;
 // every page of the site (Nov 25, 2026: the new pages — sectors, the accelerator, the assessment — were missing here,
 // so their sections couldn't be found in the admin)
-const PAGE_ORDER: EditPage[] = ['home', 'services', 'work', CASES, 'about', 'contact', 'sectors', 'sector-development', 'sector-education', 'sector-relief', 'sector-health', 'accelerator', 'assessment'];
+const PAGE_ORDER: EditPage[] = ['home', 'services', 'svc-ai', 'svc-digital', 'svc-training', 'svc-innovation', 'work', CASES, 'about', 'contact', 'sectors', 'sector-development', 'sector-education', 'sector-relief', 'sector-health', 'sector-commercial', 'accelerator', 'grant', 'empower-her', 'assessment'];
 const DESKTOP_W = 1280;
 const ACTION: Record<string, string> = {
   publish: 'نشر من المحرر', edit: 'تعديل قسم', settings: 'تعديل الإعدادات', hide: 'إخفاء قسم', show: 'إظهار قسم', reorder: 'تغيير الترتيب',

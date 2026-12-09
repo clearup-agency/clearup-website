@@ -61,7 +61,7 @@ export default function VideoPlayer({ item, name, label, labelField, close: clos
   const src = item?.video ? cdnVideo(item.video) : '';
   const embed = !src ? storyEmbed(item?.link) : null;
   const yt = embed?.kind === 'youtube' ? embed : null;
-  const ig = embed?.kind === 'instagram' ? embed : null;
+  const ig = embed?.kind === 'instagram' || embed?.kind === 'facebook' ? embed : null; // Instagram and Facebook both play in their own window
   const href = !src && !embed && typeof item?.link === 'string' && /^https?:\/\//i.test(item.link.trim()) ? item.link.trim() : '';
   const base = variant === 'clip' ? 'clip__media' : 'tvid';
   const win = !!ig || (!!modal && !!(src || yt)); // plays in its own window (portal), not in the card

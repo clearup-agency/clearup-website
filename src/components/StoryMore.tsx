@@ -1,6 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { Arrow } from './Mark';
+import ArrowButton from '@/components/ArrowButton';
 
 /* «القصة كاملة» on a testimonial card (Nov 8, 2026 — Mohamed: the card shows one short line; the whole story opens
    on demand). A native <dialog>: Esc, the × and a tap outside the panel close it; focus returns to the button. */
@@ -25,7 +26,7 @@ export default function StoryMore({ label, labelField, labelFid, close, client, 
           {parts.map((x, i) => (
             <div key={i} className={'tstory__part' + (x.sol ? ' tstory__part--sol' : '')}><h3>{x.h}</h3><p>{x.p}</p></div>
           ))}
-          {page && <a className="btn tstory__page" href={page.href}>{page.label}<span className="btn__ic"><Arrow /></span></a>}
+          {page && <ArrowButton className="tstory__page" href={page.href}>{page.label}</ArrowButton>}
         </div>
       </dialog>
     </>

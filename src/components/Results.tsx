@@ -2,6 +2,7 @@ import type { Dict } from '@/lib/dict';
 import SrcTag from './SrcTag';
 import { Arrow } from './Mark';
 import SectionHead from './SectionHead';
+import ArrowButton from '@/components/ArrowButton';
 
 // An illustrative curve (NOT real data — labelled as such on the page)
 function Curve({ label, from, to, mult }: { label: string; from: string; to: string; mult: string }) {
@@ -103,7 +104,7 @@ export default function Results({ d }: { d: Dict }) {
             {bl.pair!.map((c, j) => (c.style === 'video' ? <Video key={j} c={c} /> : <Wall key={j} b={c} />))}
           </div>
         ))}
-        {r.want && <p className="results__want" data-reveal><a className="btn btn--lg" href={d.links?.book ?? '#book'}>{r.want}<span className="btn__ic"><Arrow /></span></a></p>}
+        {r.want && <p className="results__want" data-reveal><ArrowButton size="lg" href={d.links?.book ?? '#book'}>{r.want}</ArrowButton></p>}
       </div>
     </section>
   );

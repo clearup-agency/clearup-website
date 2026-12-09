@@ -90,7 +90,7 @@ test('WhatsApp links open with a ready message in the page language, once', () =
   const ar = R.waWithText('https://wa.me/970599000000', 'ar');
   assert.ok(ar.startsWith('https://wa.me/970599000000?text='));
   assert.equal(decodeURIComponent(ar.split('text=')[1]), R.WA_TEXT.ar);
-  assert.ok(decodeURIComponent(R.waWithText('https://wa.me/1', 'en')).includes('free call'));
+  assert.ok(decodeURIComponent(R.waWithText('https://wa.me/1', 'en')).includes('free diagnosis session'));
   assert.equal(R.waWithText('https://wa.me/1?text=hi', 'ar'), 'https://wa.me/1?text=hi');
   assert.equal(R.waWithText('', 'ar'), '');
 });

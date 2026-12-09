@@ -15,6 +15,9 @@ export const SETTINGS_DEFAULTS: Record<string, unknown> = {
   footerWaShort: ls('واتساب', 'WhatsApp'),
   langSwitch: ls('EN', 'عربي'),
   homeLabel: ls('الرئيسية', 'Home'),
+  navMore: ls('خدمات أخرى', 'Other services'),
+  'navPromo.title': ls('لا تعرف من أين تبدأ؟', 'Not sure where to start?'),
+  'navPromo.text': lt('جلسة تشخيص مجانية تحدد أول قسم يستحق التحول في مؤسستك.', 'A free diagnosis session finds the first department worth transforming.'),
   // the client page's headings («قصة عميل», «التحدي»…)
   ...Object.fromEntries(Object.entries(NEW_COPY.caseLabels).map(([k, v]) => ['caseLabels.' + k, v])),
 };

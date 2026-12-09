@@ -197,7 +197,7 @@
             },
             {
               "name": "videoUrl",
-              "title": "أو رابط الفيديو (إنستغرام / يوتيوب)",
+              "title": "أو رابط الفيديو (إنستغرام / فيسبوك / يوتيوب)",
               "type": "url"
             }
           ]
@@ -1516,7 +1516,7 @@
                 },
                 {
                   "name": "videoUrl",
-                  "title": "رابط الفيديو (إنستغرام / يوتيوب)",
+                  "title": "رابط الفيديو (إنستغرام / فيسبوك / يوتيوب)",
                   "type": "url",
                   "description": "يُستخدم إذا لم يُرفع ملف، أو في النسخة الخفيفة"
                 }
@@ -1596,6 +1596,14 @@
           "type": "string",
           "group": "settings",
           "description": "اسم إنجليزي بدون مسافات، مثل system. روابط القائمة تستخدمه: #system"
+        },
+        {
+          "name": "ownText",
+          "title": "أسئلة خاصة بهذه الصفحة",
+          "type": "boolean",
+          "initialValue": false,
+          "description": "مفعّل: هذا القسم يعرض أسئلته هو (صفحات الخدمات). غير مفعّل: يعرض أسئلة الموقع المشتركة.",
+          "group": "settings"
         },
         {
           "name": "index",
@@ -2314,7 +2322,7 @@
                         },
                         {
                           "name": "link",
-                          "title": "أو رابط YouTube / Instagram (يُعرض من مصدره)",
+                          "title": "أو رابط YouTube / Instagram / Facebook (يُعرض من مصدره)",
                           "type": "url",
                           "description": "روابط Google Drive الصقها في «إضافة من رابط» أو خانة الصورة/الفيديو لتُستورد وتُضغط."
                         },
@@ -2399,7 +2407,7 @@
                         },
                         {
                           "name": "link",
-                          "title": "أو رابط YouTube / Instagram (يُعرض من مصدره)",
+                          "title": "أو رابط YouTube / Instagram / Facebook (يُعرض من مصدره)",
                           "type": "url",
                           "description": "روابط Google Drive الصقها في «إضافة من رابط» أو خانة الصورة/الفيديو لتُستورد وتُضغط."
                         },
@@ -3038,6 +3046,31 @@
           "title": "نص زر واتساب",
           "type": "localeString",
           "group": "content"
+        },
+        {
+          "name": "href",
+          "title": "رابط الزر (اختياري)",
+          "type": "string",
+          "description": "فارغ: جلسة التشخيص. أو صفحة مثل /accelerator/grant/#apply",
+          "group": "content"
+        },
+        {
+          "name": "second",
+          "title": "زر ثانٍ (اختياري)",
+          "type": "object",
+          "fields": [
+            {
+              "name": "label",
+              "title": "نص الزر",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ],
+          "group": "content"
         }
       ]
     },
@@ -3235,7 +3268,7 @@
                         },
                         {
                           "name": "link",
-                          "title": "أو رابط (إنستغرام / يوتيوب)",
+                          "title": "أو رابط (إنستغرام / فيسبوك / يوتيوب)",
                           "type": "url"
                         },
                         {
@@ -3499,7 +3532,7 @@
                         },
                         {
                           "name": "link",
-                          "title": "أو رابط (إنستغرام / يوتيوب)",
+                          "title": "أو رابط (إنستغرام / فيسبوك / يوتيوب)",
                           "type": "url"
                         },
                         {
@@ -4259,6 +4292,61 @@
           "title": "سطر صغير تحت الأزرار",
           "type": "localeString",
           "group": "content"
+        },
+        {
+          "name": "hero",
+          "title": "شكل البداية",
+          "type": "string",
+          "options": {
+            "list": [
+              {
+                "title": "فاتحة مع رسمة",
+                "value": ""
+              },
+              {
+                "title": "بنفسجية متحركة (صفحات الأقسام)",
+                "value": "fx"
+              }
+            ]
+          },
+          "group": "settings"
+        },
+        {
+          "name": "motif",
+          "title": "رسمة بجانب العنوان",
+          "type": "string",
+          "options": {
+            "list": [
+              {
+                "title": "بدون",
+                "value": ""
+              },
+              {
+                "title": "شبكة نقاط (الذكاء الاصطناعي)",
+                "value": "network"
+              },
+              {
+                "title": "إطار فيديو وقصص (التواجد الرقمي)",
+                "value": "stories"
+              },
+              {
+                "title": "مسارات (التدريب)",
+                "value": "path"
+              },
+              {
+                "title": "ملاحظات لاصقة (الابتكار)",
+                "value": "notes"
+              }
+            ]
+          },
+          "group": "settings"
+        },
+        {
+          "name": "deptChips",
+          "title": "يعرض روابط الأقسام الستة",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings"
         }
       ]
     },
@@ -4313,7 +4401,7 @@
         },
         {
           "name": "variant",
-          "title": "شكل البطاقات",
+          "title": "شكل العرض",
           "type": "string",
           "group": "content",
           "options": {
@@ -4347,9 +4435,66 @@
               {
                 "title": "مسارات متدرجة",
                 "value": "track"
+              },
+              {
+                "title": "قائمة بعنوان ثابت",
+                "value": "sticky"
+              },
+              {
+                "title": "صفوف تُفتح",
+                "value": "rows"
+              },
+              {
+                "title": "خط زمني",
+                "value": "timeline"
+              },
+              {
+                "title": "بينتو",
+                "value": "bento"
+              },
+              {
+                "title": "معرض يُسحب",
+                "value": "carousel"
+              },
+              {
+                "title": "جملة كبيرة + أدلة",
+                "value": "statement"
+              },
+              {
+                "title": "نص كبير (شريط داكن)",
+                "value": "big"
+              },
+              {
+                "title": "صورة ونص بالتناوب",
+                "value": "zigzag"
+              },
+              {
+                "title": "شبكة إنستغرام",
+                "value": "insta"
+              },
+              {
+                "title": "فحص ذاتي (نعم/لا)",
+                "value": "quiz"
+              },
+              {
+                "title": "خريطة مسارات",
+                "value": "metro"
+              },
+              {
+                "title": "خطة أسبوعية",
+                "value": "gantt"
+              },
+              {
+                "title": "حاسبة دعم",
+                "value": "calc"
+              },
+              {
+                "title": "صفوف الخدمات (صفحة الخدمات)",
+                "value": "services"
               }
             ]
-          }
+          },
+          "description": "نفس البطاقات بطرق عرض مختلفة. لا تكرر الشكل نفسه في قسمين متتاليين."
         },
         {
           "name": "min",
@@ -4364,6 +4509,199 @@
           "type": "boolean",
           "initialValue": false,
           "group": "settings"
+        },
+        {
+          "name": "marker",
+          "title": "علامة القائمة (للقائمة بعنوان ثابت)",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "layout": "radio",
+            "list": [
+              {
+                "title": "صح",
+                "value": "check"
+              },
+              {
+                "title": "أرقام",
+                "value": "number"
+              }
+            ]
+          }
+        },
+        {
+          "name": "weeks",
+          "title": "عدد الأسابيع (للخطة الأسبوعية)",
+          "type": "number",
+          "group": "settings",
+          "description": "فارغ = 12"
+        },
+        {
+          "name": "quiz",
+          "title": "نصوص الفحص الذاتي",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "yes",
+              "title": "نص «نعم»",
+              "type": "localeString"
+            },
+            {
+              "name": "no",
+              "title": "نص «لا»",
+              "type": "localeString"
+            },
+            {
+              "name": "score",
+              "title": "النتيجة",
+              "type": "localeString",
+              "description": "{ok} = عدد «نعم»، {total} = عدد الأسئلة"
+            },
+            {
+              "name": "start",
+              "title": "قبل الإجابة",
+              "type": "localeString"
+            },
+            {
+              "name": "all",
+              "title": "إذا كانت كل الإجابات نعم",
+              "type": "localeString"
+            },
+            {
+              "name": "some",
+              "title": "أثناء الإجابة",
+              "type": "localeString"
+            },
+            {
+              "name": "miss",
+              "title": "إذا كانت إحدى الإجابات لا",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "seats",
+          "title": "المقاعد (تحت الفحص الذاتي)",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "n",
+              "title": "عدد المقاعد",
+              "type": "number"
+            },
+            {
+              "name": "reserve",
+              "title": "مقاعد احتياط",
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "title": "النص بجانبها",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "plan",
+          "title": "نصوص «خطة تعلمك» (لخريطة المسارات)",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "label",
+              "title": "العنوان",
+              "type": "localeString"
+            },
+            {
+              "name": "count",
+              "title": "العدد",
+              "type": "localeString",
+              "description": "{n} = عدد المسارات المختارة"
+            },
+            {
+              "name": "empty",
+              "title": "قبل الاختيار",
+              "type": "localeString"
+            },
+            {
+              "name": "hint",
+              "title": "تلميح فوق الخطة",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "calc",
+          "title": "حاسبة الدعم",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "total",
+              "title": "المبلغ الكامل",
+              "type": "number"
+            },
+            {
+              "name": "units",
+              "title": "عدد المستفيدين",
+              "type": "number"
+            },
+            {
+              "name": "amounts",
+              "title": "المبالغ للاختيار",
+              "type": "array",
+              "of": [
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            {
+              "name": "currency",
+              "title": "رمز العملة",
+              "type": "string"
+            },
+            {
+              "name": "hours",
+              "title": "الساعات لكل مستفيد",
+              "type": "string"
+            },
+            {
+              "name": "pickLabel",
+              "title": "عنوان المبالغ",
+              "type": "localeString"
+            },
+            {
+              "name": "line",
+              "title": "السطر تحت الرقم",
+              "type": "localeString",
+              "description": "{n} {units} {amount} {per} {total} {hours}"
+            },
+            {
+              "name": "math",
+              "title": "سطر الحساب",
+              "type": "localeString"
+            },
+            {
+              "name": "funded",
+              "title": "وسم «مموّلة»",
+              "type": "localeString"
+            },
+            {
+              "name": "waiting",
+              "title": "وسم «بانتظار»",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "deptsLabel",
+          "title": "زر الأقسام (صفوف الخدمات)",
+          "type": "localeString",
+          "group": "content",
+          "description": "فارغ = «الأقسام الستة»"
         },
         {
           "name": "items",
@@ -4394,6 +4732,26 @@
                   "name": "d",
                   "title": "النص",
                   "type": "localeText"
+                },
+                {
+                  "name": "image",
+                  "title": "صورة (لمعرض الصور / الصورة والنص / إنستغرام)",
+                  "type": "image",
+                  "options": {
+                    "compress": "story"
+                  }
+                },
+                {
+                  "name": "group",
+                  "title": "الخط (لخريطة المسارات)",
+                  "type": "localeString",
+                  "description": "البطاقات التي لها نفس الخط تظهر على نفس الخط."
+                },
+                {
+                  "name": "weeks",
+                  "title": "الأسابيع (للخطة الأسبوعية)",
+                  "type": "string",
+                  "description": "مثل 3-5 أو 7"
                 },
                 {
                   "name": "rows",
@@ -4477,6 +4835,12 @@
                   "title": "معرّف البطاقة (رابط #)",
                   "type": "string",
                   "description": "اسم إنجليزي بدون مسافات"
+                },
+                {
+                  "name": "depts",
+                  "title": "يعرض الأقسام الستة تحته (صفوف الخدمات)",
+                  "type": "boolean",
+                  "initialValue": false
                 }
               ]
             }
@@ -5631,6 +5995,12 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "gate",
+                  "title": "خطوة شروط (نعم / لا)",
+                  "type": "boolean",
+                  "description": "كل حقل اختيار في هذه الخطوة: الخيار الثاني («لا») يوقف النموذج ويعرض «رسالة عدم الأهلية» بدل المتابعة."
                 }
               ]
             }
@@ -5702,8 +6072,696 @@
           "group": "content"
         },
         {
+          "name": "gateFail",
+          "title": "رسالة عدم الأهلية",
+          "type": "localeText",
+          "description": "تظهر بدل المتابعة إذا اختار الزائر «لا» في خطوة شروط."
+        },
+        {
+          "name": "gateLink",
+          "title": "رابط تحت رسالة عدم الأهلية",
+          "type": "object",
+          "fields": [
+            {
+              "name": "label",
+              "title": "النص",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ]
+        },
+        {
           "name": "previewNote",
           "title": "ملاحظة صغيرة تحت النموذج",
+          "type": "localeString",
+          "group": "content"
+        }
+      ]
+    },
+    {
+      "name": "departmentPage",
+      "title": "صفحة قسم من «الحلول» (صفحة مستقلة)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "description": "نص صفحة القسم كاملة على العنوان /programs/اسم-القسم/. هذا القسم لا يظهر على صفحة البرامج نفسها، هو مصدر النص لصفحة القسم المستقلة. النص بين [قوسين] يعني معلومة لم تصل بعد ولا يظهر للزوار.",
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "لو أخفيته ترجع صفحة القسم للنص الأصلي المحفوظ مع الموقع."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (لا تغيّره)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم القسم بالرابط: operations أو finance أو monitoring-evaluation أو donations أو funding-efficiency. تغييره يفصل هذا النص عن صفحته."
+        },
+        {
+          "name": "updated",
+          "title": "تاريخ آخر تحديث (YYYY-MM-DD)",
+          "type": "string",
+          "group": "settings",
+          "description": "يظهر بالصفحة «آخر تحديث» ويدخل بخريطة الموقع وبيانات جوجل. غيّره عند تعديل النص. مثال: 2026-11-29"
+        },
+        {
+          "name": "name",
+          "title": "اسم القسم",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "h1",
+          "title": "العنوان الرئيسي للصفحة",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "summary",
+          "title": "الملخص (الجملة التي تقتبسها محركات الذكاء الاصطناعي)",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "before",
+          "title": "قبل",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "after",
+          "title": "بعد (مخرج متوقع)",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "problems",
+          "title": "المشاكل",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "steps",
+          "title": "الخطوات",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptStep",
+              "title": "خطوة",
+              "fields": [
+                {
+                  "name": "t",
+                  "title": "اسم الخطوة",
+                  "type": "localeString"
+                },
+                {
+                  "name": "d",
+                  "title": "وصفها",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "programs",
+          "title": "البرامج",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptProgram",
+              "title": "برنامج",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم البرنامج",
+                  "type": "localeString"
+                },
+                {
+                  "name": "line",
+                  "title": "سطر واحد",
+                  "type": "localeString"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "stat",
+          "title": "رقم النتيجة",
+          "type": "object",
+          "group": "content",
+          "description": "يظهر فقط لو كل أجزائه حقيقية (بدون [أقواس]).",
+          "fields": [
+            {
+              "name": "value",
+              "title": "الرقم",
+              "type": "localeString"
+            },
+            {
+              "name": "label",
+              "title": "الوصف",
+              "type": "localeString"
+            },
+            {
+              "name": "source",
+              "title": "المصدر",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "quote",
+          "title": "اقتباس عميل",
+          "type": "object",
+          "group": "content",
+          "description": "يظهر فقط لو كل أجزائه حقيقية (بدون [أقواس]).",
+          "fields": [
+            {
+              "name": "text",
+              "title": "الاقتباس",
+              "type": "localeText"
+            },
+            {
+              "name": "name",
+              "title": "الاسم",
+              "type": "localeString"
+            },
+            {
+              "name": "role",
+              "title": "المنصب",
+              "type": "localeString"
+            },
+            {
+              "name": "org",
+              "title": "المؤسسة",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "faq",
+          "title": "الأسئلة الشائعة",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "type": "object",
+              "name": "deptFaq",
+              "title": "سؤال",
+              "fields": [
+                {
+                  "name": "q",
+                  "title": "السؤال",
+                  "type": "localeString"
+                },
+                {
+                  "name": "a",
+                  "title": "الجواب",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "texts",
+          "title": "نصوص الصفحة (العناوين والأزرار وشريط الدعوة)",
+          "type": "object",
+          "group": "content",
+          "description": "كل النصوص الثابتة بصفحة القسم. لو تركت خانة فارغة يرجع النص الأصلي.",
+          "fields": [
+            {
+              "name": "transform",
+              "title": "زر «حوّل هذا القسم»",
+              "type": "localeString"
+            },
+            {
+              "name": "book",
+              "title": "زر «احجز جلسة التشخيص»",
+              "type": "localeString"
+            },
+            {
+              "name": "byline",
+              "title": "سطر «إعداد ... آخر تحديث» (قبل التاريخ)",
+              "type": "localeString"
+            },
+            {
+              "name": "home",
+              "title": "مسار التصفح: «الرئيسية»",
+              "type": "localeString"
+            },
+            {
+              "name": "solutions",
+              "title": "مسار التصفح: «الخدمات»",
+              "type": "localeString"
+            },
+            {
+              "name": "tabsLabel",
+              "title": "وصف شريط الأقسام لقارئات الشاشة (لا يظهر على الصفحة)",
+              "type": "localeString"
+            },
+            {
+              "name": "hChange",
+              "title": "عنوان قسم «قبل وبعد»",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "before",
+              "title": "عنوان عمود «قبل»",
+              "type": "localeString"
+            },
+            {
+              "name": "after",
+              "title": "عنوان عمود «بعد»",
+              "type": "localeString"
+            },
+            {
+              "name": "hProblems",
+              "title": "عنوان قسم المشاكل",
+              "type": "localeString"
+            },
+            {
+              "name": "hSteps",
+              "title": "عنوان قسم الخطوات",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "hPrograms",
+              "title": "عنوان قسم البرامج",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "programCta",
+              "title": "رابط بطاقة البرنامج",
+              "type": "localeString"
+            },
+            {
+              "name": "hResults",
+              "title": "عنوان قسم النتائج",
+              "type": "localeString"
+            },
+            {
+              "name": "hFit",
+              "title": "عنوان «لمن يناسب»",
+              "type": "localeString"
+            },
+            {
+              "name": "fit",
+              "title": "نص «لمن يناسب»",
+              "type": "localeText",
+              "description": "النص بين [قوسين] معلومة لم تصل بعد."
+            },
+            {
+              "name": "hFaq",
+              "title": "عنوان الأسئلة الشائعة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaTitle",
+              "title": "عنوان شريط الدعوة أسفل الصفحة",
+              "type": "localeString",
+              "description": "يمكنك كتابة {name} ليُستبدل باسم القسم."
+            },
+            {
+              "name": "ctaLead",
+              "title": "وصف شريط الدعوة",
+              "type": "localeText"
+            },
+            {
+              "name": "whatsapp",
+              "title": "زر واتساب بشريط الدعوة",
+              "type": "localeString"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "videoSection",
+      "title": "فيديو (ملف / إنستغرام / فيسبوك / يوتيوب / درايف)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "يخفي القسم من الموقع بدون حذفه."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (anchor)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم إنجليزي بدون مسافات، مثل programs. روابط القائمة تستخدمه: #programs"
+        },
+        {
+          "name": "layout",
+          "title": "الشكل",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "list": [
+              {
+                "title": "بطاقات فيديو",
+                "value": "grid"
+              },
+              {
+                "title": "النص بجانب الفيديو",
+                "value": "side"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shape",
+          "title": "شكل الفيديوهات",
+          "type": "string",
+          "group": "settings",
+          "options": {
+            "list": [
+              {
+                "title": "طولي 9:16 (ريلز)",
+                "value": "tall"
+              },
+              {
+                "title": "عريض 16:9",
+                "value": "wide"
+              }
+            ]
+          }
+        },
+        {
+          "name": "eyebrow",
+          "title": "العنوان الصغير",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "title",
+          "title": "العنوان",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "lead",
+          "title": "النص التمهيدي",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "text",
+          "title": "نص إضافي",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "items",
+          "title": "الفيديوهات",
+          "type": "array",
+          "group": "content",
+          "description": "ارفع ملف الفيديو (أو الصق رابط Drive / إنستغرام / فيسبوك / يوتيوب واضغط «استيراد» لنسخه إلى الموقع)، أو اترك الرابط فقط فيُشغَّل من مصدره داخل الصفحة. فيديو بلا ملف ولا رابط لا يظهر.",
+          "of": [
+            {
+              "name": "video",
+              "title": "فيديو",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "file",
+                  "title": "ملف الفيديو (mp4)",
+                  "type": "file",
+                  "options": {
+                    "accept": "video/mp4",
+                    "compress": "story"
+                  }
+                },
+                {
+                  "name": "link",
+                  "title": "أو رابط الفيديو (إنستغرام / فيسبوك / يوتيوب / Drive)",
+                  "type": "string"
+                },
+                {
+                  "name": "cover",
+                  "title": "صورة الغلاف",
+                  "type": "image",
+                  "options": {
+                    "compress": "story"
+                  },
+                  "description": "إنستغرام لا يعطي غلافاً: ارفع صورة، وإلا يظهر غلاف كلير أب."
+                },
+                {
+                  "name": "dur",
+                  "title": "المدة (مثل 1:45)",
+                  "type": "string"
+                },
+                {
+                  "name": "t",
+                  "title": "عنوان الفيديو",
+                  "type": "localeString"
+                },
+                {
+                  "name": "d",
+                  "title": "سطر تحته",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aiLevelsSection",
+      "title": "اختبار الإزالة (مستويات الذكاء الاصطناعي)",
+      "type": "object",
+      "groups": [
+        {
+          "name": "content",
+          "title": "المحتوى",
+          "default": true
+        },
+        {
+          "name": "settings",
+          "title": "إعدادات القسم"
+        }
+      ],
+      "fields": [
+        {
+          "name": "hidden",
+          "title": "إخفاء هذا القسم",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "settings",
+          "description": "يخفي القسم من الموقع بدون حذفه."
+        },
+        {
+          "name": "anchor",
+          "title": "رابط القسم (anchor)",
+          "type": "string",
+          "group": "settings",
+          "description": "اسم إنجليزي بدون مسافات، مثل programs. روابط القائمة تستخدمه: #programs"
+        },
+        {
+          "name": "eyebrow",
+          "title": "العنوان الصغير",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "title",
+          "title": "العنوان",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
+          "name": "lead",
+          "title": "النص",
+          "type": "localeText",
+          "group": "content"
+        },
+        {
+          "name": "levels",
+          "title": "المستويات (من اليدوي إلى الأصيل)",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "name": "level",
+              "title": "مستوى",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم المستوى",
+                  "type": "localeString"
+                },
+                {
+                  "name": "share",
+                  "title": "نصيب الموظف %",
+                  "type": "number"
+                },
+                {
+                  "name": "role",
+                  "title": "دور الموظف",
+                  "type": "localeString"
+                },
+                {
+                  "name": "removed",
+                  "title": "لو حذفت الذكاء الاصطناعي",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "depts",
+          "title": "الأقسام",
+          "type": "array",
+          "group": "content",
+          "of": [
+            {
+              "name": "dept",
+              "title": "قسم",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "name",
+                  "title": "اسم القسم",
+                  "type": "localeString"
+                },
+                {
+                  "name": "steps",
+                  "title": "كيف يسير العمل في كل مستوى (بالترتيب)",
+                  "type": "array",
+                  "of": [
+                    {
+                      "type": "localeText"
+                    }
+                  ]
+                },
+                {
+                  "name": "output",
+                  "title": "المخرج",
+                  "type": "localeText"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "labels",
+          "title": "الكلمات الثابتة",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "who",
+              "title": "من ينجز العمل",
+              "type": "localeString"
+            },
+            {
+              "name": "staff",
+              "title": "الموظف",
+              "type": "localeString"
+            },
+            {
+              "name": "ai",
+              "title": "الذكاء الاصطناعي",
+              "type": "localeString"
+            },
+            {
+              "name": "how",
+              "title": "كيف يسير العمل",
+              "type": "localeString"
+            },
+            {
+              "name": "removed",
+              "title": "لو حذفت الذكاء الاصطناعي",
+              "type": "localeString"
+            },
+            {
+              "name": "output",
+              "title": "المخرج",
+              "type": "localeString"
+            },
+            {
+              "name": "level",
+              "title": "المستوى",
+              "type": "localeString"
+            },
+            {
+              "name": "depts",
+              "title": "الأقسام",
+              "type": "localeString"
+            }
+          ]
+        },
+        {
+          "name": "cta",
+          "title": "الزر",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "label",
+              "title": "نص الزر",
+              "type": "localeString"
+            },
+            {
+              "name": "href",
+              "title": "الرابط",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "note",
+          "title": "ملاحظة صغيرة",
           "type": "localeString",
           "group": "content"
         }
@@ -6040,6 +7098,31 @@
         "initialValue": "#book"
       },
       {
+        "name": "navMore",
+        "title": "عنوان «خدمات أخرى» في القائمة المنسدلة",
+        "type": "localeString",
+        "group": "header"
+      },
+      {
+        "name": "navPromo",
+        "title": "البطاقة الداكنة في القائمة المنسدلة",
+        "type": "object",
+        "group": "header",
+        "description": "تظهر داخل قائمة الخدمات. زرّها هو نص «الزر الرئيسي» ورابطه.",
+        "fields": [
+          {
+            "name": "title",
+            "title": "العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "text",
+            "title": "السطر تحته",
+            "type": "localeText"
+          }
+        ]
+      },
+      {
         "type": "string",
         "group": "header",
         "name": "bookingUrl",
@@ -6157,6 +7240,40 @@
         "title": "شرح وسم «فارغ»",
         "type": "localeString",
         "group": "labels"
+      },
+      {
+        "name": "notFound",
+        "title": "صفحة 404 (الصفحة غير موجودة)",
+        "type": "object",
+        "group": "labels",
+        "description": "النصوص التي تظهر لما يفتح الزائر رابطاً غير موجود. لو تركت خانة فارغة يرجع النص الأصلي.",
+        "fields": [
+          {
+            "name": "title",
+            "title": "العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "body",
+            "title": "السطر تحت العنوان",
+            "type": "localeString"
+          },
+          {
+            "name": "home",
+            "title": "زر «الرئيسية»",
+            "type": "localeString"
+          },
+          {
+            "name": "work",
+            "title": "زر «أعمالنا»",
+            "type": "localeString"
+          },
+          {
+            "name": "book",
+            "title": "زر «احجز مكالمة مجانية»",
+            "type": "localeString"
+          }
+        ]
       },
       {
         "name": "fontAr",
@@ -6557,6 +7674,39 @@
           {
             "name": "accelerator",
             "title": "المسرّعة الذكية",
+            "type": "object",
+            "fields": [
+              {
+                "name": "title",
+                "title": "عنوان الصفحة في جوجل",
+                "type": "localeString"
+              },
+              {
+                "name": "description",
+                "title": "الوصف في جوجل",
+                "type": "localeText"
+              },
+              {
+                "name": "image",
+                "title": "صورة المشاركة (1200×630)",
+                "type": "image",
+                "options": {
+                  "hotspot": true
+                },
+                "fields": [
+                  {
+                    "name": "alt",
+                    "title": "وصف الصورة (للمكفوفين ومحركات البحث)",
+                    "type": "localeString"
+                  }
+                ],
+                "group": "pages"
+              }
+            ]
+          },
+          {
+            "name": "grant",
+            "title": "منحة العقل الذكي",
             "type": "object",
             "fields": [
               {

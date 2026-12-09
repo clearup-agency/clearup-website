@@ -15,7 +15,7 @@ export const DESIGN_FIELD: Field = {
   name: 'design', title: 'تصميم القسم', type: 'object', group: 'design',
   description: 'اتركها فارغة ليبقى القسم بتصميمه الأصلي.',
   fields: [
-    { name: 'tone', title: 'لون القسم', description: 'غامق أو بنفسجي = شريط ملوّن بنص فاتح (الأصفر يظهر على الغامق فقط).', type: 'string', options: { layout: 'radio', list: [{ title: 'افتراضي', value: '' }, { title: 'غامق', value: 'dark' }, { title: 'بنفسجي', value: 'purple' }, { title: 'فاتح', value: 'light' }] } },
+    { name: 'tone', title: 'لون القسم', description: 'غامق أو بنفسجي = شريط ملوّن بنص فاتح (الأصفر يظهر على الغامق فقط).', type: 'string', options: { layout: 'radio', list: [{ title: 'افتراضي', value: '' }, { title: 'غامق', value: 'dark' }, { title: 'بنفسجي', value: 'purple' }, { title: 'فاتح', value: 'light' }, { title: 'بنفسجي فاتح', value: 'lav' }] } },
     { name: 'bg', title: 'لون الخلفية', type: 'color' },
     { name: 'text', title: 'لون النص', type: 'color' },
     { name: 'bgImage', title: 'صورة خلفية', type: 'image' },

@@ -7,7 +7,7 @@ import { ownKeys, pickSource } from '@/lib/view';
    panel shows the shared text and a change goes to the source section, so it changes everywhere it shows, while
    where the reader sits and how it looks («تصميم القسم», anchor, its own switches) stay the reader's own. */
 
-const rowKind = (x: SectionRow) => ({ type: x.type, page: x.page || 'home', hidden: !!x.hidden, compact: !!(x.data as Record<string, unknown>)?.compact });
+const rowKind = (x: SectionRow) => ({ type: x.type, page: x.page || 'home', hidden: !!x.hidden, compact: !!(x.data as Record<string, unknown>)?.compact, own: !!(x.data as Record<string, unknown>)?.ownText });
 
 /** The section that holds this one's text, when it is not this one (else null). */
 export function sourceRow(s: SectionRow, all: SectionRow[]): SectionRow | null {

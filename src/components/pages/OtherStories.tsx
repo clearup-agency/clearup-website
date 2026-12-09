@@ -31,7 +31,7 @@ export default function OtherStories({ list, ctx, readLabel }: { list: ReturnTyp
           <>
             <span className="ccard__media">
               {x.poster
-                ? <img src={x.poster} alt="" width={432} height={540} loading="lazy" decoding="async" />
+                ? <img src={x.poster} alt={x.name} width={432} height={540} loading="lazy" decoding="async" />
                 : x.logo?.src ? <img className="ccard__logo" src={cdnImage(x.logo.src, 240, true)} alt="" width={120} height={120} loading="lazy" decoding="async" />
                   : <b aria-hidden="true">{x.name.trim().charAt(0)}</b>}
             </span>

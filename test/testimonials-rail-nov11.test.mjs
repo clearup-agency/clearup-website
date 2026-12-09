@@ -70,7 +70,9 @@ test('one video component: every video card and player on the site is VideoPlaye
   // only VideoPlayer (and the works story viewer) put a <video> on the public pages
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   const withVideo = walk(path.join(root, 'src/components')).filter((f) => /\.tsx$/.test(f) && /<video /.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f)).sort();
-  assert.deepEqual(withVideo, ['src/components/ClientStories.tsx', 'src/components/VideoPlayer.tsx']);
+  // Dec 7, 2026 (approved board 1): the «فيديو» sections' in-page player (16:9 or 9:16, a cover, plays in place —
+  // also Drive / Instagram / YouTube links) is the one other player
+  assert.deepEqual(withVideo, ['src/components/ClientStories.tsx', 'src/components/VideoPlayer.tsx', 'src/components/v3/VideoEmbed.tsx']);
   const vp = fs.readFileSync(path.join(root, 'src/components/VideoPlayer.tsx'), 'utf8');
   assert.match(vp, /variant\?: 'card' \| 'clip'/);
   assert.match(vp, /target="_blank" rel="noopener"/, 'a plain link opens in a new tab');

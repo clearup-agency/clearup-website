@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/lib/dict';
-import { Arrow } from './Mark';
 import SectionHead from './SectionHead';
+import ArrowButton from '@/components/ArrowButton';
 
 /** Clarity Audit — 5 taps, one diagnosis. In production the answers ride into the booking form. */
 export default function Audit({ d }: { d: Dict }) {
@@ -43,7 +43,7 @@ export default function Audit({ d }: { d: Dict }) {
               <p className="quiz__n" ref={setFocus} tabIndex={-1}>{a.result}</p>
               <p className="quiz__leak">{a.leaks[leak]}</p>
               <div className="cta-row">
-                <a className="btn btn--lg" href={d.links?.book ?? '#book'}>{a.book}<span className="btn__ic"><Arrow /></span></a>
+                <ArrowButton size="lg" href={d.links?.book ?? '#book'}>{a.book}</ArrowButton>
                 <button className="btn btn--ghost btn--lg" onClick={() => { acted.current = true; setStep(0); setAns([]); }}>{a.restart}</button>
               </div>
             </div>

@@ -2,7 +2,8 @@
    The section is the element right after its <span data-sx> marker (in the editor's preview a hidden
    selection marker may sit between them). Values were validated on publish; checked again here. */
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-const PAD: Record<string, string> = { s: 'clamp(56px, 7vw, 96px)', m: 'clamp(104px, 12vw, 190px)', l: 'clamp(150px, 17vw, 270px)' };
+// Dec 7, 2026: the site has two spacings (--sec, --sec-s); «كبيرة» is the normal one, so no section stands apart
+const PAD: Record<string, string> = { s: 'clamp(48px, 4.5vw, 64px)', m: 'clamp(72px, 7.5vw, 112px)', l: 'clamp(72px, 7.5vw, 112px)' };
 const safeUrl = (u: unknown) => (typeof u === 'string' && /^(https:\/\/|\/media\/|\/media-db\/|\/brand\/)[^"'()\\\s<>]*$/.test(u) ? u : '');
 
 export function designCss(key: string, d: unknown): string {
@@ -26,7 +27,7 @@ export function designCss(key: string, d: unknown): string {
 
 /** The section's band colour («لون القسم»: افتراضي / غامق / بنفسجي / فاتح) — Nov 8, 2026, Mohamed: the site was all
  *  white but one section; dark and purple bands give it rhythm. '' = the section's own look. */
-export const TONES = ['dark', 'purple', 'light'] as const;
+export const TONES = ['dark', 'purple', 'light', 'lav'] as const;
 export function toneOf(d: unknown): (typeof TONES)[number] | '' {
   const t = d && typeof d === 'object' ? (d as Record<string, unknown>).tone : '';
   return (TONES as readonly string[]).includes(t as string) ? (t as (typeof TONES)[number]) : '';

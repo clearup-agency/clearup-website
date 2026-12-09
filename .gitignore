@@ -8,3 +8,6 @@ site
 .tmp-dict-*
 /seed/media-cache/
 .vercel
+
+# bundles written by the apply tests (test/*apply*)
+.tmp-apply-*/

@@ -6,7 +6,9 @@ import { asFontChoice, DEFAULT_AR, DEFAULT_EN, type FontChoice } from './fonts';
 import { asMotion, type Motion } from './theme';
 import { chatView, type BotView } from './chatbot';
 import { clientRecords } from './clients';
-import { CASE_TYPE, NEW_COPY, filled, hrefPage, isPageId, pagePath, resolveHref, type PageId } from './pages';
+import { CASE_TYPE, NEW_COPY, PAGE_PARENT, filled, hrefPage, isPageId, pagePath, resolveHref, type PageId } from './pages';
+import { DEPARTMENTS, DEPT_COPY } from '@/content/departments';
+import { allDepartments } from './dept-override';
 import { faqAnswer, scrub, sectionNumbers, storiesForVisitors } from './rules';
 
 /* Pure content → view code, shared by the public pages (server) and the admin's live preview (browser).
@@ -126,21 +128,22 @@ function faqLocalized(data: Raw, pub: boolean): Raw {
 const SHARED = new Set(['faqSection', 'systemSection', 'offeringsSection', 'toolsSection', 'processSection', 'proofSection', 'workStoriesSection']);
 // per-page switches a shared section keeps for itself (Home shows 3 testimonials + «كل الأعمال»; Work shows all)
 const OWN: Record<string, string[]> = { proofSection: ['limit', 'all', 'allTestimonials'] };
-const PLACEMENT = ['_key', '_type', '_page', 'anchor', 'hidden', 'design', 'compact', 'more'];
+const PLACEMENT = ['_key', '_type', '_page', 'anchor', 'hidden', 'design', 'compact', 'more', 'ownText'];
 export const SHARED_TYPES = SHARED;
 const V3_TYPES = new Set(['landingHeadSection', 'weightsSection', 'departmentsSection', 'cardsSection', 'offerSection', 'programsSection', 'caseSpotlightSection', 'assessmentSection', 'formSection']);
 /** The keys a reader of a shared section keeps for itself (where it sits, how it looks, its own switches). */
 export const ownKeys = (type: string) => [...PLACEMENT, ...(OWN[type] ?? [])];
-type Kind = { type: string; page: string; hidden: boolean; compact: boolean };
+type Kind = { type: string; page: string; hidden: boolean; compact: boolean; own?: boolean };
 /** Which section holds the text of a shared section (one source per kind): the full version on the Services page,
  *  else the first visible one, else the first. The same choice for the site (raw sections) and the editor (rows). */
 export function pickSource<T>(item: T, all: T[], kind: (x: T) => Kind): T | null {
   const k = kind(item);
-  if (!SHARED.has(k.type)) return null;
-  const same = all.filter((y) => y && kind(y).type === k.type && !kind(y).compact);
+  // Dec 6, 2026: a section with «نص خاص بهذه الصفحة» (ownText) keeps its own text — each service page's FAQ
+  if (!SHARED.has(k.type) || k.own) return null;
+  const same = all.filter((y) => y && kind(y).type === k.type && !kind(y).compact && !kind(y).own);
   return same.find((y) => kind(y).page === 'services' && !kind(y).hidden) ?? same.find((y) => !kind(y).hidden) ?? same[0] ?? null;
 }
-const rawKind = (x: Raw): Kind => ({ type: x._type, page: typeof x._page === 'string' && x._page ? x._page : 'home', hidden: !!x.hidden, compact: !!x.compact });
+const rawKind = (x: Raw): Kind => ({ type: x._type, page: typeof x._page === 'string' && x._page ? x._page : 'home', hidden: !!x.hidden, compact: !!x.compact, own: !!x.ownText });
 
 export function sharedSource(sec: Raw, all: Raw[]): Raw {
   if (!SHARED.has(sec._type)) return sec;
@@ -212,7 +215,8 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
         ...(Array.isArray(l.children) && l.children.length ? { children: l.children.map((c: Raw) => ({ href: href(c.href), label: c.label })) } : {}) })),
       cta: s.cta, ctaShort: s.ctaShort, ctaHref: s.ctaHref ? href(s.ctaHref) : '#book',
       switchLabel: s.langSwitch || static_.nav.switchLabel, switchHref: `/${other}/${path}`,
-      home: pagePath(lang, 'home'), current: page,
+      more: s.navMore, promo: s.navPromo ? { title: s.navPromo.title, text: s.navPromo.text } : undefined, homeLabel: s.homeLabel,
+      home: pagePath(lang, 'home'), current: PAGE_PARENT[page] ?? (page.startsWith('sector-') ? 'sectors' : page),
     },
     concept: pub ? '' : s.concept, // the chip's wording never ships in the public page's data
     // the «Concept» chip and the footer's «design concept» line: admin preview only, never on the public site
@@ -235,8 +239,21 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
   const links: Record<string, string> = {
     home: pagePath(lang, 'home'), services: pagePath(lang, 'services'), work: pagePath(lang, 'work'),
     about: pagePath(lang, 'about'), contact: pagePath(lang, 'contact'), book: (base as any).nav.ctaHref,
-    sectors: pagePath(lang, 'sectors'), accelerator: pagePath(lang, 'accelerator'), assessment: pagePath(lang, 'assessment'),
+    sectors: pagePath(lang, 'sectors'), accelerator: pagePath(lang, 'accelerator'), grant: pagePath(lang, 'grant'), assessment: pagePath(lang, 'assessment'),
   };
+  // Nov 29, 2026: «الحلول» opens a dropdown with the five department pages. Code-driven for now —
+  // a children list saved in the admin («القائمة») always wins over this default.
+  {
+    const navLinks = (base as any).nav.links as { href: string; label: string; page: string | null; children?: { href: string; label: string }[] }[];
+    const deptKids = allDepartments(DEPARTMENTS, all).map((d) => ({ href: `/${lang}/programs/${d.slug}/`, label: d.name[lang] as string, line: (d.programs[0]?.line?.[lang] as string) || '' }));
+    const prog = navLinks.find((l) => l.page === 'services');
+    if (prog) {
+      if (!prog.children?.length) prog.children = deptKids;
+      // Dec 7, 2026 (approved board 6): under «التحول بالذكاء الاصطناعي» the menu shows its six departments
+      else for (const k of prog.children as { href: string; kids?: typeof deptKids }[]) if (/\/ai-transformation\/?$/.test(k.href) && !k.kids) k.kids = deptKids;
+    }
+    else navLinks.splice(1, 0, { href: pagePath(lang, 'services'), label: DEPT_COPY.solutions[lang] as string, page: 'services', children: deptKids });
+  }
   // «احجز مكالمة وضوح» opens the booking form (Mohamed, Nov 9, 2026): a booking link that points at the Contact
   // page lands on its form (#book), wherever the button is — header, hero, bands, footer, phone bar, chat
   if (links.book === links.contact) (base as any).nav.ctaHref = links.book = links.contact + '#book';
@@ -315,7 +332,10 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
   const navF = (p: string) => { const i = ((base as any).nav.links as { page: string | null }[]).findIndex((l) => l.page === p); return i >= 0 ? `s:navLinks.${i}.label` : undefined; };
   const crumbs: Crumb[] = page === 'home' && !caseView ? [] : [
     { label: navLabel('home') || s.homeLabel || NEW_COPY.crumbsHome[lang], href: links.home, f: navF('home') ?? 's:homeLabel' },
-    ...(caseView ? [{ label: navLabel('work'), href: links.work, f: navF('work') }, { label: pageTitle, rec: caseView.key }] : [{ label: pageTitle, f: navF(page) }]),
+    ...(caseView ? [{ label: navLabel('work'), href: links.work, f: navF('work') }, { label: pageTitle, rec: caseView.key }]
+      // the grant sits under the accelerator (Nov 29, 2026): Home › المسرّعة الذكية › منحة العقل الذكي
+      : PAGE_PARENT[page as PageId] ? [{ label: navLabel(PAGE_PARENT[page as PageId]!), href: pagePath(lang, PAGE_PARENT[page as PageId]!), f: navF(PAGE_PARENT[page as PageId]!) }, { label: pageTitle }]
+      : [{ label: pageTitle, f: navF(page) }]),
   ];
   const pm = (s.pageMeta ?? {})[page] ?? {};
   const cs = caseView?.data?.seo ?? {};
@@ -332,4 +352,3 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
     source: raw.source,
   };
 }
-

@@ -62,8 +62,13 @@ test('each page shows only its own sections, with breadcrumbs, its own title and
       assert.equal(v.page, p);
       const ids = new Set(site.sections.filter((s) => P.pageOf(s) === p && !s.hidden).map((s) => s.id));
       for (const s of v.sections) assert.ok(ids.has(s.key), `${p}: ${s.type}`);
-      assert.equal(v.base.nav.current, p);
+      // a page under another (the grants under the accelerator, the services under «الخدمات», Dec 6, 2026) lights
+      // its parent in the menu; a sector page lights «القطاعات»
+      const parent = P.PAGE_PARENT[p];
+      assert.equal(v.base.nav.current, parent ?? (p.startsWith('sector-') ? 'sectors' : p));
       if (p === 'home') assert.equal(v.crumbs.length, 0);
+      // Home › parent › page (e.g. Home › المسرّعة الذكية › المنحة)
+      else if (parent) { assert.equal(v.crumbs.length, 3); assert.equal(v.crumbs[1].href, `/${lang}/${P.PAGE_INFO[parent].slug}/`); }
       else assert.equal(v.crumbs.length, 2);
       if (p !== 'home') assert.ok(v.seo.title, p); // home uses the site's own title
     }
