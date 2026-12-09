@@ -18,7 +18,7 @@ const MAP = [
 ];
 const fileFor = (link) => (typeof link === 'string' ? (MAP.find(([k]) => link.includes(k)) || [])[1] : undefined);
 
-function transform(snap) {
+export function transform(snap) {
   const changes = [];
   const walk = (v, where) => {
     if (Array.isArray(v)) return v.map((x) => walk(x, where));
