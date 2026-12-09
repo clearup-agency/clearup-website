@@ -1,8 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import SectionHead from '../SectionHead';
-import { Arrow } from '../Mark';
 import { Ph } from './Blocks';
+import ArrowButton from '@/components/ArrowButton';
 
 /* «المشخّص الذكي» — the free readiness assessment for organizations (content document, Nov 22, 2026): 12 short
    questions on four axes funders look at, 25 points each; every answer scores 0–3 (weakest → strongest) and an axis
@@ -57,7 +57,7 @@ export default function Assessment({ s, hrefs }: { s: Data; hrefs: { book: strin
       <div className="asx__opt asx__opt--voice" data-reveal>
         <h3>{s.voice?.t}</h3>
         <p>{s.voice?.d}</p>
-        <button type="button" className="btn btn--ghost" disabled aria-disabled="true">{s.voice?.cta}{s.voice?.soon && <small>{s.voice.soon}</small>}</button>
+        <button type="button" className="btn btn--ghost" disabled aria-disabled="true">{s.voice?.soon || s.voice?.cta}</button>
       </div>
       <div className="asx__opt" data-reveal>
         <h3>{s.text?.t}</h3>
@@ -76,7 +76,7 @@ export default function Assessment({ s, hrefs }: { s: Data; hrefs: { book: strin
         <SectionHead title={s.title} lead={s.lead} />
         {/* Home's short version as the content file writes it (Nov 24, 2026): the text and one button */}
         {s.teaser && s.teaserCta
-          ? <p className="asx__go"><a className="btn btn--lg" href={hrefs.assessment + '#assess'}>{s.teaserCta}<span className="btn__ic"><Arrow /></span></a></p>
+          ? <p className="asx__go"><ArrowButton size="lg" href={hrefs.assessment + '#assess'}>{s.teaserCta}</ArrowButton></p>
           : (s.teaser || stage === 'pick') && cards}
         {stage === 'quiz' && !s.teaser && flat[at] && (
           <div className="asx__quiz" aria-live="polite">
