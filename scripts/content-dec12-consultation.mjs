@@ -33,6 +33,32 @@ const AXES = [
   ['الموارد والميزانية', 'Resources and budget'],
 ];
 
+// beside the head's text (Blocks.tsx HeadSide): «ticket», «report» or «facts» — one is chosen, all three are kept so the
+// admin can switch («شكل أعلى الصفحة»)
+export const SIDE_KIND = process.env.DEC12_SIDE || 'report';
+const side = () => ({
+  kind: SIDE_KIND,
+  // ticket
+  badge: L('مجانية', 'Free'), label: L('مدة الجلسة', 'Session length'), big: '50', unit: L('دقيقة', 'minutes'),
+  rows: [
+    ['الصيغة', 'مكالمة مرئية عن بُعد', 'Format', 'Remote video call'],
+    ['لمن', 'الملّاك والإدارة التنفيذية', 'For', 'Owners and executive leadership'],
+    ['المحاور', 'سبعة محاور تشخيص', 'Areas', 'Seven diagnosis areas'],
+    ['بعدها', 'ملخص مكتوب خلال 48 ساعة', 'After', 'Written summary within 48 hours'],
+  ].map(([k, v, kE, vE]) => ({ _key: key('r'), _type: 'row', k: L(k, kE), v: L(v, vE) })),
+  // report (a sample, and says so)
+  stamp: L('مثال توضيحي', 'Sample'),
+  title: L('ملخص التشخيص', 'Diagnosis summary'),
+  sub: L('المحاور السبعة من 5، والأضعف يُعالج أولاً', 'The seven areas out of 5; the weakest is tackled first'),
+  reportBadge: L('صفحة واحدة · خلال 48 ساعة', 'One page · within 48 hours'),
+  bars: AXES.map(([t, tE], i) => ({ _key: key('a'), _type: 'bar', t: L(t, tE), v: [4, 3, 2, 3, 1, 4, 3][i] })),
+  tags: ls([['عاجل', 'Urgent'], ['تطويري', 'Developmental'], ['تجميلي', 'Cosmetic']]),
+  plan: [['30', 'يوماً', 'days'], ['60', 'يوماً', 'days'], ['90', 'يوماً', 'days']].map(([n, l, lE]) => ({ _key: key('p'), _type: 'step', n, l: L(l, lE) })),
+  // facts
+  facts: [['50', '50', 'دقيقة', 'minutes'], ['مجانية', 'Free', 'بدون أي تكلفة', 'at no cost'], ['7', '7', 'محاور تشخيص', 'diagnosis areas'], ['48', '48', 'ساعة ويصلكم الملخص', 'hours to your summary']]
+    .map(([n, nE, l, lE]) => ({ _key: key('f'), _type: 'fact', n: L(n, nE), l: L(l, lE) })),
+});
+
 function sections() {
   n = 0;
   const head = sec(HEAD, 'landingHeadSection', {
@@ -43,7 +69,7 @@ function sections() {
     chips: ls([['50 دقيقة', '50 minutes'], ['مجانية', 'Free'], ['مكالمة مرئية عن بُعد', 'Remote video call'], ['ملخص مكتوب خلال 48 ساعة', 'Written summary within 48 hours']]),
     buttons: [{ _key: key('b'), _type: 'button', label: L(...CTA), href: BOOK }],
     note: L('المقاعد محدودة أسبوعياً، ونرد خلال يومي عمل.', 'Seats are limited each week, and we reply within two working days.'),
-    motif: 'notes',
+    side: side(),
   });
   const outcomes = sec('kd12-outcomes', 'cardsSection', {
     title: L('ماذا تخرجون به', 'What you walk away with'),
