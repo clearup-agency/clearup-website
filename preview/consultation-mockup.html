@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة صفحة جلسة الاستشارة والتشخيص</title>
+<meta name="claude:search" content="معاينة تصميم لصفحة هبوط عربية لجلسة استشارة وتشخيص مدتها 50 دقيقة للإدارة التنفيذية، مع نموذج تسجيل من ثلاث خطوات ورسالة تأكيد. صفحة بيضاء بلون بنفسجي وزوايا ورقية، تشبه صفحات حجز الاستشارات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0f0c14);--bg2:light-dark(#F6F3FA,#1a1522);--ink:light-dark(#0B0B0F,#F3F0F7);--muted:light-dark(#5D5B66,#a9a4b3);
+--line:light-dark(rgba(11,11,15,.12),rgba(245,247,250,.14));--card:light-dark(#fff,#16121d);
+--purple:light-dark(#5B2096,#C19DE6);--deep:#4B1086;--lilac:#D1ADF6;--yellow:#FFC83D;
+--r:24px 0 24px 0;--sec:clamp(64px,7vw,104px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 'IBM Plex Sans Arabic','Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
+.sec{padding-block:var(--sec)}
+.alt{background:var(--bg2)}
+.note{background:#FFF4D6;color:#3b2a00;font-size:14px;padding:10px 16px;text-align:center}
+.note b{font-weight:700}
+nav{border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;background:var(--purple);border-radius:34% 0 34% 0;display:block}
+.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
+@media(max-width:760px){.links{display:none}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;background:var(--purple);color:#fff;border-radius:999px;font-weight:600;border:0;cursor:pointer}
+:root[data-theme=dark] .btn,.btn{color:light-dark(#fff,#1a0b2b)}
+.btn--lg{min-height:58px;padding:0 34px;font-size:18px}
+.btn--ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn::after{content:"←";font-weight:400}
+.btn--ghost::after,.back::after{content:none}
+.k{color:var(--purple);font-weight:600;font-size:15px;margin-bottom:12px}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.15;font-weight:700}
+h2{font-size:clamp(28px,3.6vw,44px);line-height:1.2;font-weight:700;margin-bottom:12px}
+h3{font-size:20px;line-height:1.35;font-weight:700}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--muted);max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2.6vw,32px)}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(48px,6vw,88px)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1 span{display:block;color:var(--muted);font-weight:500;font-size:.55em;margin-top:8px}
+.hero .lead{margin-block:20px 30px}
+.under{font-size:14px;color:var(--muted);margin-top:14px;display:flex;gap:8px;align-items:center}
+.under::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fa36b}
+.ticket{background:var(--deep);color:#fff;border-radius:34px 0 34px 0;padding:clamp(24px,3vw,40px);position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;inset-inline-start:-60px;bottom:-60px;width:200px;height:200px;border-radius:34% 0 34% 0;background:rgba(209,173,246,.18)}
+.ticket .t{font-size:14px;color:var(--lilac)}
+.ticket .big{font-size:clamp(64px,8vw,104px);font-weight:700;line-height:1;color:var(--yellow);margin-block:6px}
+.ticket .big small{font-size:.3em;color:#fff;font-weight:500;margin-inline-start:8px}
+.ticket ul{margin-top:22px;display:grid;gap:10px;font-size:15px;position:relative;z-index:1}
+.ticket li{display:flex;gap:10px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.ticket li b{color:var(--lilac);font-weight:600;min-width:5.5em}
+/* outcomes */
+.grid{display:grid;gap:clamp(14px,2vw,22px)}
+.out{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:36px}@media(min-width:1100px){.out{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.out .card{display:flex;flex-direction:column;gap:14px}
+.ic{width:44px;height:44px;border-radius:14px 0 14px 0;background:light-dark(#efe6f8,#2a1f38);color:var(--purple);display:grid;place-items:center;font-weight:700}
+/* session steps */
+.flow{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px;align-items:start}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow .card{border-top:4px solid var(--purple)}
+.flow .n{font-size:14px;color:var(--purple);font-weight:600}
+.flow p{color:var(--muted);margin-top:8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--bg)}
+.tri{display:grid;gap:8px;margin-top:16px}
+.tri li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:15px;align-items:start;padding:10px 12px;border-radius:12px 0 12px 0;background:var(--bg)}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.u{background:#fde2e2;color:#9b1c1c}.d{background:#e3e0fb;color:#3a2a9b}.c{background:#e9e9ec;color:#4a4a55}
+.after{margin-top:16px;font-weight:600;font-size:15px}
+/* fit */
+.fit{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px}
+@media(max-width:760px){.fit{grid-template-columns:minmax(0,1fr)}}
+.fit ul{display:grid;gap:12px;margin-top:16px}
+.fit li{display:flex;gap:12px;align-items:flex-start}
+.fit li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#dff3e8;color:#1f7a4c;font-weight:700}
+.fit .no li::before{content:"✕";background:#fde2e2;color:#9b1c1c}
+.fit .no{background:transparent;border-style:dashed}
+/* booking steps */
+.book{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px;counter-reset:s}
+@media(max-width:760px){.book{grid-template-columns:minmax(0,1fr)}}
+.book li{position:relative;padding-top:58px}
+.book li::before{counter-increment:s;content:counter(s);position:absolute;top:0;inset-inline-start:0;width:44px;height:44px;border-radius:50%;background:var(--purple);color:light-dark(#fff,#1a0b2b);display:grid;place-items:center;font-weight:700}
+.book li::after{content:"";position:absolute;top:22px;inset-inline:56px 0;border-top:2px dashed var(--line)}
+.book li:last-child::after{display:none}
+@media(max-width:760px){.book li::after{display:none}}
+.book p{color:var(--muted);margin-top:4px}
+.center{text-align:center;margin-top:40px}
+/* faq */
+.faq{display:grid;gap:10px;margin-top:32px;max-width:860px}
+details{border:1px solid var(--line);border-radius:18px 0 18px 0;background:var(--card)}
+summary{cursor:pointer;padding:18px 22px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--purple);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding:0 22px 20px;color:var(--muted)}
+/* final */
+.final{background:var(--deep);color:#fff;text-align:center}
+.final h2{color:#fff}.final p{color:var(--lilac);margin-bottom:28px;font-size:19px}
+.final .btn{background:var(--yellow);color:#1a0b2b}
+/* form */
+.fwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,3vw,48px);align-items:start;margin-top:32px}
+@media(max-width:900px){.fwrap{grid-template-columns:minmax(0,1fr)}}
+.prog{display:flex;gap:6px;margin-bottom:8px}.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--purple)}
+.meta{font-size:14px;color:var(--muted);margin-bottom:22px}
+.fld{display:grid;gap:8px;margin-bottom:20px}
+.fld label.l{font-weight:600;font-size:16px}
+.req{color:#c0392b}
+.opt{color:var(--muted);font-weight:400;font-size:14px}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font-size:16px;padding:13px 16px;border:1px solid var(--line);border-radius:14px 0 14px 0;background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:15px;background:var(--bg)}
+.pills input:checked+span{background:var(--purple);color:light-dark(#fff,#1a0b2b);border-color:var(--purple)}
+.pills input:focus-visible+span{outline:2px solid var(--purple);outline-offset:2px}
+.rate{display:grid;gap:6px}
+.rate .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:12px 0 12px 0;background:var(--bg2)}
+.rate .row>span{font-size:15px}
+.rate .sc{display:flex;gap:4px}
+.rate .sc label{cursor:pointer}
+.rate .sc input{position:absolute;opacity:0}
+.rate .sc span{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.rate .sc input:checked+span{background:var(--purple);color:light-dark(#fff,#1a0b2b);border-color:var(--purple)}
+.rate .hint{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding-inline:12px}
+@media(max-width:520px){.rate .row{grid-template-columns:minmax(0,1fr)}.rate .sc span{width:44px}}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.back{color:var(--muted);min-height:44px;background:none;border:0;cursor:pointer}
+.err{color:#c0392b;font-size:14px;min-height:1.5em}
+.aside h3{margin-bottom:14px}
+.aside ul{display:grid;gap:10px;font-size:15px}
+.aside li{display:flex;gap:10px}.aside li::before{content:"✓";color:var(--purple);font-weight:700}
+.aside .m{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.ok{text-align:center;padding-block:24px}
+.ok .ic{margin:0 auto 16px;width:64px;height:64px;border-radius:22px 0 22px 0;font-size:28px}
+.ok p{color:var(--muted);max-width:52ch;margin:12px auto 0}
+.ok .tip{margin-top:20px;background:var(--bg2);border-radius:16px 0 16px 0;padding:16px;font-size:15px;color:var(--ink);max-width:56ch;margin-inline:auto}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:14px}
+.sep{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px;padding-block:18px}.sep::before,.sep::after{content:"";flex:1;border-top:1px dashed var(--line)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="note"><b>معاينة تصميم فقط</b>، لا شيء تغيّر في الموقع بعد. هكذا ستظهر صفحة الجلسة والفورم بعد التنفيذ، والفورم أدناه تفاعلي لتجربة الخطوات.</div>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>كلير أب</a>
+  <div class="links"><a>الخدمات</a><a>القطاعات</a><a>المسرّعة الذكية</a><a>أعمالنا</a><a>من نحن</a></div>
+  <a class="btn" href="#apply">سجّلوا طلبكم</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <p class="k">جلسة الاستشارة والتشخيص</p>
+    <h1>جلسة استشارة وتشخيص لمؤسستكم<span>50 دقيقة مع فريق كلير أب</span></h1>
+    <p class="lead">للإدارة التنفيذية: تدخلون بتحديات متشابكة، وتخرجون بعقبات واضحة، وأولويات مفروزة، وخطة تبدؤون بها هذا الأسبوع.</p>
+    <a class="btn btn--lg" href="#apply">سجّلوا طلبكم</a>
+    <p class="under">المقاعد محدودة أسبوعياً، ونرد خلال يومي عمل.</p>
+  </div>
+  <aside class="ticket" aria-label="ملخص الجلسة">
+    <p class="t">مدة الجلسة</p>
+    <p class="big">50<small>دقيقة</small></p>
+    <ul>
+      <li><b>الصيغة</b>مكالمة مرئية عن بُعد</li>
+      <li><b>لمن</b>الملّاك والإدارة التنفيذية</li>
+      <li><b>المحاور</b>سبعة محاور تشخيص</li>
+      <li><b>بعدها</b>ملخص مكتوب خلال 48 ساعة</li>
+    </ul>
+  </aside>
+</div></header>
+
+<section class="sec alt"><div class="wrap">
+  <h2>ماذا تخرجون به</h2>
+  <div class="grid out" id="out"></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>ماذا يحدث خلال الجلسة</h2>
+  <p class="lead">ثلاث مراحل في 50 دقيقة، من الصورة الحالية إلى قرار واضح.</p>
+  <div class="grid flow">
+    <article class="card"><p class="n">المرحلة 1</p><h3>الصورة الحالية</h3><p>نفهم مؤسستكم: أهدافها، ومؤشرات أدائها، وما جربتموه حتى الآن.</p></article>
+    <article class="card"><p class="n">المرحلة 2</p><h3>التشخيص</h3><p>نشخّص سبعة محاور، ثم نتعمق في أضعفها:</p><div class="chips" id="axes"></div></article>
+    <article class="card"><p class="n">المرحلة 3</p><h3>القرار</h3><p>نفرز التحديات إلى ثلاث فئات:</p>
+      <ul class="tri">
+        <li><span class="tag u">عاجل</span>ما يعطّل العمل أو يكلّفكم الآن، ويُحل أولاً</li>
+        <li><span class="tag d">تطويري</span>ما يرفع الأداء، ويُخطَّط له خلال الأشهر القادمة</li>
+        <li><span class="tag c">تجميلي</span>ما يحسّن الصورة لكنه لا يغيّر النتائج، ويُؤجَّل</li>
+      </ul>
+      <p class="after">ثم نسمّي العقبات الأكبر، ونرتب الأولويات، ونضع خطة واضحة.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>لمن هذه الجلسة؟</h2>
+  <div class="grid fit">
+    <div class="card"><h3>مناسبة لكم إن كنتم:</h3><ul>
+      <li>ملّاكاً أو أعضاء في الإدارة التنفيذية لمؤسسة، وتملكون القرار التنفيذي</li>
+      <li>تواجهون تحديات في النمو أو التشغيل أو التحول الرقمي، وتريدون رأياً خارجياً منظماً</li>
+      <li>لديكم صلاحية ووقت أو ميزانية لتنفيذ ما نتفق عليه</li></ul></div>
+    <div class="card no"><h3>ليست مناسبة الآن إن كنتم:</h3><ul>
+      <li>لا تملكون صلاحية القرار، ولا يمكنكم إشراك الإدارة التنفيذية</li>
+      <li>تبحثون عن تنفيذ مباشر، أو عن اطلاع عام دون نية تنفيذ</li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>خطوات الحجز</h2>
+  <ol class="grid book">
+    <li><h3>املؤوا الطلب</h3><p>يستغرق 4–5 دقائق.</p></li>
+    <li><h3>نراجع طلبكم</h3><p>ونرد عليكم خلال يومي عمل.</p></li>
+    <li><h3>احجزوا موعدكم</h3><p>عبر الرابط الذي يصلكم بعد القبول.</p></li>
+  </ol>
+  <p class="center"><a class="btn btn--lg" href="#apply">سجّلوا طلبكم</a></p>
+</div></section>
+
+<section class="sec alt" id="apply"><div class="wrap">
+  <p class="k">الطلب</p>
+  <h2>جلسة استشارة وتشخيص لمؤسستكم (50 دقيقة)</h2>
+  <p class="lead">جلسة مرئية مدتها 50 دقيقة للإدارة التنفيذية، تخرجون منها بالعقبات الأكبر أمام نمو مؤسستكم، وأولويات مفروزة، وخطة واضحة، وملخص مكتوب من صفحة واحدة. المقاعد محدودة أسبوعياً، ونرد خلال يومي عمل.</p>
+  <div class="fwrap">
+    <form class="card" id="f" novalidate>
+      <div class="prog" id="prog"><i></i><i></i><i></i></div>
+      <p class="meta" id="meta"></p>
+      <div id="steps"></div>
+      <p class="err" id="err" aria-live="polite"></p>
+      <div class="acts" id="acts">
+        <button type="button" class="back" id="back">→ رجوع</button>
+        <button type="submit" class="btn" id="next">التالي</button>
+      </div>
+    </form>
+    <aside class="card aside">
+      <h3>ما يصلكم بعد الجلسة</h3>
+      <ul><li>العقبات الأكبر مكتوبة بوضوح</li><li>تحديات مفروزة: عاجل، تطويري، تجميلي</li><li>فرص تحول رقمي مرتبة حسب الأثر</li><li>خطة 30/60/90 يوماً ومؤشر تقدم واحد</li><li>ملخص من صفحة واحدة خلال 48 ساعة</li></ul>
+      <p class="m">النجمة (<span class="req">*</span>) تعني أن السؤال إلزامي.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>الأسئلة الشائعة</h2>
+  <div class="faq" id="faq"></div>
+</div></section>
+
+<section class="sec final"><div class="wrap">
+  <h2>جاهزون لتعرفوا أين تقف مؤسستكم؟</h2>
+  <p>املؤوا الطلب الآن، وخذوا خطوتكم الأولى بوضوح.</p>
+  <a class="btn btn--lg" href="#apply">سجّلوا طلبكم</a>
+</div></section>
+
+<footer><div class="wrap">التذييل الحالي للموقع يبقى كما هو.</div></footer>
+
+<script>
+{
+const AX=['الاستراتيجية والتوجه','أهداف النمو','العمليات والتشغيل','التواجد الرقمي','الجاهزية للتحول الرقمي','الفريق والهيكل الإداري','الموارد والميزانية'];
+const OUT=[['!','العقبات الأكبر أمام نمو مؤسستكم، مكتوبة بوضوح'],['↕','تحدياتكم مفروزة إلى عاجل وتطويري وتجميلي، لتعرفوا أين تضعون جهدكم أولاً'],['↗','فرص التحول الرقمي المتاحة لكم، مرتبة حسب الأثر'],['90','خطة 30/60/90 يوماً، ومؤشر واحد تقيسون به التقدم'],['48','ملخص مكتوب من صفحة واحدة يصلكم خلال 48 ساعة']];
+const FAQ=[['ما الذي نجهّزه قبل الجلسة؟','أهم مؤشرات الأداء في مؤسستكم (الإيرادات، والتكاليف التشغيلية، وأهداف السنة)، وما جربتموه لمواجهة التحدي.'],['هل يمكن أن يحضر أكثر من شخص من الإدارة؟','نعم، ونوصي بحضور صاحب القرار نفسه.'],['كيف تُعقد الجلسة؟','عن بُعد، بمكالمة مرئية.'],['لماذا يُراجَع الطلب قبل الحجز؟','لنتأكد أن الجلسة ستفيدكم فعلاً، ولنجهّز لها قبل الموعد.'],['هل الجلسة مناسبة لكل القطاعات؟','نعم، إطار التشخيص يناسب المؤسسات في القطاع الخاص والقطاع غير الربحي.']];
+const STEPS=[
+ {t:'معلومات التواصل',f:[
+  {n:'name',l:'الاسم الكامل',r:1,h:1},{n:'email',l:'البريد الإلكتروني',ty:'email',r:1,h:1},
+  {n:'wa',l:'رقم واتساب للتذكير بالموعد',ty:'tel',o:1},
+  {n:'role',l:'المسمى الوظيفي',r:1,c:['مالك أو شريك','رئيس تنفيذي أو مدير عام','مدير تنفيذي (عمليات، مالية، تسويق، تقنية…)','عضو مجلس إدارة','عضو في الفريق الإداري','غير ذلك']}]},
+ {t:'عن المؤسسة',f:[
+  {n:'org',l:'اسم المؤسسة وموقعها الإلكتروني',r:1},
+  {n:'sector',l:'قطاع المؤسسة',r:1,c:['تقنية','تجارة وتوزيع','خدمات','تعليم وتدريب','صحة','صناعة','غير ربحي أو حكومي','غير ذلك']},
+  {n:'age',l:'عمر المؤسسة',r:1,c:['أقل من سنتين','2–5 سنوات','6–10 سنوات','أكثر من 10 سنوات']},
+  {n:'size',l:'عدد الموظفين',r:1,c:['أقل من 10','10–50','51–200','أكثر من 200']}]},
+ {t:'التحدي',f:[
+  {n:'challenge',l:'صِفوا في سطرين أو ثلاثة أكبر تحدٍّ يواجه مؤسستكم الآن',r:1,ty:'area'},
+  {n:'rate',l:'قيّموا كل محور في مؤسستكم من 1 (ضعيف) إلى 5 (ممتاز)',r:1,ty:'grid'},
+  {n:'goal',l:'ما النتيجة التي تريدون الوصول إليها خلال 90 يوماً؟',r:1,ty:'area'},
+  {n:'digital',l:'ما التحول الرقمي الذي تفكرون فيه خلال السنة القادمة؟',o:1,ty:'area'},
+  {n:'auth',l:'هل لدى الإدارة صلاحية ووقت أو ميزانية لتنفيذ التوصيات خلال الأشهر الثلاثة القادمة؟',r:1,c:['نعم','جزئياً','ليس الآن']}]}];
+const $=s=>document.querySelector(s);
+$('#out').innerHTML=OUT.map(([i,t])=>`<div class="card"><span class="ic">${i}</span><p>${t}</p></div>`).join('');
+$('#axes').innerHTML=AX.map(a=>`<span>${a}</span>`).join('');
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+const lab=f=>`<label class="l" for="${f.n}">${f.l}${f.r?' <span class="req">*</span>':''}${f.o?' <span class="opt">(اختياري)</span>':''}</label>`;
+const field=f=>{
+ if(f.c)return `<div class="fld" role="group">${lab(f)}<div class="pills">${f.c.map(c=>`<label><input type="radio" name="${f.n}" value="${c}"><span>${c}</span></label>`).join('')}</div></div>`;
+ if(f.ty==='grid')return `<div class="fld">${lab(f)}<div class="rate">${AX.map((a,i)=>`<div class="row"><span>${a}</span><div class="sc">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="rate${i}" value="${v}" aria-label="${a}: ${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('')}<div class="hint"><span>1 ضعيف</span><span>5 ممتاز</span></div></div></div>`;
+ if(f.ty==='area')return `<div class="fld">${lab(f)}<textarea id="${f.n}" name="${f.n}"></textarea></div>`;
+ return `<div class="fld">${lab(f)}<input id="${f.n}" name="${f.n}" type="${f.ty||'text'}"></div>`;
+};
+const render=st=>{const h=st.f.filter(f=>f.h),rest=st.f.filter(f=>!f.h);return (h.length?`<div class="two">${h.map(field).join('')}</div>`:'')+rest.map(field).join('')};
+$('#steps').innerHTML=STEPS.map((st,i)=>`<div data-s="${i}" ${i?'hidden':''}>${render(st)}</div>`).join('');
+let at=0;const f=$('#f');
+const show=()=>{document.querySelectorAll('[data-s]').forEach(d=>d.hidden=+d.dataset.s!==at);
+ $('#prog').innerHTML=STEPS.map((_,i)=>`<i class="${i<=at?'on':''}"></i>`).join('');
+ $('#meta').textContent=`الخطوة ${at+1} من ${STEPS.length} · ${STEPS[at].t}`;
+ $('#back').style.visibility=at?'visible':'hidden';$('#next').textContent=at===STEPS.length-1?'أرسلوا الطلب':'التالي';$('#err').textContent=''};
+const ok=()=>{const root=document.querySelector(`[data-s="${at}"]`);
+ return STEPS[at].f.every(x=>{if(!x.r)return true;
+  if(x.ty==='grid')return AX.every((_,i)=>root.querySelector(`[name="rate${i}"]:checked`));
+  if(x.c)return root.querySelector(`[name="${x.n}"]:checked`);
+  return root.querySelector(`[name="${x.n}"]`).value.trim()})};
+f.addEventListener('submit',e=>{e.preventDefault();
+ if(!ok()){$('#err').textContent='أكملوا الحقول المطلوبة (*) للمتابعة';return}
+ if(at<STEPS.length-1){at++;show();f.scrollIntoView({block:'start'});return}
+ f.innerHTML=`<div class="ok"><span class="ic">✓</span><h3>وصل طلبكم، شكراً لكم.</h3><p>سنراجعه ونرد عليكم خلال يومي عمل. إن قُبل الطلب ستصلكم رسالة فيها رابط الحجز.</p><p class="tip">ننصحكم بتجهيز أهم مؤشرات الأداء في مؤسستكم قبل الجلسة: الإيرادات، والتكاليف التشغيلية، وأهداف السنة الحالية.</p><p class="opt" style="margin-top:14px">(في المعاينة لا يُرسل شيء)</p></div>`});
+$('#back').addEventListener('click',()=>{if(at){at--;show()}});
+show();
+}
+</script>
+</body>
+</html>
