@@ -41,7 +41,8 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
   const [err, setErr] = useState(false);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
-  const opened = useRef(Date.now());
+  const opened = useRef(0);
+  useEffect(() => { opened.current = Date.now(); }, []);
   const form = useRef<HTMLFormElement>(null);
   const lb = s.labels ?? {};
   const H = s.heading === 'h1' ? 'h1' : 'h2';
@@ -121,7 +122,7 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
     try {
       const r = await fetch('/api/apply/', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ form: s.anchor || 'form', lang, page: location.pathname, t: Date.now() - opened.current, fax: String(fd.get('fax') ?? ''), fields }),
+        body: JSON.stringify({ form: s.anchor || 'form', lang, page: location.pathname, t: opened.current ? Date.now() - opened.current : 0, fax: String(fd.get('fax') ?? ''), fields }),
       });
       const j = (await r.json().catch(() => null)) as { ok?: boolean } | null;
       if (r.ok && j?.ok) { setSent(true); track('generate_lead', { method: 'steps_form', form: s.anchor || 'form' }); return; }

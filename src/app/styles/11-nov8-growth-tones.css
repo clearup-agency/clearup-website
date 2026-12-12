@@ -1,0 +1,73 @@
+/* ——— Nov 8 batch 2 (ClearUp's content file): the recurring rising growth line, products, «كيف نعمل», text-only client cards ——— */
+.shead__meta::after { content: ''; display: inline-block; width: 42px; height: 14px; margin-inline-start: 10px; vertical-align: middle; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M2 36 L34 26 L54 30 L84 14 L118 4' fill='none' stroke='%235B2096' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M106 4 H118 V16' fill='none' stroke='%235B2096' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .55; }
+[dir='rtl'] .shead__meta::after { transform: scaleX(-1); }
+.prods__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--gap-card); }
+/* Nov 22, 2026 (Mohamed): the name on one line, the badge under it, then the description — and each of these on the
+   same line in every card (subgrid rows shared across the row of cards) */
+.prod { border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); background: var(--paper); display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 12px; align-content: start; }
+.prod__top { display: contents; }
+.prod__name { font-size: clamp(1.1rem, 1.35vw, 1.5rem); line-height: 1.35; color: var(--ink); align-self: end; }
+.prod__badge { justify-self: start; align-self: start; font-size: var(--t-small); font-weight: 700; color: var(--purple); background: var(--paper-2); border-radius: 999px; padding: 3px 10px; }
+.prod__top:not(:has(.prod__badge))::after { content: ''; }
+@media (min-width: 1100px) { .prod__name { white-space: nowrap; } }
+.prod__desc { margin: 0; color: var(--muted); line-height: 1.7; }
+.prod__cta { margin-top: auto; }
+[dir='ltr'] .proc__path li + li::before { content: '→'; }
+.wtext { list-style: none; margin: clamp(24px, 3vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--gap-card); }
+.wtext__card { border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); display: flex; flex-direction: column; gap: 8px; }
+.wtext__name { font-size: var(--t-h3); }
+.wtext__ind { font-size: var(--t-small); color: var(--purple); font-weight: 700; }
+.wtext__p { margin: 0 0 6px; color: var(--muted); line-height: 1.7; }
+
+/* «كيف نعمل» — the growth path (Nov 8, 2026, second round): steps on a rising line that draws itself on scroll */
+.proc { background: var(--paper-2); overflow: hidden; }
+
+/* ---------- «لون القسم»: dark / purple bands (Nov 8, 2026, second round — Mohamed: the site was all white but one
+   section). Set per section in the admin (تصميم القسم → لون القسم). The band's own text turns light; the cards inside
+   keep their light look; yellow only as an accent on the dark bands. ---------- */
+.tone { display: contents; }
+:where(.tone--dark, .tone--purple) > section { color: #F5F7FA; --muted: rgba(245, 247, 250, .74); --line: rgba(245, 247, 250, .16); --paper-2: rgba(255, 255, 255, .07); border-color: transparent; }
+:where(.tone--dark) > section { background: var(--ink) !important; }
+:where(.tone--purple) > section { background: var(--purple) !important; }
+:where(.tone--light) > section { background: var(--paper) !important; }
+:is(.tone--dark, .tone--purple) > section .shead__meta { color: var(--lilac); }
+:is(.tone--dark, .tone--purple) > section .shead__idx { color: var(--yellow); border-color: rgba(255, 200, 61, .6); }
+:is(.tone--dark, .tone--purple) > section .shead__lead { color: rgba(245, 247, 250, .8); }
+:is(.tone--dark, .tone--purple) > section .shead__meta::after { opacity: .9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M2 36 L34 26 L54 30 L84 14 L118 4' fill='none' stroke='%23FFC83D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M106 4 H118 V16' fill='none' stroke='%23FFC83D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* cards on a band keep the light card look (dark text, their own muted grey) */
+:is(.tone--dark, .tone--purple) > section :is(.card, .tvcard, .prod, .tool, .gp__card, .oserv, .faq__item, .team2__mono, .quiz, .tstory) { color: var(--ink); --muted: #5D5B66; --line: rgba(11, 11, 15, .12); --paper-2: #F6F3FA; }
+:is(.tone--dark, .tone--purple) > section .btn--ghost:not(:is(.quiz, .card, .tvcard, .prod, .tool, .oserv, .tstory, .gp__card) *) { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+:is(.tone--dark, .tone--purple) > section .btn--ghost:not(:is(.quiz, .card, .tvcard, .prod, .tool, .oserv, .tstory, .gp__card) *):hover { background: #fff; color: var(--ink); }
+:is(.tone--dark, .tone--purple) > section .link:not(:is(.quiz, .card, .tvcard, .prod, .tool, .oserv, .tstory, .gp__card) *) { color: var(--lilac); }
+.tone--purple > section .btn:not(.btn--ghost, .btn--light, .btn--line):not(:is(.quiz, .card, .tvcard, .prod, .tool, .oserv, .tstory, .gp__card) *) { background: #fff; color: var(--purple); }
+/* the numbers on a band: big light numbers, no white boxes */
+/* testimonials on a dark band */
+.tone--dark > .proof .tvcard { border-color: transparent; }
+/* «تناسبك إذا» on dark: the «yes» column stays purple, the «no» column a quiet outline */
+.tone--dark > .fit .fit__col--no { background: transparent; color: #F5F7FA; border-color: rgba(245, 247, 250, .22); --muted: rgba(245, 247, 250, .74); --paper-2: rgba(255, 255, 255, .08); }
+.tone--dark > .fit .fit__col--no .fit__ic { color: rgba(245, 247, 250, .8); }
+/* products on purple: white cards, the «قريباً» badge stays readable */
+.tone--purple > .prods .prod { border-color: transparent; }
+/* growth path on a band */
+:is(.tone--dark, .tone--purple) > .proc .gp__item.is-lit .gp__node { background: var(--yellow); border-color: var(--yellow); color: var(--ink); box-shadow: 0 0 0 7px rgba(255, 200, 61, .18); }
+:is(.tone--dark, .tone--purple) > .proc .gp__item.is-lit .gp__stage { background: #fff; border-color: #fff; color: var(--purple); }
+/* the problem's before/after on a band */
+:is(.tone--dark, .tone--purple) > .pain .vs__col--before { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .22); }
+:is(.tone--dark, .tone--purple) > .pain .pain__quote p { color: #fff; }
+.tone--purple > .pain .vs__col--after { background: var(--ink); }
+
+.tstory { width: min(92vw, 560px); max-height: 88vh; padding: 0; border: 0; border-radius: var(--r-card); background: #fff; color: var(--ink); overflow: auto; }
+.tstory::backdrop { background: rgba(11, 11, 15, .62); }
+.tstory[open] { animation: tstory-in .3s var(--ease); }
+@keyframes tstory-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.tstory__in { display: grid; gap: 18px; padding: clamp(22px, 4vw, 34px); }
+.tstory__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.tstory__head p { display: grid; gap: 2px; }
+.tstory__head b { font-size: 1.35rem; }
+.tstory__head span { color: var(--muted); font-size: .9rem; }
+.tstory__x { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--paper-2); font-size: 1.5rem; line-height: 1; }
+.tstory__part h3 { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--second); margin-bottom: 4px; }
+.tstory__part p { line-height: 1.75; }
+.tstory__part--sol { border-inline-start: 3px solid var(--purple); padding-inline-start: 12px; }
+.tstory__page { justify-self: start; }
+

@@ -1,10 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-// AR and EN dictionaries must keep the same keys (cheap guard against a missing translation).
-const keys = (src) => [...src.matchAll(/^\s{2,6}([a-zA-Z]+):/gm)].map((m) => m[1]).sort().join(',');
-test('ar and en have the same top-level shape', () => {
-  const ar = readFileSync(new URL('../src/content/ar.ts', import.meta.url), 'utf8');
-  const en = readFileSync(new URL('../src/content/en.ts', import.meta.url), 'utf8');
-  assert.equal(keys(en), keys(ar));
+import ar from '../src/content/ar.ts';
+import en from '../src/content/en.ts';
+// AR and EN dictionaries must keep the same shape (cheap guard against a missing translation).
+// Compared on the imported objects, recursively — key order and formatting in the files don't matter,
+// and a nested key added to one language only is caught too (the old source-regex only saw top levels).
+const shape = (v) => {
+  if (Array.isArray(v)) return v.map(shape);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, shape(v[k])]));
+  return typeof v;
+};
+test('ar and en have the same shape, all the way down', () => {
+  assert.deepEqual(shape(en), shape(ar));
+  assert.equal(ar.dir, 'rtl');
+  assert.equal(en.dir, 'ltr');
 });

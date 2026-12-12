@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readCss } from './read-css.mjs';
+import { codeOnly, cssRules, declsFor, hasClass, keyframes, readFamily, tagCount } from './source.mjs';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -113,18 +115,24 @@ export { Pain, Process, Clients, Sections };`);
 });
 
 test('logos row CSS: the track moves exactly one group, each group carries its own trailing gap, still for reduced motion', () => {
-  const css = read('src/app/globals.css');
-  assert.match(css, /@keyframes marquee \{ from \{ transform: translate3d\(0, 0, 0\); \} to \{ transform: translate3d\(-50%, 0, 0\); \} \}/);
-  assert.match(css, /\.marquee__group \{ display: flex; flex: none; gap: 56px; padding-inline-end: 56px; \}/);
-  assert.match(css, /html\[dir="rtl"\] \.marquee__track \{ animation-direction: reverse; \}/);
-  assert.match(css, /prefers-reduced-motion: reduce\)[^}]*\{[\s\S]*?\.marquee__track \{ animation: none; \}/);
+  const css = readCss(root + 'src/app/globals.css');
+  assert.equal(keyframes(css, 'marquee'), 'from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}');
+  const group = declsFor(css, '.marquee__group');
+  assert.equal(group?.get('display'), 'flex');
+  assert.equal(group?.get('flex'), 'none');
+  assert.equal(group?.get('gap'), '56px');
+  assert.equal(group?.get('padding-inline-end'), '56px', 'each group carries its own trailing gap');
+  assert.equal(declsFor(css, 'html[dir="rtl"] .marquee__track')?.get('animation-direction'), 'reverse');
+  assert.equal(declsFor(css, '.marquee__track', { media: 'prefers-reduced-motion' })?.get('animation'), 'none');
 });
 
 test('intro clip: opens in the story-like window; Esc, × or a tap outside it closes it (Nov 14)', () => {
-  assert.match(read('src/components/ClipCard.tsx'), /<VideoPlayer variant="clip"[\s\S]*\bmodal\b/);
-  const vp = read('src/components/VideoPlayer.tsx');
-  assert.match(vp, /e\.key === 'Escape'\) setOn\(false\)/);
-  assert.match(vp, /if \(e\.target === e\.currentTarget\) setOn\(false\)/);
+  const c = codeOnly(readFamily('src/components/ClipCard'));
+  assert.match(c, /<VideoPlayer\b[^>]*\bvariant\s*=\s*["']clip["']/);
+  assert.match(c, /<VideoPlayer\b[^>]*\bmodal\b/);
+  const vp = codeOnly(readFamily('src/components/VideoPlayer'));
+  assert.match(vp, /e\.key\s*===\s*["']Escape["']\s*\)\s*setOn\(false\)/);
+  assert.match(vp, /if\s*\(\s*e\.target\s*===\s*e\.currentTarget\s*\)\s*setOn\(false\)/);
 });
 
 test('testimonials: one short line on the card, the whole story in «القصة كاملة»; no viewer arrows for a single video', async () => {
@@ -133,24 +141,26 @@ test('testimonials: one short line on the card, the whole story in «القصة 
   assert.equal(c.short, 'نمو 164%');
   const [d] = testimonialCards([{ key: 'm', href: '', data: { client: 'مساحات', tvideo: { video: '/y.mp4' }, problem: 'طلاب يبحثون عن دخل' } }]);
   assert.equal(d.short, 'طلاب يبحثون عن دخل', 'no summary → the challenge sentence');
-  const proof = read('src/components/pages/Proof.tsx') + read('src/components/pages/TestimonialCard.tsx');
-  assert.match(proof, /className="tvcard__short"/);
-  assert.match(proof, /<StoryMore /);
-  assert.doesNotMatch(proof, /className="tvcard__part/, 'the challenge / solution text is no longer under the video');
-  const more = read('src/components/StoryMore.tsx');
-  assert.match(more, /<dialog/);
-  assert.match(more, /showModal\(\)/);
-  const comp = read('src/components/ClientStories.tsx');
-  assert.match(comp, /const many = clients\.reduce/);
-  assert.match(comp, /\{many && <button type="button" className="sview__side sview__side--prev"/);
-  assert.match(comp, /\{many && <button type="button" className="sview__side sview__side--next"/);
+  const proof = codeOnly(readFamily('src/components/pages/Proof', 'src/components/pages/TestimonialCard'));
+  assert.ok(hasClass(proof, 'tvcard__short'));
+  assert.ok(tagCount(proof, 'StoryMore') >= 1);
+  assert.ok(!hasClass(proof, 'tvcard__part'), 'the challenge / solution text is no longer under the video');
+  const more = codeOnly(readFamily('src/components/StoryMore'));
+  assert.match(more, /<dialog[\s>]/);
+  assert.match(more, /showModal\s*\(\s*\)/);
+  const comp = codeOnly(readFamily('src/components/ClientStories', 'src/components/StoryViewer'));
+  assert.match(comp, /many\s*=\s*clients\.reduce/);
+  assert.match(comp, /\{\s*many\s*&&\s*<button\b[^>]*sview__side--prev/);
+  assert.match(comp, /\{\s*many\s*&&\s*<button\b[^>]*sview__side--next/);
 });
 
-test('«أعمالنا»: no text-only programme cards; bands are an admin choice', () => {
-  const wi = read('src/components/pages/WorkIndex.tsx');
+test('«أعمالنا»: no text-only programme cards; bands are an admin choice', async () => {
+  const wi = codeOnly(readFamily('src/components/pages/WorkIndex'));
   assert.doesNotMatch(wi, /textOnly|wtext__card/);
-  const content = read('src/admin/content.ts');
-  assert.match(content, /name: 'tone', title: 'لون القسم'/);
-  const design = read('src/lib/design.ts');
-  assert.match(design, /export function toneOf/);
+  // the «لون القسم» field the admin actually gets, and toneOf's behaviour (tones-nov11.test.mjs)
+  const { DESIGN_FIELD, SCHEMA } = await bundle('src/admin/content.ts', 'admin-content.mjs');
+  const tone = DESIGN_FIELD.fields.find((f) => f.name === 'tone');
+  assert.equal(tone.title, 'لون القسم');
+  assert.deepEqual(tone.options.list.map((o) => o.value), ['', 'dark', 'purple', 'light', 'lav']);
+  for (const t of SCHEMA.sections) assert.ok(t.fields.some((f) => f.name === 'design'), t.name + ' has the design field');
 });

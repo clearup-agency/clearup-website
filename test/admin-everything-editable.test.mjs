@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, readTree } from './source.mjs';
 /* Nov 9, 2026 — Mohamed: «بدي تعديل لكل اشي حرفياً من لوحة الادمن، زي ال inspect» (the newest sections first). */
 const root = fileURLToPath(new URL('..', import.meta.url)).split(sep).join('/');
 const out = path.join(mkdtempSync(path.join(tmpdir(), 'cu-all-')), 'all.mjs');
@@ -64,7 +65,9 @@ test('defaults fill only what was never written, and every default is a field of
   for (const p of Object.keys(M.SETTINGS_DEFAULTS)) assert.equal(M.fieldTrail(M.SCHEMA.settings.fields, p).pop()?.path, p, p);
 });
 test('the components keep the same words as the defaults (no visible change until edited)', () => {
-  const src = (p) => readFileSync(root + p, 'utf8');
-  for (const w of ['القصة كاملة', 'التحدي', 'الحل', 'النتيجة', 'صفحة العميل', 'شوف كل الآراء']) assert.ok(src('src/components/pages/TestimonialCard.tsx').includes(`'${w}'`), w);
-  for (const w of ['احجز مكالمة مجانية', 'تواصل على واتساب']) assert.ok(src('src/components/Footer.tsx').includes(`'${w}'`), w);
+  // the fallback words may live in whichever component renders them (splits included)
+  const components = codeOnly(readTree('src/components'));
+  for (const w of ['القصة كاملة', 'التحدي', 'الحل', 'النتيجة', 'صفحة العميل', 'شوف كل الآراء', 'احجز مكالمة مجانية', 'تواصل على واتساب']) {
+    assert.match(components, new RegExp(`['"\`]${w}['"\`]`), w);
+  }
 });

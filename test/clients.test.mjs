@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, hasClass, readFamily, readTree, tagCount } from './source.mjs';
 // One record per client: stories = works only (avatar → its page), «آراء العملاء» = quote + video (+ link),
 // the client page = challenge / solution / results / works / testimonial. Older case studies keep showing.
 const root = fileURLToPath(new URL('..', import.meta.url)).split(sep).join('/');
@@ -50,9 +51,9 @@ test('clients: a client with all three parts gets a page, a testimonial card and
   // the case page view resolves it, in both languages
   assert.equal(view(c, 'en', 'work', { caseSlug: 'saraya-restaurant' }).caseView?.data.client, 'Saraya Restaurant');
   // stories get works only: the viewer's client carries no testimonial
-  const src = read('src/components/ClientStories.tsx');
-  assert.match(src, /items: \(c\.items \?\? \[\]\)\.filter\(hasMedia\), href:/);
-  assert.match(src, /sview__who--link/);
+  const src = codeOnly(readFamily('src/components/ClientStories', 'src/components/StoryViewer'));
+  assert.match(src, /items:\s*\(c\.items\s*\?\?\s*\[\]\)\.filter\(hasMedia\)/);
+  assert.ok(hasClass(src, 'sview__who--link'));
 });
 
 test('clients: empty parts stay hidden (works only → a page with works, no card, not on the Work list)', () => {
@@ -106,37 +107,37 @@ test('clients: case rows appear on the «العملاء» screen with only real 
 });
 
 test('clients: «آراء العملاء» reads the records; the client page has the works grid and testimonial', () => {
-  const proof = read('src/components/pages/Proof.tsx') + read('src/components/pages/TestimonialCard.tsx');
-  assert.match(read('src/lib/testimonials.ts'), /c\.data\.tvideo/); // a client with its testimonial video (Nov 8 batch: video + التحدي / الحل)
-  assert.match(proof, /testimonialCards/);
-  assert.match(proof, /VideoPlayer/); // Nov 11, 2026: plays in the card (the one video component)
-  assert.match(proof, /href: c\.href/); // the client page link sits in the «القصة كاملة» panel (Nov 8, second round)
-  const page = read('src/components/pages/CasePage.tsx');
-  assert.match(page, /StoryGrid/);
+  const proof = codeOnly(readFamily('src/components/pages/Proof', 'src/components/pages/TestimonialCard'));
+  assert.match(codeOnly(read('src/lib/testimonials.ts')), /c\.data\.tvideo/); // a client with its testimonial video (Nov 8 batch: video + التحدي / الحل)
+  assert.match(proof, /testimonialCards\s*\(/);
+  assert.ok(tagCount(proof, 'VideoPlayer') >= 1); // Nov 11, 2026: plays in the card (the one video component)
+  assert.match(proof, /href:\s*c\.href/); // the client page link sits in the «القصة كاملة» panel (Nov 8, second round)
+  const page = codeOnly(readFamily('src/components/pages/CasePage'));
+  assert.ok(tagCount(page, 'StoryGrid') >= 1);
   assert.match(page, /labels\.testimonial/);
   assert.match(page, /labels\.works/);
   // the sitemap / static params list the client pages too
   const c = site();
   home(c).data.clients = [full()];
-  const cms = read('src/lib/cms.ts');
-  assert.match(cms, /clientRecords\(rawSections\(c\.sections\)\)/);
+  const cms = codeOnly(read('src/lib/cms.ts'));
+  assert.match(cms, /clientRecords\(\s*rawSections\(c\.sections\)\s*\)/);
   assert.ok(C.clientRecords(C.rawSections(c.sections)).some((r) => r.slug === 'saraya-restaurant' && r.hasPage));
 });
 
 test('clients: admin = one screen per client with «الأعمال», «رأي العميل», «قصة المشروع» and one «حفظ ونشر»', () => {
-  const m = read('src/admin/ui/StoriesManager.tsx');
-  for (const t of ['title="الأعمال"', 'title="رأي العميل', 'title="قصة المشروع"']) assert.ok(m.includes(t), t);
-  assert.match(m, /function OneMedia/);
-  const pg = read('src/admin/ui/StoriesPage.tsx');
+  const m = codeOnly(readFamily('src/admin/ui/StoriesManager'));
+  for (const t of ['الأعمال', 'رأي العميل', 'قصة المشروع']) assert.match(m, new RegExp(`title\\s*=\\s*["']${t}`), t);
+  assert.match(m, /function\s+OneMedia\b/);
+  const pg = codeOnly(readFamily('src/admin/ui/StoriesPage'));
   assert.match(pg, /حفظ ونشر/);
-  assert.match(pg, /slugFor/);
-  assert.match(read('src/admin/actions.ts'), /removedCases/);
+  assert.match(pg, /slugFor\s*\(/);
+  assert.match(codeOnly(read('src/admin/actions.ts')), /removedCases/);
 });
 
 test('a client page added after the build renders on first visit: no dynamicParams = false above work/[slug] in the server build', () => {
-  assert.doesNotMatch(read('src/app/[lang]/layout.dyn.tsx'), /dynamicParams/);
-  assert.doesNotMatch(read('src/app/[lang]/layout.shared.tsx'), /export const dynamicParams/);
-  assert.match(read('src/app/[lang]/layout.static.tsx'), /dynamicParams = false/);
-  assert.match(read('src/app/[lang]/work/[slug]/page.dyn.tsx'), /dynamicParams = true/);
-  assert.match(read('src/app/[lang]/layout.shared.tsx'), /notFound\(\)/, 'unknown languages still 404');
+  assert.doesNotMatch(codeOnly(read('src/app/[lang]/layout.dyn.tsx')), /dynamicParams/);
+  assert.doesNotMatch(codeOnly(read('src/app/[lang]/layout.shared.tsx')), /export\s+const\s+dynamicParams/);
+  assert.match(codeOnly(read('src/app/[lang]/layout.static.tsx')), /dynamicParams\s*=\s*false/);
+  assert.match(codeOnly(read('src/app/[lang]/work/[slug]/page.dyn.tsx')), /dynamicParams\s*=\s*true/);
+  assert.match(codeOnly(readTree('src/app/[lang]')), /notFound\s*\(\s*\)/, 'unknown languages still 404');
 });

@@ -16,9 +16,9 @@ import Analytics from '@/components/Analytics';
 //                      applies to every page below it)
 //   layout.static.tsx  static export: dynamicParams = false (only ar/en)
 // Site font: Thmanyah Sans (ثمانية) — the font Takwer Growth uses. Free for commercial websites
-// under Thmanyah's own licence, but the files may only be downloaded from https://font.thmanyah.com
-// (not redistributed), so they are NOT in the repo: put the woff2 files in public/fonts/thmanyah/.
-// Without them the stack falls back to IBM Plex Sans Arabic / system fonts. See README.
+// under Thmanyah's own licence, and the woff2 files are included in the repo under
+// public/fonts/thmanyah/. If they were removed, the stack would fall back to IBM Plex Sans Arabic /
+// system fonts. See README.
 // The admin can switch to another (Google) font in /admin: «الإعدادات» → الخط.
 
 export function generateStaticParams() {

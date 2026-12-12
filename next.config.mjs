@@ -8,12 +8,12 @@ import { existsSync } from 'node:fs';
 //  • STATIC_EXPORT=1 (npm run build:static, build:preview): plain static HTML in out/ — homepage only, no admin,
 //    content baked in at build time (from the database if DATABASE_URL is set, else seed/content.json).
 const STATIC = process.env.STATIC_EXPORT === '1';
-// Thmanyah Sans files are git-ignored (licence: no redistribution) — record which ones this build has
+// Thmanyah Sans files are included in the repo (public/fonts/thmanyah/) — record which ones this build has
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const THMANYAH_FILES = ['Regular', 'Medium', 'Bold', 'Black']
   .filter((w) => existsSync(path.join(ROOT, 'public/fonts/thmanyah', `thmanyahsans-${w}.woff2`))).join(',');
-// the live site must ship Thmanyah (deployed from a local tree that has the files): say so loudly if a
-// production build doesn't have them, instead of quietly falling back to IBM Plex Sans Arabic
+// the live site must ship Thmanyah: say so loudly if a production build is missing the files,
+// instead of quietly falling back to IBM Plex Sans Arabic
 if (!THMANYAH_FILES && process.env.VERCEL_ENV === 'production') {
   console.warn('\n⚠  Thmanyah Sans files are missing from public/fonts/thmanyah/ — this production build will use the fallback font (IBM Plex Sans Arabic).\n');
 }

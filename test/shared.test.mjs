@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, readdirSync } from 'node:fs';
+import { readCss } from './read-css.mjs';
+import { codeOnly, declsFor, readFamily, tagCount } from './source.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
@@ -53,13 +55,13 @@ test('a stored Home FAQ with its own (older, shorter) copy still shows the Servi
 });
 
 test('one FAQ component: every faqSection renders through Faq.tsx, and only Faq.tsx draws a FAQ', () => {
-  const sections = readFileSync(root + 'src/components/Sections.tsx', 'utf8');
-  assert.match(sections, /case 'faqSection': el = <Faq d=\{d\} \/>/);
-  assert.equal((sections.match(/<Faq\b/g) ?? []).length, 1);
+  const sections = codeOnly(readFamily('src/components/Sections'));
+  assert.match(sections, /case\s+['"]faqSection['"]\s*:[\s\S]{0,40}?<Faq\b[^>]*d=\{d\}/);
+  assert.equal(tagCount(sections, 'Faq'), 1);
   const files = [];
   const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx$/.test(e.name) && files.push(path.join(d, e.name)); };
   walk(root + 'src/components');
-  const drawers = files.filter((f) => /className="faq[ _"]|className="qa"/.test(readFileSync(f, 'utf8'))).map((f) => path.basename(f));
+  const drawers = files.filter((f) => /className\s*=\s*["'][^"']*\bfaq[ _"']|className\s*=\s*["']qa["']/.test(codeOnly(readFileSync(f, 'utf8')))).map((f) => path.basename(f));
   assert.deepEqual(drawers, ['Faq.tsx']);
 });
 
@@ -77,14 +79,14 @@ test('every section header is the one SectionHead component', () => {
   const files = [];
   const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx$/.test(e.name) && files.push(path.join(d, e.name)); };
   walk(root + 'src/components');
-  const inline = files.filter((f) => !f.endsWith('SectionHead.tsx') && /<header className="shead/.test(readFileSync(f, 'utf8'))).map((f) => path.basename(f));
+  const inline = files.filter((f) => !f.endsWith('SectionHead.tsx') && /<header\b[^>]*className\s*=\s*["'][^"']*\bshead\b/.test(codeOnly(readFileSync(f, 'utf8')))).map((f) => path.basename(f));
   assert.deepEqual(inline, []);
 });
 
 test('About manifesto: a dark band with «للرؤساء التنفيذيين الشجعان فقط» in yellow', () => {
-  const css = readFileSync(root + 'src/app/globals.css', 'utf8');
-  assert.match(css, /\.mani \{ background: var\(--ink\);/);
-  assert.match(css, /\.mani__k \{[^}]*color: var\(--yellow\)/);
+  const css = readCss(root + 'src/app/globals.css');
+  assert.match(declsFor(css, '.mani')?.get('background') ?? '', /var\(--ink\)/);
+  assert.equal(declsFor(css, '.mani__k')?.get('color'), 'var(--yellow)');
   const about = view(site, 'ar', 'about').sections.find((s) => s.type === 'manifestoSection');
   assert.equal(about.data.kicker, 'للرؤساء التنفيذيين الشجعان فقط');
 });

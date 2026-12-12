@@ -1,0 +1,210 @@
+/* ---------- multi-page site (Nov 1): page transitions, menu, breadcrumbs, page heads, case studies ---------- */
+/* cross-document view transitions: a short cross-fade between pages, the header stays put; no JavaScript */
+@view-transition { navigation: auto; }
+.nav { view-transition-name: site-nav; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: var(--ease); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.nav__links a[aria-current="page"]::after { transform: scaleX(1); }
+.nav__links a[aria-current="page"] { color: var(--purple); }
+.nav__menu { display: none; position: relative; }
+.nav__menu > summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px 0 10px 0; }
+.nav__menu > summary::-webkit-details-marker { display: none; }
+.nav__burger { display: grid; gap: 6px; width: 18px; }
+.nav__burger i { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .25s var(--ease); }
+.nav__menu[open] .nav__burger i:first-child { transform: translateY(4px) rotate(45deg); }
+.nav__menu[open] .nav__burger i:last-child { transform: translateY(-4px) rotate(-45deg); }
+.nav__sheet { position: fixed; inset-inline: 0; top: 62px; background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px var(--gut) 24px; box-shadow: 0 24px 40px -24px rgba(11,11,15,.25); animation: sheetIn .25s var(--ease); }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(-8px); } }
+.nav__sheet nav { display: grid; }
+.nav__sheet nav a { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: 1.15rem; font-weight: 600; border-bottom: 1px solid var(--line); }
+.nav__sheet nav a[aria-current="page"] { color: var(--purple); }
+.nav__sheet-cta { margin-top: 18px; width: 100%; justify-content: space-between; }
+
+.crumbs { padding-top: 92px; font-size: var(--t-small); color: var(--muted); }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+.crumbs li + li::before { content: '‹'; margin-inline-end: .4em; color: var(--lav); }
+html[dir="ltr"] .crumbs li + li::before { content: '›'; }
+.crumbs a { color: var(--muted); border-bottom: 1px solid transparent; }
+.crumbs a:hover { color: var(--purple); border-color: currentColor; }
+.crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.section--tight { padding-block: var(--sec-s); }
+
+.phead { padding-block: clamp(28px, 4vw, 56px) clamp(40px, 6vw, 88px); border-bottom: 1px solid var(--line); }
+.phead__t { font-size: var(--t-display); font-weight: 800; line-height: 1.16; max-width: 16em; }
+html[lang="en"] .phead__t { letter-spacing: -.035em; line-height: 1.04; font-size: clamp(2.3rem, 4.9vw, 5rem); }
+.phead__lead { font-size: var(--t-lead); color: var(--muted); max-width: 38em; margin-top: clamp(16px, 2.4vw, 28px); }
+.phead__sum { font-size: var(--t-lead); color: var(--ink, currentColor); font-weight: 500; max-width: 34em; margin-top: clamp(16px, 2.4vw, 28px); text-wrap: pretty; }
+.phead__sum + .phead__lead { margin-top: 10px; }
+.phead__facts { list-style: none; margin: clamp(18px, 2.4vw, 26px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.phead__facts li { display: inline-flex; align-items: center; gap: .55em; font-size: var(--t-small); font-weight: 600; color: var(--purple); background: #fff; border: 1px solid rgba(91, 32, 150, .22); border-radius: 8px 0 8px 0; padding: .45em .85em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.phead__facts .sq { width: 8px; height: 8px; flex: none; background: var(--purple); border-radius: 3px 0 3px 0; }
+
+/* the system, short (Home) */
+.systx { background: var(--ink); color: var(--paper); }
+.systx .shead__meta { color: var(--lav); }
+.systx .shead__lead { color: rgba(245,247,250,.74); }
+/* the stages climb bottom-left → top-right in both languages, like the logo's arrow (and the full system) */
+.systx__steps { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 10px; align-items: end; }
+/* the climb's direction (Mohamed, Nov 8, 2026): Arabic left → right, English right → left; each one higher.
+   Only where the staircase shows (desktop); on smaller screens the steps keep the reading order. */
+@media (min-width: 1081px) {
+  html[dir="rtl"] .systx__steps { direction: ltr; }
+  html[dir="ltr"] .systx__steps { direction: rtl; }
+  html[dir="rtl"] .systx__step { direction: rtl; }
+  html[dir="ltr"] .systx__step { direction: ltr; }
+}
+.systx__step { display: grid; gap: 6px; padding: 18px 16px 20px; border: 1px solid var(--line-d); border-radius: var(--r-media); margin-bottom: calc(var(--k) * 22px); background: rgba(245,247,250,.03); transition: background .3s, border-color .3s; }
+.systx__step:hover { background: rgba(193,157,230,.1); border-color: var(--lav); }
+.systx__step:last-child { background: var(--purple); border-color: var(--purple); }
+.systx__n { font-size: var(--t-small); color: var(--lav); font-variant-numeric: tabular-nums; }
+.systx__step:last-child .systx__n { color: #fff; }
+.systx__name { font-size: clamp(1.1rem, 1.5vw, 1.45rem); font-weight: 700; line-height: 1.3; }
+.systx__en { font-size: .78rem; color: rgba(245,247,250,.6); }
+.systx__line { font-size: .84rem; line-height: 1.55; color: rgba(245,247,250,.74); }
+.systx__step:last-child .systx__line { color: rgba(255,255,255,.88); }
+.systx__more { margin-top: clamp(28px, 4vw, 48px); }
+
+/* case cards (Home «الدليل», Work) */
+.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-card); }
+.cgrid--1 { grid-template-columns: minmax(0, 520px); }
+.cgrid--2 { grid-template-columns: repeat(2, 1fr); }
+.ccard__link { display: grid; grid-template-rows: auto 1fr; height: 100%; background: #fff; border: var(--card-border); border-radius: var(--r-card); overflow: hidden; transition: transform .35s var(--ease), box-shadow .35s; }
+.ccard__link:hover { transform: translate(2px, -3px); box-shadow: 0 18px 40px -22px rgba(75,16,134,.45); }
+.ccard__media { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--ink); overflow: hidden; }
+.ccard__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform .6s var(--ease); }
+.ccard__link:hover .ccard__media img { transform: scale(1.04); }
+.ccard__media .clip__play { width: 48px; height: 48px; }
+.ccard__media .clip__play::after { border-top-width: 9px; border-bottom-width: 9px; border-left-width: 14px; transform: translateX(2px); }
+.ccard__blank { display: grid; place-items: center; height: 100%; font-size: 4rem; font-weight: 800; color: var(--lav); background: var(--deep); }
+.ccard__body { display: grid; align-content: start; gap: 8px; padding: var(--pad-card); }
+.ccard__ind { font-size: var(--t-small); font-weight: 600; color: var(--second); }
+.ccard__client { font-size: clamp(1.3rem, 1.8vw, 1.7rem); font-weight: 800; line-height: 1.3; }
+.ccard__metric { color: var(--muted); }
+.ccard__metric b { font-size: 2rem; font-weight: 800; color: var(--purple); line-height: 1.1; margin-inline-end: .2em; }
+.ccard__line { color: var(--muted); }
+.ccard__go { display: inline-flex; align-items: center; gap: .5em; margin-top: 6px; font-weight: 600; color: var(--purple); }
+.ccard__link:hover .arrow { transform: translate(3px, -3px); }
+.ccard.is-hidden { opacity: .45; }
+.proof__all { margin-top: clamp(28px, 4vw, 44px); }
+/* «شوف كل الآراء» (Nov 9, 2026): Home shows a few testimonial videos; when there are more, a small text link to
+   «أعمالنا»'s testimonials. Purple on light sections, white on dark/purple ones (no yellow on light). */
+.proof__more { margin-top: clamp(16px, 2.2vw, 24px); font-size: .98rem; font-weight: 700; }
+.proof__more a { display: inline-flex; align-items: center; gap: .45em; color: var(--purple); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em; min-height: 44px; }
+.proof__more a:hover { color: var(--deep); }
+.proof__more .arrow { flex: none; }
+.proof__more + .proof__all { margin-top: clamp(10px, 1.6vw, 18px); }
+:is(.tone--dark, .tone--purple) > section .proof__more a { color: #fff; }
+.proof { background: var(--paper-2); }
+.work__empty { color: var(--muted); font-size: var(--t-lead); }
+
+/* services, short (Home) */
+.svctx__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-card); }
+.svctx__tile { position: relative; display: grid; align-content: start; gap: 6px; height: 100%; padding: var(--pad-card); padding-bottom: 64px; background: #fff; border: var(--card-border); border-radius: var(--r-card); transition: border-color .25s ease, background-color .25s ease; }
+.svctx__tile:hover { border-color: rgba(91,32,150,.35); background: #fdfbff; }
+.svctx__i { font-size: var(--t-small); color: var(--second); font-variant-numeric: tabular-nums; }
+.svctx__k { font-size: clamp(1.15rem, 1.5vw, 1.4rem); font-weight: 800; line-height: 1.35; }
+.svctx__en { font-size: .78rem; color: var(--muted); }
+.svctx__items { color: var(--muted); font-size: .92rem; margin-top: 8px; }
+.svctx__go { position: absolute; bottom: 22px; inset-inline-end: 22px; color: var(--purple); }
+
+/* team, manifesto, contact lines, the closing band */
+.team2__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-card); }
+.team2__m { display: grid; gap: 4px; justify-items: start; }
+.team2__m img, .team2__mono { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-card); margin-bottom: 10px; }
+.team2__m .team2__mono { display: grid; place-items: center; background: var(--paper-2); color: var(--purple); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; border: var(--card-border); }
+.team2__m b { font-size: 1.1rem; }
+.team2__m span { color: var(--muted); font-size: .9rem; }
+.team2__note { margin-top: 24px; color: var(--muted); font-size: var(--t-small); }
+.mani { background: var(--ink); color: var(--paper); }
+/* Nov 8 (Mohamed): the About manifesto is a dark band; «للرؤساء التنفيذيين الشجعان فقط» in the yellow accent */
+.mani__k { font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; letter-spacing: .02em; color: var(--yellow); margin-bottom: clamp(22px, 3vw, 34px); }
+.mani__lines { display: grid; gap: .2em; }
+.mani__lines li { font-size: var(--t-h2); font-weight: 800; line-height: 1.25; }
+html[lang="en"] .mani__lines li { letter-spacing: -.03em; line-height: 1.08; }
+.mani__lines li:nth-child(2n) { color: var(--lilac); }
+.cinfo__t { font-size: var(--t-h3); font-weight: 700; margin-bottom: 22px; }
+.cinfo__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-card); }
+.cinfo__grid li { display: grid; gap: 6px; align-content: start; padding: var(--pad-card); background: #fff; border: var(--card-border); border-radius: var(--r-card); }
+.cinfo__grid span { font-size: var(--t-small); color: var(--muted); }
+.cinfo__grid a, .cinfo__grid b { font-size: 1.08rem; font-weight: 700; word-break: break-word; }
+.cinfo__grid a:hover { color: var(--purple); }
+.cinfo__soc { display: flex; flex-wrap: wrap; gap: 12px; }
+.band__card { background: var(--purple); color: #fff; border-radius: var(--r-card); padding: clamp(32px, 6vw, 80px); display: grid; gap: 20px; justify-items: start; }
+.band__t { font-size: var(--t-h2); font-weight: 800; line-height: 1.2; }
+.band__t span { display: block; } .band__t span + span { color: var(--lilac); }
+html[lang="en"] .band__t { letter-spacing: -.03em; line-height: 1.06; }
+.band__lead { color: rgba(255,255,255,.82); font-size: var(--t-lead); }
+
+/* a case study page */
+.cs__head { padding-top: clamp(20px, 3vw, 40px); }
+.cs__grid { display: grid; grid-template-columns: 1.25fr minmax(240px, .75fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.cs__t { font-size: var(--t-display); font-weight: 800; line-height: 1.12; }
+html[lang="en"] .cs__t { letter-spacing: -.035em; line-height: 1.02; }
+.cs__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { display: inline-flex; align-items: center; font-size: var(--t-small); font-weight: 600; padding: .35em .8em; border: 1px solid var(--line); border-radius: 8px 0 8px 0; background: #fff; }
+.cs__sum { font-size: var(--t-lead); color: var(--muted); margin-top: 18px; max-width: 34em; }
+.cs__nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--ink); }
+.cs__nums > div { padding: 18px 0 0; padding-inline-end: 18px; }
+.cs__nums > div + div { border-inline-start: 1px solid var(--line); padding-inline-start: 18px; }
+.cs__nums dd { order: -1; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 800; color: var(--purple); line-height: 1.1; }
+.cs__nums > div { display: flex; flex-direction: column; }
+.cs__nums dt { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+.cs__media { justify-self: center; width: min(100%, 360px); }
+.cs__who { display: grid; gap: 2px; margin-top: 14px; text-align: center; }
+.cs__who b { font-size: 1.05rem; }
+.cs__who span { color: var(--muted); font-size: .9rem; }
+.cs__cover { width: 100%; height: auto; border-radius: var(--r-card); }
+.cs__story { background: var(--paper-2); }
+.cs__steps { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--gap-card); }
+.cs__steps--2 { --cols: 2; } .cs__steps--1 { --cols: 1; }
+.cs__steps > li { background: #fff; border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); display: grid; gap: 10px; align-content: start; }
+.cs__i { font-size: var(--t-small); color: var(--second); font-variant-numeric: tabular-nums; }
+.cs__h { font-size: var(--t-h3); font-weight: 800; margin-bottom: 4px; }
+.cs__steps p { color: var(--muted); }
+.cs__did { display: grid; gap: 8px; }
+.cs__did li { position: relative; padding-inline-start: 22px; }
+.cs__did li::before { content: ''; position: absolute; inset-inline-start: 0; top: .7em; width: 10px; height: 10px; background: var(--purple); border-radius: 3px 0 3px 0; }
+.cs__quote figure { max-width: 900px; }
+.cs__quote blockquote { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 700; line-height: 1.4; }
+.cs__quote blockquote::before { content: '“'; display: block; font-size: 3em; line-height: .6; color: var(--purple); }
+.cs__quote figcaption { display: grid; margin-top: 18px; } .cs__quote figcaption span { color: var(--muted); }
+.cs__vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: var(--gap-card); margin-top: 18px; }
+.cs__more .cgrid { margin-top: 18px; }
+
+/* video facade */
+.vf--big { box-shadow: 0 30px 60px -30px rgba(75,16,134,.5); }
+
+/* the WhatsApp line under the open form: ≥ 4.5:1 on the purple card (the Contact page opens the form at once) */
+.final__card .final__wa { color: #e4d4f7; }
+
+/* the admin's preview only: a placeholder visitors don't see */
+.ph-admin { background: repeating-linear-gradient(135deg, rgba(193,157,230,.3) 0 6px, rgba(193,157,230,.12) 6px 12px) !important; outline: 1.5px dashed var(--second); outline-offset: 2px; color: var(--deep) !important; border-radius: 4px; }
+.ph-admin::after { content: ' · يظهر للزوار بعد التعبئة'; font-size: .7rem; font-weight: 600; color: var(--second); white-space: nowrap; }
+p.ph-admin, blockquote.ph-admin { padding: .3em .5em; }
+
+.foot__pages { gap: 10px; }
+
+@media (max-width: 1080px) {
+  .nav__menu { display: block; }
+  .nav__lang { margin-inline-start: auto; }
+  .cgrid, .cgrid--2 { grid-template-columns: repeat(2, 1fr); }
+  .svctx__grid, .team2__grid, .cinfo__grid { grid-template-columns: repeat(2, 1fr); }
+  .systx__steps { grid-template-columns: repeat(3, 1fr); }
+  .systx__step { margin-bottom: 0; }
+  .cs__grid { grid-template-columns: 1fr; }
+  .cs__media { justify-self: start; width: min(100%, 300px); }
+}
+@media (max-width: 760px) {
+  .nav .btn--sm { display: none; }
+  .crumbs { padding-top: 78px; }
+  .cgrid, .cgrid--1, .cgrid--2, .svctx__grid, .cinfo__grid, .cs__steps { grid-template-columns: 1fr; }
+  .team2__grid { grid-template-columns: repeat(2, 1fr); }
+  .systx__steps { grid-template-columns: repeat(2, 1fr); }
+  .cs__nums > div + div { border-inline-start: 0; padding-inline-start: 0; }
+  .cs__nums { grid-template-columns: repeat(2, 1fr); }
+  .band__card .cta-row { width: 100%; }
+  .band__card .btn--lg { flex: 1 1 100%; justify-content: space-between; }
+  .ccard__media { aspect-ratio: 16 / 10; }
+}
+

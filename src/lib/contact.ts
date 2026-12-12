@@ -1,5 +1,5 @@
 /* The «احجز مكالمة» / contact form: what a visitor sends goes straight to the admin's inbox as an email
-   (Resend's HTTP API, free tier). No database, no inbox in the admin. Pure code here (validation, the email,
+   (Resend's HTTP API, free tier). No inbox in the admin. Pure code here (validation, the email,
    the Resend call, the whole request flow), so it is tested without Next.js; the route is
    src/app/api/contact/route.dyn.ts and the form is src/components/Final.tsx.
 
@@ -163,7 +163,9 @@ export async function sendViaResend(o: { apiKey: string; from: string; to: strin
   }
 }
 
-/** Per-visitor limits, kept in this server instance's memory (best effort on serverless: each instance counts on its own). */
+/** Per-visitor limits in this server instance's memory. This is the fallback: with a database
+ *  configured the route counts in Postgres instead, shared by all instances (src/lib/rate-limit.ts),
+ *  and this limiter only decides when there is no database or it cannot be reached. */
 export function makeLimiter(perHour = 5, perDay = 10, globalPerDay = 90) {
   const hits = new Map<string, number[]>();
   let day = '', total = 0;
@@ -194,7 +196,9 @@ type Log = (msg: string, data?: Record<string, unknown>) => void;
  *  silently: when it can't be emailed, the full submission goes to the server log and the visitor is told
  *  to use WhatsApp. */
 export async function handleContact(body: unknown, ctx: {
-  ip: string; env: Record<string, string | undefined>; contactTo?: string; limiter: ReturnType<typeof makeLimiter>;
+  ip: string; env: Record<string, string | undefined>; contactTo?: string;
+  // the database-backed limiter from the route (async), or makeLimiter above (sync) as fallback / in tests
+  limiter: (key: string, now?: number) => ReturnType<ReturnType<typeof makeLimiter>> | Promise<ReturnType<ReturnType<typeof makeLimiter>>>;
   fetchImpl?: Fetch; now?: number; log?: Log;
 }): Promise<ContactResult> {
   const log: Log = ctx.log ?? ((m, d) => console.error('[contact] ' + m, d ? JSON.stringify(d) : ''));
@@ -211,7 +215,7 @@ export async function handleContact(body: unknown, ctx: {
   const c = validateContact(b);
   if (!c.ok) return { status: 400, body: { ok: false, reason: 'invalid', errors: c.errors } };
   // only messages that would really be sent count towards the limits
-  const lim = ctx.limiter(ctx.ip, ctx.now);
+  const lim = await ctx.limiter(ctx.ip, ctx.now);
   if (!lim.ok) {
     log('NOT SENT — rate limited (' + lim.reason + '); submission kept here:', { ip: ctx.ip, ...c.value, lang });
     return { status: 429, body: { ok: false, reason: 'rate' } };

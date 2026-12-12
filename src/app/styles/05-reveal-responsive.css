@@ -1,0 +1,84 @@
+/* ---------- reveal (up-right) ---------- */
+.js [data-reveal] { opacity: 0; transform: translate(-14px, 22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.js [data-reveal].in { opacity: 1; transform: none; }
+
+
+/* ---------- v2 UI pass (Oct 31): one card style, calmer purple, AA contrast ---------- */
+/* purple is for primary actions, key accents and the System section — not every label */
+.shead__meta { color: var(--muted); }
+.shead__idx { color: var(--ink); border-color: var(--line); }
+.shead--dark .shead__meta { color: var(--lav); }
+.shead--dark .shead__idx { color: inherit; border-color: currentColor; }
+.pain__x { color: var(--ink); }
+.case__built li::before, .svc__i, .quiz__n, .climb__w, .founder__name span, .team__h { color: var(--muted); }
+.wall dd, .svc__proof { color: var(--ink); }
+.svc__proof .arrow { color: var(--purple); }
+/* numbers: always isolated LTR so 8× / 2000+ / $360K never flip inside Arabic */
+.curve__mult { direction: ltr; unicode-bidi: isolate; }
+.qa summary i::before, .qa summary i::after { background: var(--ink); }
+/* one card style everywhere (same radius, border, padding) */
+.quiz { border-radius: var(--r-card); padding: var(--pad-card); border: var(--card-border); }
+.dash { border-radius: var(--r-card); }
+.case-pair .case { background: #fff; border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); }
+.case__poster { border-radius: var(--r-media); }
+/* section rhythm */
+.final .final__title { font-weight: 800; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .nav__links { display: none; }
+  .nav__lang { margin-inline-start: auto; }
+  .case--feature, .case-pair, .audit__grid, .faq__grid, .founder__grid, .final__grid { grid-template-columns: 1fr; }
+  .svc__row { grid-template-columns: 1fr; gap: 10px; }
+  .svc__items, .svc__proof { grid-column: 1; }
+}
+@media (max-width: 760px) {
+  :root { --t-display: clamp(2.3rem, 10.5vw, 3.4rem); }
+  .nav__in { height: 62px; gap: 10px; }
+  .concept-chip { display: none; }
+  .nav .brand__word { font-size: .78rem; letter-spacing: .1em; }
+  .nav__cta-l { display: none; }
+  .nav__cta-s { display: inline; }
+  .btn--sm { font-size: .8rem; }
+  .lead { margin-bottom: 22px; }
+  .cta-row .btn--lg { flex: 1 1 auto; justify-content: space-between; }
+  .clients__in { grid-template-columns: 1fr; gap: 10px; }
+  .pain__list { grid-template-columns: 1fr; }
+  .pain__item + .pain__item { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--line); margin-top: 22px; }
+  .system { height: calc(var(--steps) * 80vh + 100vh); }
+  .system__pin { padding-top: 62px; justify-content: flex-start; }
+  .system__grid { grid-template-columns: 1fr; gap: 8px; padding-top: 14px; }
+  .system__viz { order: -1; }
+  .stairs { max-height: 27vh; }
+  .system__hint { display: none; }
+  .node__label { display: none; } /* ~6px on phones — unreadable; the active stage's name is shown big below */
+  .system__lead { display: none; }
+  .h2--sys { font-size: 1.35rem; margin-top: 6px; }
+  .stage { margin-top: 10px; padding-top: 12px; }
+  .stage__name { font-size: 2.1rem; }
+  .stage__what { font-size: .9rem; line-height: 1.7; }
+  .stage__lbl { margin-top: 10px; }
+  .stage__out li { font-size: .76rem; }
+  .system__bar { margin-top: 10px; }
+  .seg span { display: none; }
+  .dash__kpis { grid-template-columns: 1fr 1fr; }
+  .case--video { grid-template-columns: 110px 1fr; }
+  .quiz__opts { grid-template-columns: 1fr; }
+  .climb { grid-template-columns: 1fr; }
+  .climb__step, .climb__step + .climb__step { margin-bottom: 0; padding-inline-start: 26px; border-top: 0; border-inline-start: 2px solid var(--ink); padding-block: 4px 26px; }
+  .climb__step::before, .climb__step + .climb__step::before { top: 8px; inset-inline-start: -8px; }
+  .story-feat { grid-template-columns: 1fr; }
+  .story-feat .story__media--big { max-width: 300px; }
+  .story-row { grid-template-columns: 1fr; }
+  .story { grid-template-columns: 96px 1fr; }
+  .svc__row:hover { background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .marquee__track { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  .curve__line { stroke-dashoffset: 0; }
+  .curve__dot { opacity: 1; }
+}
+

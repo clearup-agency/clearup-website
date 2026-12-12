@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, readFamily } from './source.mjs';
 
 // Nov 9, 2026 (ClearUp via Munim, Mohamed: «شيلهم حالياً وحالياً حط لمشوار بس للاسم»): ClearUp never worked for
 // Tob & Tarha. Everything of theirs is HIDDEN, not deleted, and comes back from the admin: their story row
@@ -52,7 +53,7 @@ test('the strip\'s names can be hidden one by one (👁), and a pinned video has
   const pin = off.fields.find((f) => f.name === 'items').of[0].fields.find((f) => f.name === 'videos').of[0];
   const hide = pin.fields.find((f) => f.name === 'hide');
   assert.equal(hide?.type, 'boolean');
-  const ui = read('src/admin/ui/Fields.tsx');
+  const ui = codeOnly(readFamily('src/admin/ui/Fields'));
   assert.match(ui, /HideButton/);
   assert.match(ui, /f\.options\?\.hideable/);
 });

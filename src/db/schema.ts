@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
 
 // bytea column for images kept in the database when Cloudinary isn't set up (dev / fallback)
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -61,6 +61,16 @@ export const loginAttempts = pgTable('login_attempts', {
   firstFailAt: timestamp('first_fail_at', { withTimezone: true }).notNull().defaultNow(),
   lockedUntil: timestamp('locked_until', { withTimezone: true }),
 });
+
+/** Rate-limit counters for the contact form and the chatbot, shared by every server instance
+ *  (key "contact:hour:<ip>" / "chat:global:global" / …) — see src/lib/rate-limit.ts. One row per
+ *  counter; a hit bumps `count` atomically, and a row whose window has expired resets to 1. */
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull().default(0),
+  windowStart: timestamp('window_start', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+}, (t) => [index('rate_limits_expires_at_idx').on(t.expiresAt)]);
 
 /** Audit log + undo: every change stores who/what/when and the whole content as it was BEFORE the change. */
 export const versions = pgTable('site_v2_versions', {

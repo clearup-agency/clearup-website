@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { readTree, codeOnly } from './source.mjs';
 // The content the database is seeded with (migrated from the old CMS) must match the admin's form
 // definitions: every section type exists, every bilingual text has both languages, images point at real files.
 const seed = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url), 'utf8'));
@@ -36,6 +37,9 @@ test('every bilingual field has Arabic and English, and array items have keys', 
 test('no Sanity references are left; every local image/video exists in public/', () => {
   const txt = JSON.stringify(seed);
   assert.doesNotMatch(txt, /cdn\.sanity\.io|"_ref"|"asset"/);
+  // runtime code must not talk to Sanity either (the one-off migration script in scripts/ may)
+  const runtime = codeOnly(readTree('src', ['.ts', '.tsx', '.json']));
+  assert.doesNotMatch(runtime, /cdn\.sanity\.io|api\.sanity\.io|@sanity\/|from\s+['"]sanity['"]/);
   for (const m of txt.matchAll(/"url":"(\/media\/[^"]+)"/g)) assert.ok(existsSync(new URL('../public' + m[1], import.meta.url)), m[1]);
 });
 test('every settings field the site reads has a form field', () => {

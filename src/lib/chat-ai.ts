@@ -24,7 +24,9 @@ export function systemPrompt(lang: BotLang, context: string): string {
   ].join('\n');
 }
 
-/** Per-visitor limits, kept in this server instance's memory (best effort: each instance counts on its own). */
+/** Per-visitor limits in this server instance's memory. This is the fallback: with a database
+ *  configured the route counts in Postgres instead, shared by all instances (src/lib/rate-limit.ts),
+ *  and this limiter only decides when there is no database or it cannot be reached. */
 export function makeLimiter(perMinute = 10, perDay = 100, globalPerDay = 1500) {
   const hits = new Map<string, number[]>();
   let day = '', total = 0;

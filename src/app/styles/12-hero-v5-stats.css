@@ -1,0 +1,153 @@
+/* ---------- hero v5 «dark & calm» (Nov 11, 2026; option A): a landing hero — text on one side, the intro video as a
+   9:16 card on the other; behind both the 9 blocks of the Business Model Canvas as grayscale, blurred photos under a
+   near-black layer, thin block outlines showing only around the edges, a soft purple glow behind the video. Always
+   dark: the doubled class outranks the admin's «لون القسم» / «تصميم القسم» rules (both !important, one class). ---------- */
+.hl.hl { position: relative; isolation: isolate; overflow: hidden; background: #0D0A18 !important; color: #fff !important; padding-top: 70px; min-height: min(100svh, 940px); display: flex; align-items: center; --muted: rgba(255, 255, 255, .72); }
+.hl__bg { position: absolute; inset: 70px 0 0; z-index: -1; pointer-events: none; }
+.hl__photos, .hl__lines { position: absolute; inset: 0; padding: 28px; display: grid; gap: 16px; grid-template-columns: repeat(10, 1fr); grid-template-rows: 1fr 1fr 1fr;
+  grid-template-areas: "kp kp ka ka vp vp cr cr cs cs" "kp kp kr kr vp vp ch ch cs cs" "co co co co co re re re re re"; }
+.hl__b { position: relative; margin: 0; overflow: hidden; border-radius: 18px 0 18px 0; min-height: 0; }
+.hl__b img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) blur(1.5px); transform: scale(1.03); }
+.hl__b--kp { grid-area: kp; } .hl__b--ka { grid-area: ka; } .hl__b--kr { grid-area: kr; } .hl__b--vp { grid-area: vp; } .hl__b--cr { grid-area: cr; }
+.hl__b--ch { grid-area: ch; } .hl__b--cs { grid-area: cs; } .hl__b--co { grid-area: co; } .hl__b--re { grid-area: re; }
+/* the near-black layer (~79 %) lets the photos show; a deeper gradient behind the text side keeps it AA-readable */
+.hl__shade { position: absolute; inset: 0; background: linear-gradient(to left, rgba(13, 10, 24, .9) 0, rgba(13, 10, 24, .82) 38%, rgba(13, 10, 24, .45) 56%, rgba(13, 10, 24, 0) 72%), rgba(13, 10, 24, .79); }
+html[dir="ltr"] .hl__shade { background: linear-gradient(to right, rgba(13, 10, 24, .9) 0, rgba(13, 10, 24, .82) 38%, rgba(13, 10, 24, .45) 56%, rgba(13, 10, 24, 0) 72%), rgba(13, 10, 24, .79); }
+.hl__lines > span { border: 1px solid rgba(255, 255, 255, .07); border-radius: 18px 0 18px 0; }
+.hl__lines { -webkit-mask-image: radial-gradient(ellipse 36% 46% at 70% 52%, rgba(0, 0, 0, .25) 55%, #000 100%); mask-image: radial-gradient(ellipse 36% 46% at 70% 52%, rgba(0, 0, 0, .25) 55%, #000 100%); }
+html[dir="ltr"] .hl__lines { -webkit-mask-image: radial-gradient(ellipse 36% 46% at 30% 52%, rgba(0, 0, 0, .25) 55%, #000 100%); mask-image: radial-gradient(ellipse 36% 46% at 30% 52%, rgba(0, 0, 0, .25) 55%, #000 100%); }
+.hl__glow { position: absolute; width: 620px; height: 620px; inset-inline-end: 4%; top: 50%; transform: translateY(-50%); background: radial-gradient(closest-side, rgba(91, 32, 150, .26), rgba(91, 32, 150, 0)); }
+.hl__in { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(48px, 8vw, 120px); padding-block: clamp(64px, 10vh, 96px) clamp(72px, 11vh, 104px); }
+.hl__kick { display: flex; align-items: center; gap: 12px; font-size: .95rem; font-weight: 600; letter-spacing: .01em; color: var(--lav); margin: 0; }
+.hl__kick::before { content: none; }
+.hl__kick-mark { flex: none; color: #8750A5; }
+.hl__title { font-weight: 800; font-size: clamp(2.6rem, 5.3vw, 4.75rem); line-height: 1.16; letter-spacing: -.005em; margin-top: 28px; color: #fff; }
+html[lang="en"] .hl__title { line-height: 1.08; letter-spacing: -.02em; }
+.hl__title > span { display: block; }
+/* Nov 14, 2026: a longer headline («نبني للمؤسسات أنظمة ابتكار وذكاء اصطناعي…») sets a step smaller */
+.hl__title--long { font-size: clamp(2.2rem, 3.9vw, 3.6rem); line-height: 1.22; }
+.hl__l2 b { color: var(--lav); font-weight: inherit; }
+.hl__s { position: relative; text-decoration: none; color: inherit; opacity: .45; }
+.hl__s::after { content: ''; position: absolute; inset-inline: -3px; top: 55%; height: 3px; background: currentColor; transform: rotate(-2deg); }
+.hl__lead { font-size: 1.25rem; line-height: 1.85; color: rgba(255, 255, 255, .72); max-width: 28em; margin-top: 26px; }
+.hl__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 40px; }
+.hl__cta .btn { background: var(--purple); color: #fff; }
+.hl__cta .btn:hover { background: var(--deep); }
+.hl__wa { display: inline-flex; align-items: center; gap: .6em; font-weight: 600; font-size: 1.06rem; padding: 1em .4em; color: rgba(255, 255, 255, .85); transition: color .2s; }
+.hl__wa:hover { color: #fff; }
+.hl__note { margin-top: 22px; font-size: .875rem; color: rgba(255, 255, 255, .6); }
+.hl__stats { display: flex; flex-wrap: wrap; gap: 18px 40px; margin-top: 28px; }
+.hl__stats dt { font-size: var(--t-small); color: rgba(255, 255, 255, .6); }
+.hl__stats dd { font-size: clamp(1.5rem, 2.3vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+/* the intro video card (ClipCard → VideoPlayer variant "clip"): plays in place, with its own controls */
+.hl__vid { display: flex; justify-content: center; }
+.clip { position: relative; margin: 0; width: clamp(280px, 23vw, 330px); }
+.clip__media { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; overflow: hidden; padding: 0; border: 0; cursor: pointer; color: #fff; background: #000;
+  border-radius: 28px 0 28px 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 40px 100px rgba(0, 0, 0, .6), 0 0 90px rgba(120, 60, 200, .35); }
+.clip__media img, .clip__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.clip__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 6, 20, .55), rgba(10, 6, 20, 0) 35%); pointer-events: none; }
+.clip.is-on .clip__media::after { display: none; }
+.clip .clip__play { width: 76px; height: 76px; z-index: 2; background: #fff; box-shadow: 0 0 0 10px rgba(255, 255, 255, .14); transition: transform .3s var(--ease); }
+.clip .clip__play::after { border-top-width: 12px; border-bottom-width: 12px; border-left: 19px solid var(--purple); transform: translateX(3px); }
+.clip__media:hover .clip__play { transform: scale(1.06); }
+.clip figcaption { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; font-size: .875rem; color: rgba(255, 255, 255, .6); white-space: nowrap; }
+.clip figcaption b { color: #fff; font-weight: 700; }
+/* the fixed top bar stays white over the dark hero (Mohamed, Nov 11, 2026): a hairline and a soft shadow where they meet */
+.nav { background: #fff; border-bottom-color: rgba(13, 10, 24, .08); box-shadow: 0 1px 0 rgba(13, 10, 24, .04), 0 6px 18px rgba(13, 10, 24, .10); }
+@media (max-width: 960px) {
+  .hl.hl { min-height: 0; }
+  .hl__in { grid-template-columns: 1fr; gap: 48px; padding-block: 44px 56px; }
+}
+@media (max-width: 760px) {
+  .hl.hl { padding-top: 62px; }
+  .hl__bg { inset: 62px 0 0; }
+  .hl__photos, .hl__lines { padding: 12px; gap: 8px; }
+  .hl__shade { background: linear-gradient(to bottom, rgba(13, 10, 24, .88) 0, rgba(13, 10, 24, .8) 52%, rgba(13, 10, 24, .3) 66%, rgba(13, 10, 24, 0) 78%), rgba(13, 10, 24, .79) !important; }
+  .hl__lines { -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .25) 0, rgba(0, 0, 0, .25) 30%, #000 55%) !important; mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .25) 0, rgba(0, 0, 0, .25) 30%, #000 55%) !important; }
+  .hl__glow { inset-inline-end: auto; inset-inline-start: 50%; top: auto; bottom: -60px; transform: translateX(-50%); width: 520px; height: 520px; }
+  .hl__kick { font-size: .85rem; }
+  .hl__title { font-size: clamp(2.3rem, 10.8vw, 2.65rem); margin-top: 20px; }
+  .hl__title--long { font-size: clamp(1.75rem, 8vw, 2.1rem); }
+  .hl__lead { font-size: 1.03rem; margin-top: 18px; }
+  .hl__cta { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 30px; }
+  .hl__cta .btn { justify-content: space-between; }
+  .hl__wa { justify-content: center; }
+  .hl__note { text-align: center; font-size: .8125rem; margin-top: 10px; }
+  .clip { width: 240px; margin-inline: auto; }
+  .clip .clip__play { width: 68px; height: 68px; }
+}
+
+/* Phone declutter (Nov 12, 2026; Mohamed: «مش عاجباني على الجوال حاسسها فوضى» + «خلي النص ابرز شوي لانو الخلفية
+   مبينة وراه»). Phones only — the desktop hero is untouched:
+   - the bottom bar (and the chat button that sits in it) waits until the hero's own buttons have scrolled away
+     (Reveal.tsx flips html[data-mbar-on]); pages without the hero buttons keep it from the start;
+   - the canvas photos and their outlines step back, with a darker band behind the words, so the text reads first;
+   - the small grey «مكالمة مجانية…» line under the buttons is hidden here (still in the admin and on desktop);
+   - more air between the hero's lines. */
+@media (max-width: 760px) {
+  /* v2 (Mohamed, Nov 12 voice note: «بدي يختفي بطريقة أسلس شوية»): it glides and fades in/out instead of snapping —
+     transform + opacity only (no layout shift); Reveal.tsx adds a little hysteresis so it doesn't flicker at the edge */
+  body:has(.hl__cta) .mbar { transform: translateY(calc(100% + 2px)); opacity: 0; visibility: hidden;
+    transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .32s cubic-bezier(.4, 0, .2, 1) .04s, visibility 0s linear .4s; }
+  html[data-mbar-on] body:has(.hl__cta) .mbar { transform: none; opacity: 1; visibility: visible;
+    transition: transform .44s cubic-bezier(.22, 1, .36, 1), opacity .36s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+  /* the chat button sits in the bar on phones, so it arrives with it (the chat panel itself is untouched) */
+  body:has(.hl__cta) .cbw__btn { translate: 0 calc(100% + 14px); opacity: 0; visibility: hidden;
+    transition: translate .4s cubic-bezier(.4, 0, .2, 1), opacity .32s cubic-bezier(.4, 0, .2, 1) .04s, visibility 0s linear .4s; }
+  html[data-mbar-on] body:has(.hl__cta) .cbw__btn { translate: none; opacity: 1; visibility: visible;
+    transition: translate .44s cubic-bezier(.22, 1, .36, 1), opacity .36s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+  /* v2 (same voice note: «وراء الفيديو يكون مبين الخلفية، أما وراء النص ما يبينه … زي اللابتوب»): the laptop hero's
+     side-to-side fade, turned vertical for the stacked phone layout. Behind the words: only the section's own
+     #0D0A18; behind the video: the photos + outlines exactly as on the laptop (under the same 79 % layer); between
+     them a soft fade. The fade is measured from the hero's bottom edge, because the video card has a fixed size and
+     sits at the bottom whatever the length of the admin's text: it starts just under the WhatsApp button and is full
+     by the upper third of the video. */
+  .hl__bg { -webkit-mask-image: linear-gradient(to top, #000 0, #000 380px, rgba(0, 0, 0, .55) 470px, rgba(0, 0, 0, .15) 560px, transparent 620px);
+    mask-image: linear-gradient(to top, #000 0, #000 380px, rgba(0, 0, 0, .55) 470px, rgba(0, 0, 0, .15) 560px, transparent 620px); }
+  .hl__lines { -webkit-mask-image: none !important; mask-image: none !important; }
+  .hl__shade { background: rgba(13, 10, 24, .79) !important; }
+  .hl__title, .hl__lead { text-shadow: 0 1px 14px rgba(13, 10, 24, .7); }
+  .hl__lead { color: rgba(255, 255, 255, .8); line-height: 1.9; margin-top: 22px; }
+  .hl__note { display: none; }
+  .hl__in { gap: 60px; padding-block: 56px 72px; }
+  .hl__title { margin-top: 24px; }
+  .hl__cta { margin-top: 36px; gap: 10px; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  /* reduced motion: no slide, only a short fade */
+  body:has(.hl__cta) .mbar, body:has(.hl__cta) .cbw__btn { transform: none; translate: none; transition: opacity .2s linear, visibility 0s linear .2s; }
+  html[data-mbar-on] body:has(.hl__cta) .mbar, html[data-mbar-on] body:has(.hl__cta) .cbw__btn { transition: opacity .2s linear, visibility 0s; }
+}
+
+/* ---------- «بالأرقام» (Nov 11, 2026; option A): the dark strip straight on from the hero — plain big figures with
+   thin dividers, 4 across (2 × 2 on a phone); each figure counts up the first time it comes into view. Always dark,
+   whatever colour the admin gives the section. ---------- */
+.xstats.xstats { background: #0D0A18 !important; color: #fff !important; border-top: 1px solid rgba(255, 255, 255, .08); padding-block: var(--sec-s) !important; }
+.xstats__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.xstats__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.xstats__grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.xstats__grid--5 .xstat { padding-inline: 22px; }
+@media (max-width: 1080px) { .xstats__grid--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } }
+.xstats__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.xstats__grid--1 { grid-template-columns: minmax(0, 420px); }
+.xstat { display: flex; flex-direction: column; padding: 8px 36px; }
+.xstat + .xstat { border-inline-start: 1px solid rgba(255, 255, 255, .1); }
+.xstat__l { order: 2; font-size: 1rem; line-height: 1.6; margin-top: 14px; color: rgba(255, 255, 255, .6); }
+.xstat__l em { display: block; font-style: normal; font-size: .85rem; opacity: .8; } /* .8: 4.5:1 contrast for the 12 px source line on the dark band (was .7 → 4.06:1) */
+.xstat__v { order: 1; margin: 0; }
+.xstat__n { display: block; font-size: clamp(2.6rem, 3.9vw, 3.5rem); font-weight: 800; color: #fff; line-height: 1; text-align: end; }
+html[dir="rtl"] .xstat__n { text-align: right; }
+.cnt { display: inline-grid; font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+.cnt > [aria-hidden] { grid-area: 1 / 1; text-align: end; }
+.cnt__w { visibility: hidden; }
+.cnt small { font-size: .5em; color: var(--lav); font-weight: 800; vertical-align: .55em; margin: 0 2px; }
+@media (max-width: 1080px) { .xstats__grid, .xstats__grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } .xstat:nth-child(odd) { border-inline-start: 0; } }
+@media (max-width: 760px) {
+  .xstats.xstats { padding-block: 40px 48px !important; }
+  .xstat { padding: 4px 18px; }
+  .xstat__n { font-size: 2.375rem; }
+  .xstat__l { font-size: .875rem; margin-top: 10px; }
+  .xstat__l em { font-size: .75rem; }
+}
+
+

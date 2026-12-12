@@ -1,0 +1,87 @@
+/* ClearUp concept — design tokens + all styles.
+   Rules: Arabic-first (logical properties everywhere), one accent (purple) on paper/ink,
+   no gradients/glows, the up-right arrow is the only motion direction. */
+/* Thmanyah Sans @font-face: emitted by src/components/ThmanyahHead.tsx, only for the files that exist */
+:root {
+  --paper: #FFFFFF;             /* white background across the site (ClearUp's content file, Nov 8, 2026) */
+  --paper-2: #F6F3FA;
+  --ink: #0B0B0F;
+  --ink-2: #16151C;
+  --purple: #5B2096;
+  --second: #8750A5;
+  --deep: #4B1086;
+  --violet: #6B2FA6;
+  --lav: #C19DE6;
+  --lilac: #D1ADF6;
+  --yellow: #FFC83D;            /* accent — ONLY on dark backgrounds (System, dark heads, footer) */
+  --muted: #5D5B66;
+  --line: rgba(11, 11, 15, .12);
+  --line-d: rgba(245, 247, 250, .14);
+  --leaf: 34% 0 34% 0;          /* the logo's corner language: rounded TL + BR */
+  --wrap: 1320px;
+  --gut: clamp(20px, 4vw, 56px);
+  --f: 'Thmanyah Sans', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  /* type scale (fluid) */
+  --t-display: clamp(2.6rem, 5.5vw, 5.9rem);
+  --t-h2: clamp(2rem, 4.2vw, 4.2rem);
+  --t-h3: clamp(1.25rem, 1.6vw, 1.6rem);
+  --t-lead: clamp(1.05rem, 1.25vw, 1.3rem);
+  --t-body: 1.0625rem;
+  --t-small: .82rem;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  /* v2 design-system tokens */
+  --sec: clamp(72px, 7.5vw, 112px);       /* vertical space between sections (Dec 7, 2026: one of the site's two spacings) */
+  --sec-s: clamp(48px, 4.5vw, 64px);      /* the other one: compact bands (numbers, tight sections) */
+  --r-card: 24px 0 24px 0;                 /* the one card radius (logo corner language) */
+  --r-media: 16px 0 16px 0;
+  --pad-card: clamp(20px, 2.6vw, 34px);
+  --gap-card: clamp(14px, 2vw, 24px);
+  --card-border: 1px solid var(--line);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f); font-size: var(--t-body); line-height: 1.75; font-weight: 400; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+:lang(en) body, html[lang="en"] body { line-height: 1.6; }
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, p, figure, blockquote, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+.section { padding-block: var(--sec); }
+/* the one card style */
+.card { background: var(--surface, #fff); border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); }
+
+/* Thmanyah's swash letters (ss01, «الحروف المرسلة») — the Takwer look — on headings only; body text stays plain for reading */
+h1, h2, h3 { font-feature-settings: 'ss01'; }
+/* ss01 is Thmanyah's Arabic swash set; in other (Latin) fonts it swaps unrelated glyphs */
+html[lang="en"] :is(h1, h2, h3) { font-feature-settings: normal; }
+
+/* ---------- arrow + buttons ---------- */
+.arrow { flex: none; transition: transform .35s var(--ease); }
+.btn { display: inline-flex; align-items: center; gap: .8em; background: var(--purple); color: #fff; font-weight: 600; font-size: 1rem; line-height: 1; padding: .95em 1.2em; padding-inline-end: .65em; border-radius: 14px 0 14px 0; transition: background .25s, transform .25s var(--ease); white-space: nowrap; }
+.btn__ic { display: grid; place-items: center; width: 2em; height: 2em; background: rgba(255,255,255,.14); border-radius: 9px 0 9px 0; overflow: hidden; }
+.btn:hover { background: var(--deep); }
+.btn:hover .arrow, .link:hover .arrow { transform: translate(3px, -3px); }
+.btn--sm { font-size: .88rem; padding: .7em .9em; padding-inline-end: .5em; }
+.btn--lg { font-size: 1.06rem; padding: 1.05em 1.35em; padding-inline-end: .75em; }
+.btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); padding-inline-end: 1.35em; }
+.btn--ghost:hover { background: var(--ink); color: var(--paper); }
+.btn--light { background: var(--paper); color: var(--ink); }
+.btn--light .btn__ic { background: var(--purple); color: #fff; }
+.btn--light:hover { background: var(--lilac); }
+.btn--line { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-d); padding-inline-end: 1.35em; }
+.btn--line:hover { background: rgba(245,247,250,.08); }
+.link { display: inline-flex; align-items: center; gap: .5em; font-weight: 600; color: var(--purple); border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.link--light { color: var(--lav); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- placeholders (must be visible) ---------- */
+.ph-inline { display: inline; background: repeating-linear-gradient(135deg, rgba(193,157,230,.28) 0 6px, rgba(193,157,230,.12) 6px 12px); color: var(--deep); outline: 1px dashed var(--second); outline-offset: 1px; border-radius: 3px; padding: 0 .3em; font-weight: 500; }
+.ph-block { background: repeating-linear-gradient(135deg, rgba(193,157,230,.24) 0 8px, rgba(193,157,230,.1) 8px 16px); outline: 1.5px dashed var(--second); border-radius: 6px; padding: .6em .8em; color: var(--deep); }
+.src { font-size: .58rem; font-weight: 600; letter-spacing: .02em; vertical-align: super; margin-inline-start: .35em; padding: .15em .45em; border-radius: 4px; line-height: 1; white-space: nowrap; }
+.src--site { background: #FFF1D6; color: #7A4B00; }
+.src--ig { background: var(--lilac); color: var(--deep); }
+.src--ph { background: transparent; outline: 1px dashed var(--second); color: var(--second); }
+

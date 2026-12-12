@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync } from 'node:fs';
+import { readCss } from './read-css.mjs';
+import { codeOnly, cssRules, hasClass, readFamily, tagCount } from './source.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
@@ -89,27 +91,27 @@ test('one-page content (production): the testimonial plays the site\'s own mp4 w
 });
 
 test('wiring: the stories row (now «من شغلنا», Nov 8 batch) and the testimonial videos both open the ONE existing story viewer', () => {
-  const proof = read('src/components/pages/Proof.tsx') + read('src/components/pages/TestimonialCard.tsx');
-  const works = read('src/components/WorkStories.tsx');
-  const comp = read('src/components/ClientStories.tsx');
+  const proof = codeOnly(readFamily('src/components/pages/Proof', 'src/components/pages/TestimonialCard'));
+  const works = codeOnly(readFamily('src/components/WorkStories'));
+  const comp = codeOnly(readFamily('src/components/ClientStories', 'src/components/StoryViewer'));
   // Nov 8 (Mohamed + Munim): the stories row shows our work; testimonials are video + «التحدي» / «الحل» cards
-  assert.match(works, /<TestimonialStories clients=\{groups\}/);
+  assert.match(works, /<TestimonialStories\b[^>]*clients=\{groups\}/);
   // Nov 11, 2026 (Mohamed): a testimonial video plays in its card (VideoPlayer), not as a story
-  assert.match(proof, /<VideoPlayer /);
-  assert.doesNotMatch(proof, /TestimonialStories/, 'testimonials are no longer stories');
-  assert.doesNotMatch(proof, /className=\{'tgrid/, 'the old tall video grid stays gone');
-  assert.equal((comp.match(/function Viewer\(/g) || []).length, 1, 'no second viewer');
-  assert.match(comp, /export function TestimonialStories[\s\S]*<Viewer clients=\{list\}/);
+  assert.ok(tagCount(proof, 'VideoPlayer') >= 1);
+  assert.equal(tagCount(proof, 'TestimonialStories'), 0, 'testimonials are no longer stories');
+  assert.ok(!hasClass(proof, 'tgrid'), 'the old tall video grid stays gone');
+  assert.equal((comp.match(/function\s+Viewer\s*\(/g) || []).length, 1, 'no second viewer');
+  assert.match(comp, /export\s+function\s+TestimonialStories\b[\s\S]*?<Viewer\b[^>]*clients=\{list\}/);
   // only the opened story's video loads: <video> exists only inside the viewer
-  assert.equal((comp.match(/<video ref=\{video\}/g) || []).length, 1, 'one playing <video> (the other only buffers the next story)');
-  assert.match(comp, /poster=\{poster \|\| undefined\}/);
-  assert.match(comp, /if \(it\.video\) return storyPoster\(it\);/);
+  assert.equal((comp.match(/<video\b[^>]*ref=\{video\}/g) || []).length, 1, 'one playing <video> (the other only buffers the next story)');
+  assert.match(comp, /poster=\{poster\s*\|\|\s*undefined\}/);
+  assert.match(comp, /if\s*\(it\.video\)\s*return\s+storyPoster\(it\)/);
   // «القصة كاملة» only with a story page; overlay fields only when filled
-  assert.match(comp, /client\.href && client\.more && <a className="sview__more"/);
-  const css = read('src/app/globals.css');
-  const tring = css.split('\n').filter((l) => /^\.tring|^\.tstories/.test(l)).join('\n');
+  assert.match(comp, /client\.href\s*&&\s*client\.more\s*&&\s*<a\b[^>]*sview__more/);
+  const css = readCss(root + 'src/app/globals.css');
+  const tring = cssRules(css).filter((r) => r.selectors.some((sel) => /^\.(tring|tstories)\b/.test(sel)));
   assert.ok(tring.length > 0);
-  assert.doesNotMatch(tring, /--yellow/, 'no yellow on the light section');
+  for (const r of tring) for (const v of r.decls.values()) assert.doesNotMatch(v, /--yellow/, 'no yellow on the light section');
 });
 
 test('Work page («أعمالنا») as stories (Nov 8): one avatar per client with what the site has, no old cards, no second viewer', () => {
@@ -144,9 +146,9 @@ test('Work page («أعمالنا») as stories (Nov 8): one avatar per client w
   assert.deepEqual(w.map((x) => x.name), ['أ', 'ج', 'د']);
   assert.equal(w[0].items.length, 2);
   assert.equal(w[1].items[0].image.src, 'https://x/c.jpg');
-  const idx = read('src/components/pages/WorkIndex.tsx');
-  assert.match(idx, /<TestimonialStories clients=\{stories\} lang=\{L\} kind="work"/);
-  assert.doesNotMatch(idx, /CaseCard/, 'the old cards are gone from the Work page');
+  const idx = codeOnly(readFamily('src/components/pages/WorkIndex'));
+  assert.match(idx, /<TestimonialStories\b[^>]*clients=\{stories\}[^>]*lang=\{L\}[^>]*kind=["']work["']/);
+  assert.equal(tagCount(idx, 'CaseCard'), 0, 'the old cards are gone from the Work page');
   // the Work page's mirror of the client-works section is not shown a second time
   assert.ok(!v.sections.some((s) => s.type === 'clientStoriesSection'));
 });
@@ -165,20 +167,22 @@ test('every client story links its page (Nov 8, Mohamed: «لكل واحد صف�
 });
 
 test('client page «قصص أخرى» is CARDS, not story rings (Mohamed, Nov 9 2026): testimonial cards, then client cards', () => {
-  const cp = read('src/components/pages/CasePage.tsx');
-  assert.doesNotMatch(cp, /TestimonialStories/, 'no story rings on a client page');
-  assert.match(cp, /<OtherStories list=\{others\}/);
-  const os = read('src/components/pages/OtherStories.tsx');
+  const cp = codeOnly(readFamily('src/components/pages/CasePage'));
+  assert.equal(tagCount(cp, 'TestimonialStories'), 0, 'no story rings on a client page');
+  assert.match(cp, /<OtherStories\b[^>]*list=\{others\}/);
+  const os = codeOnly(readFamily('src/components/pages/OtherStories'));
   // the very card of «عملاؤنا يحكون» (one component) and the admin's testimonials order (Home's section)
-  assert.match(os, /<TestimonialCardItem /);
-  assert.match(read('src/components/pages/Proof.tsx'), /<TestimonialCardItem /);
-  assert.match(os, /testimonialCards\(ctx\.cases, ctx\.proof\?\.order\)\.filter\(\(x\) => x\.key !== c\.key\)/);
-  assert.match(os, /className="tvcards tvcards--more"/);
-  assert.match(os, /data-rec-story=\{x\.storyKey \|\| x\.key\} data-rec-case=\{x\.caseKey \|\| x\.key\}/);
-  assert.doesNotMatch(os, /TestimonialStories|sring/);
+  assert.ok(tagCount(os, 'TestimonialCardItem') >= 1);
+  assert.ok(tagCount(codeOnly(readFamily('src/components/pages/Proof')), 'TestimonialCardItem') >= 1);
+  assert.match(os, /testimonialCards\(\s*ctx\.cases\s*,\s*ctx\.proof\?\.order\s*\)\.filter\(\s*\(x\)\s*=>\s*x\.key\s*!==\s*c\.key\s*\)/);
+  assert.ok(hasClass(os, 'tvcards') && hasClass(os, 'tvcards--more'));
+  assert.match(os, /data-rec-story=\{x\.storyKey\s*\|\|\s*x\.key\}/);
+  assert.match(os, /data-rec-case=\{x\.caseKey\s*\|\|\s*x\.key\}/);
+  assert.equal(tagCount(os, 'TestimonialStories'), 0);
+  assert.ok(!hasClass(os, 'sring'));
   // the Work page's client rings stay as they are (the row is switched off in the admin)
-  const wi = read('src/components/pages/WorkIndex.tsx');
-  assert.match(wi, /const clients = workClients\(ctx\.cases\);/);
+  const wi = codeOnly(readFamily('src/components/pages/WorkIndex'));
+  assert.match(wi, /clients\s*=\s*workClients\(ctx\.cases\)/);
   assert.match(wi, /workStories\(clients\)/);
 });
 

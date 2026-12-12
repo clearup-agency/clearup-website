@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, readFamily, readTree } from './source.mjs';
 
 // Nov 8, 2026 batch (ClearUp's content file + Mohamed: «قم بتعديل كل اشي دفعة واحدة»): the five services (one source,
 // Home shows them short), «أدوات نستخدمها» (one source), «من شغلنا» stories, testimonials as video + challenge/solution,
@@ -52,8 +53,8 @@ test('the new sections are in the admin schema and each is drawn by one componen
   const schema = JSON.parse(read('src/admin/schema.json'));
   const names = schema.sections.map((x) => x.name);
   for (const t of NEW_TYPES) assert.ok(names.includes(t), t + ' in the admin');
-  const secs = read('src/components/Sections.tsx');
-  for (const t of NEW_TYPES) assert.equal((secs.match(new RegExp(`case '${t}'`, 'g')) || []).length, 1, t + ' rendered once');
+  const secs = codeOnly(readFamily('src/components/Sections'));
+  for (const t of NEW_TYPES) assert.equal((secs.match(new RegExp(`case\\s+['"]${t}['"]\\s*:`, 'g')) || []).length, 1, t + ' rendered once');
   assert.ok(schema.settings.fields.some((f) => f.name === 'tagline'), 'the tagline under the logo is editable');
 });
 
@@ -112,7 +113,7 @@ export { Offerings, Tools, Fit, WorkStories };`);
 
 test('testimonials: a client shows with its video and its name (Nov 25: even before its texts are written); nothing invented', async () => {
   const { testimonialCards } = await bundle('src/lib/testimonials.ts', 'testimonials.mjs');
-  assert.match(read('src/components/pages/Proof.tsx'), /testimonialCards\(ctx\.cases, s\.order\)/);
+  assert.match(codeOnly(readFamily('src/components/pages/Proof')), /testimonialCards\(\s*ctx\.cases\s*,\s*s\.order\s*\)/);
   const mk = (key, data) => ({ key, slug: key, href: '/ar/work/' + key + '/', data: { client: key, featured: true, ...data } });
   const cards = testimonialCards([
     mk('a', { tvideo: { video: '/a.mp4' }, problem: 'تحدي', did: ['حل'] }),
@@ -126,9 +127,9 @@ test('testimonials: a client shows with its video and its name (Nov 25: even bef
 });
 
 test('the real vector logo in header, footer and favicon; no «200 ألف» anywhere in the code', () => {
-  const brand = read('src/components/Brand.tsx');
-  assert.match(brand, /\/brand\/clearup-logo\.svg/);
-  assert.match(brand, /\/brand\/clearup-logo-white\.svg/);
+  const brand = codeOnly(readFamily('src/components/Brand'));
+  assert.match(brand, /['"]\/brand\/clearup-logo\.svg['"]/);
+  assert.match(brand, /['"]\/brand\/clearup-logo-white\.svg['"]/);
   for (const f of ['public/brand/clearup-logo.svg', 'public/brand/clearup-logo-white.svg', 'public/brand/mark.svg']) {
     const svg = read(f);
     assert.match(svg, /^<svg /);
@@ -136,7 +137,7 @@ test('the real vector logo in header, footer and favicon; no «200 ألف» anyw
   }
   assert.match(read('public/brand/clearup-logo.svg'), /#5C2096/);
   for (const t of ['business-model-canvas', 'value-proposition-canvas', 'portfolio-programs-culture', 'culture-map']) assert.match(read(`public/tools/${t}.svg`), /#5C2096/);
-  for (const f of ['src/components/WorkStories.tsx', 'src/components/Offerings.tsx', 'src/components/pages/Proof.tsx']) assert.doesNotMatch(read(f), /200 ألف|200k|200,000/);
+  assert.doesNotMatch(codeOnly(readTree('src/components')), /200 ألف|200k|200,000/, 'no invented 200k figure in any component');
 });
 
 test('batch 2 (Mohamed, 3:47 PM): «كيف نعمل» and «منتجاتنا» are admin sections drawn once; section numbers off by default', async () => {
@@ -144,7 +145,7 @@ test('batch 2 (Mohamed, 3:47 PM): «كيف نعمل» and «منتجاتنا» a
   const names = schema.sections.map((x) => x.name);
   for (const t of ['processSection', 'productsSection']) {
     assert.ok(names.includes(t), t);
-    assert.equal((read('src/components/Sections.tsx').match(new RegExp(`case '${t}'`, 'g')) || []).length, 1);
+    assert.equal((codeOnly(readFamily('src/components/Sections')).match(new RegExp(`case\\s+['"]${t}['"]\\s*:`, 'g')) || []).length, 1);
   }
   assert.ok(schema.settings.fields.some((f) => f.name === 'showNumbers'));
   const s = site();
@@ -157,10 +158,14 @@ test('batch 2 (Mohamed, 3:47 PM): «كيف نعمل» and «منتجاتنا» a
   assert.ok(buildView(snapshotToRaw(s), 'ar', 'home').sections.some((x) => x.data.index === '01'), 'the setting turns them back on');
 });
 
-test('batch 2: the chatbot says only what ClearUp’s file says — no 8×, no 30-minute call, no guarantee, the doc’s WhatsApp', () => {
-  const kb = read('src/content/chatbot.ts');
+test('batch 2: the chatbot says only what ClearUp’s file says — no 8×, no 30-minute call, no guarantee, the doc’s WhatsApp', async () => {
+  // asserted on the seeded knowledge base + prompt the bot actually uses, not their source text
+  const { DEFAULT_CHATBOT } = await bundle('src/content/chatbot.ts', 'chatbot-kb.mjs');
+  const kb = JSON.stringify(DEFAULT_CHATBOT);
   assert.doesNotMatch(kb, /8×|8 أضعاف|60 يوم|30 دقيقة|30-minute|نعيد الرسوم|refund/);
   assert.match(kb, /164%/);
-  assert.match(read('src/content/index.ts'), /wa\.me\/905824005288/);
-  assert.doesNotMatch(read('src/lib/chat-ai.ts'), /30-minute/);
+  const { WHATSAPP } = await bundle('src/content/index.ts', 'content-index.mjs');
+  assert.equal(WHATSAPP, 'https://wa.me/905824005288');
+  const { systemPrompt } = await bundle('src/lib/chat-ai.ts', 'chat-ai.mjs');
+  assert.doesNotMatch(systemPrompt('ar', kb) + systemPrompt('en', kb), /30-minute/);
 });

@@ -1,0 +1,115 @@
+/* ── Nov 11, 2026 batch (Mohamed's voice note) ─────────────────────────────────────────────────────────────── */
+/* Home «خدماتنا»: the five services read as one system that climbs (the six stages merged in) */
+.offer--steps .ocard__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.offer--steps .ocard__i { font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--purple); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ocard__steps { display: flex; align-items: flex-end; gap: 3px; height: 26px; } /* rises in the reading direction */
+.ocard__steps i { display: block; width: 6px; height: calc(var(--h) * 100%); border-radius: 2px; background: var(--line); transition: background .3s; }
+.ocard__steps i.is-on { background: var(--purple); }
+.offer--steps .ocard:hover .ocard__steps i.is-on { background: var(--second, var(--purple)); }
+.offer--steps .offer__grid li:nth-child(1) .ocard { border-top: 3px solid color-mix(in srgb, var(--purple) 30%, transparent); }
+.offer--steps .offer__grid li:nth-child(2) .ocard { border-top: 3px solid color-mix(in srgb, var(--purple) 45%, transparent); }
+.offer--steps .offer__grid li:nth-child(3) .ocard { border-top: 3px solid color-mix(in srgb, var(--purple) 60%, transparent); }
+.offer--steps .offer__grid li:nth-child(4) .ocard { border-top: 3px solid color-mix(in srgb, var(--purple) 80%, transparent); }
+.offer--steps .offer__grid li:nth-child(5) .ocard { border-top: 3px solid var(--purple); }
+@media (min-width: 1100px) {
+  /* Nov 22, 2026 (Mohamed): every card the same height, whatever its text — no stair */
+  .offer--steps .offer__grid { grid-template-columns: repeat(5, 1fr); align-items: stretch; }
+  /* number / title / description / arrow sit on the same rows in all five cards (shared subgrid rows) */
+  .offer--steps .offer__grid { row-gap: 8px; }
+  .offer--steps .offer__grid li { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .offer--steps .offer__grid li .ocard { width: 100%; grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 8px; }
+  .offer--steps .offer__grid .ocard__t { align-self: start; }
+  .offer--steps .offer__grid .ocard__go { align-self: end; }
+  /* Nov 17, 2026 (Mohamed): the cards follow the reading direction — Arabic 01 on the right … 05 on the left,
+     English 01 on the left … 05 on the right (they no longer run left → right in Arabic) */
+}
+
+/* Services «خدماتنا» in the sticky scroll (StageScroll, the six stages' scroll) */
+.system--svc .stage__name { font-size: clamp(1.8rem, 2.7vw, 2.7rem); }
+.system--svc .h2--sys { font-size: clamp(1.9rem, 3.2vw, 3rem); }
+.system--svc .stage__what { font-size: .95rem; line-height: 1.75; }
+.system--svc .stage__fits { color: rgba(245,247,250,.84); font-size: .9rem; line-height: 1.7; max-width: 38em; }
+.system--svc .stage__more { display: inline-flex; margin-top: 12px; color: var(--lilac, var(--lav)); }
+.stage__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.stage__vid-m { display: none !important; }
+.svcviz { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: stageIn .55s var(--ease); }
+.svcviz__h { font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: rgba(245,247,250,.78); }
+.svcviz__vid { width: min(100%, calc(62vh * 9 / 16)); aspect-ratio: 9 / 16; border-radius: var(--r-card); overflow: hidden; box-shadow: 0 0 0 1px var(--line-d), 0 30px 80px -30px color-mix(in srgb, var(--lav) 45%, transparent); }
+.svcviz__vid img, .svcviz__vid video { width: 100%; height: 100%; object-fit: cover; }
+.svcviz__n { font-size: clamp(8rem, 18vw, 16rem); font-weight: 700; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--lav); opacity: .6; }
+.system--svc .system__bar { grid-template-columns: repeat(var(--steps), 1fr); }
+@media (min-width: 761px) { .system--svc .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } }
+@media (max-width: 760px) {
+  .system--svc .system__viz { display: none; }
+  .system--svc .stage__vid-m { display: block !important; flex: 0 0 auto; width: 84px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; }
+  .system--svc .stage__vid-m img { width: 100%; height: 100%; object-fit: cover; }
+  .system--svc .stage__vid-m .tvid__label { display: none; }
+  .system--svc .stage__name { font-size: 1.7rem; }
+  .system--svc .stage__what { font-size: .86rem; line-height: 1.65; }
+  .system--svc .stage__fits { font-size: .82rem; line-height: 1.6; }
+  .system--svc .stage__out li { font-size: .72rem; }
+  .system--svc .h2--sys { font-size: 1.5rem; }
+}
+/* a testimonial video full screen: the whole video, centred on black */
+.tvcard__vid video:fullscreen, video[data-vplayer]:fullscreen { object-fit: contain; background: #000; width: 100%; height: 100%; }
+
+/* «أدوات عالمية، نطبّقها على واقعك»: a dark band, big numbered drawings, a clear «enlarge» mark */
+.tools--x { background: var(--ink); color: var(--paper); }
+.tools--x .shead__meta { color: var(--lav); }
+.tools--x .shead__lead, .tools--x .shead p { color: rgba(245,247,250,.78); }
+.tools--x .tools__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2vw, 28px); counter-reset: none; }
+.tools--x .tool { background: rgba(255,255,255,.04); border: 1px solid var(--line-d); color: var(--paper); transition: border-color .3s, transform .45s var(--ease), background .3s; }
+.tools--x .tool__pic { position: relative; margin: 12px 12px 0; padding: 26px 20px 16px; background: #fff; border-radius: calc(var(--r-card) - 6px); overflow: hidden; }
+.tools--x .tool__pic img { transition: transform .6s var(--ease); }
+.tool__i { position: absolute; top: 10px; inset-inline-start: 14px; font-size: .8rem; font-weight: 700; color: var(--purple); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.tool__zoom { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--purple); color: #fff; transform: scale(.9); opacity: .9; transition: transform .3s var(--ease), opacity .3s; }
+.tools--x .tool__name { font-size: 1.25rem; color: #fff; }
+.tools--x .tool__en { color: var(--lav); }
+.tools--x .tool__desc { color: rgba(245,247,250,.78); }
+.tools--x .tool:hover, .tools--x .tool:focus-visible { border-color: var(--lav); background: rgba(255,255,255,.07); transform: translateY(-6px); }
+.tools--x .tool:hover .tool__pic img, .tools--x .tool:focus-visible .tool__pic img { transform: scale(1.05); }
+.tools--x .tool:hover .tool__zoom, .tools--x .tool:focus-visible .tool__zoom { transform: scale(1.05); opacity: 1; }
+.tools--x .tools__grid li[data-reveal]:nth-child(2) { transition-delay: .08s; }
+.tools--x .tools__grid li[data-reveal]:nth-child(3) { transition-delay: .16s; }
+.tools--x .tools__grid li[data-reveal]:nth-child(4) { transition-delay: .24s; }
+.tools--x .tools__grid li[data-reveal]:nth-child(5) { transition-delay: .32s; }
+@media (hover: hover) and (min-width: 900px) {
+  .tools--x .tool__txt::after { content: ''; display: block; height: 2px; width: 28px; margin-top: 8px; background: var(--lav); transition: width .45s var(--ease); }
+  .tools--x .tool:hover .tool__txt::after { width: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools--x .tool, .tools--x .tool__pic img, .tool__zoom, .tools--x .tool__desc, .ocard__steps i, .svcviz { transition: none !important; animation: none !important; }
+  .tools--x .tool:hover { transform: none; }
+  .tools--x .tool:hover .tool__pic img { transform: none; }
+}
+
+/* «لون القسم» = فاتح on a band built dark (Nov 11, 2026): «أدوات عالمية» on white / a very light tint keeps white
+   cards with purple accents; plus readable cards and marks when a light-built band is set to dark or purple */
+.tone--light > section { color: var(--ink); }
+.tone--light > .tools--x .shead__meta { color: var(--purple); }
+.tone--light > .tools--x :is(.shead__lead, .shead p) { color: var(--muted); }
+.tone--light > .tools--x .tool { background: #fff; border-color: var(--line); color: var(--ink); box-shadow: 0 1px 0 rgba(11, 11, 15, .04), 0 10px 30px -18px rgba(91, 32, 150, .25); }
+.tone--light > .tools--x .tool__pic { background: var(--paper-2); }
+.tone--light > .tools--x .tool__name { color: var(--ink); }
+.tone--light > .tools--x .tool__en { color: var(--purple); }
+.tone--light > .tools--x .tool__desc { color: var(--muted); }
+.tone--light > .tools--x :is(.tool:hover, .tool:focus-visible) { border-color: var(--purple); background: #fff; }
+.tone--light > .tools--x .tool__txt::after { background: var(--purple); }
+.tone--light > .mani .mani__k { color: var(--purple); }
+.tone--light > .mani .mani__lines li:nth-child(2n) { color: var(--purple); }
+.tone--light > :is(.xsec--dark, .xsec--purple) { --muted: #5D5B66; --line: rgba(11, 11, 15, .12); }
+.tone--light > .xsec--purple .btn--light { background: var(--purple); color: #fff; }
+.tone--light > :is(.xsec--dark, .xsec--purple) :is(.shead__meta, .xsec__body a) { color: var(--purple); }
+:is(.tone--dark, .tone--purple) > .pain .pain__x { color: var(--lilac); }
+:is(.tone--dark, .tone--purple) > .pain .pain__list { border-top-color: rgba(245, 247, 250, .4); }
+
+/* Services «من الفرصة إلى النمو» (Mohamed, Nov 11): the whole path line reads purple, not only its drawn part */
+
+/* Nov 12, 2026: service parts keep the line breaks they were written with */
+.stage__pl, .oserv__pl { white-space: pre-line; }
+/* Nov 12, 2026: the clients' strip with logos */
+.marquee--logos .marquee__group { gap: 64px; padding-inline-end: 64px; align-items: center; }
+.marquee--logos .marquee__track li { display: flex; align-items: center; opacity: .9; }
+.marquee--logos .marquee__track li::before { content: none; }
+.marquee--logos .marquee__track li img { height: 48px; width: auto; max-width: 160px; object-fit: contain; display: block; }
+@media (max-width: 760px) { .marquee--logos .marquee__track li img { height: 36px; max-width: 120px; } .marquee--logos .marquee__group { gap: 40px; padding-inline-end: 40px; } }
