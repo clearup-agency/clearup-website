@@ -4,7 +4,9 @@
   # (it needs DATABASE_URL at build time). It is idempotent, one transaction, and keeps the old content in the admin
   # history; a failure stops the deploy. Take a production DB backup first, and remove CONTENT_MIGRATE afterwards.
   # Dec 9, 2026: the publish runs content-release-dec09 instead (nov29 + dec06 + dec07 + dec07-media in one transaction)
-  command = 'if [ "$CONTENT_MIGRATE" = "1" ]; then node --experimental-strip-types --no-warnings scripts/content-release-dec09.mjs --apply || exit 1; fi; npm run build'
+  # Dec 12, 2026: then content-dec12-consultation (the Contact page becomes the consultation session page). Both are
+  # one-time and idempotent: an already applied step changes nothing.
+  command = 'if [ "$CONTENT_MIGRATE" = "1" ]; then node --experimental-strip-types --no-warnings scripts/content-release-dec09.mjs --apply || exit 1; node scripts/content-dec12-consultation.mjs --apply || exit 1; fi; npm run build'
   publish = ".next"
 
 [build.environment]

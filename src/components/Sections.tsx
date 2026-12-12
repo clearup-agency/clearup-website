@@ -47,6 +47,7 @@ const DEFAULT_ID: Record<string, string> = {
   auditSection: 'audit', ninetySection: 'ninety', founderSection: 'founder', testimonialsSection: 'stories',
   faqSection: 'faq', finalCtaSection: 'book', clientStoriesSection: 'client-works',
   workStoriesSection: 'our-work', offeringsSection: 'our-services', toolsSection: 'tools', fitSection: 'fit', productsSection: 'products', processSection: 'how',
+  formSection: 'book', // FormSteps' own default id (Dec 12, 2026: no second #book marker before it)
 };
 
 const lng = (d: unknown): 'ar' | 'en' => ((d as { lang?: string }).lang === 'en' ? 'en' : 'ar');

@@ -7,11 +7,13 @@ import { vh } from '../v3/shared';
 
 const ext = (h: unknown) => (typeof h === 'string' && /^https?:/i.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 
-/** The compact «book a call» that closes every page but Contact (the full form lives on Contact). */
+/** The compact «book a call» that closes every page but Contact (the full form lives on Contact).
+ *  Dec 12, 2026: a band can carry its own anchor, so one closing the Contact page (whose form is #book) is not a second #book
+ *  (Sections.tsx puts the anchor's marker right before it). */
 export default function CtaBand({ s, d }: { s: Raw; d: Dict }) {
   const title: string[] = Array.isArray(s.title) ? s.title.filter(Boolean) : [s.title].filter(Boolean);
   return (
-    <section className="band section" id="book">
+    <section className="band section" id={typeof s.anchor === 'string' && s.anchor ? undefined : 'book'}>
       <div className="wrap">
         <div className="band__card" data-reveal>
           <h2 className="band__t">{title.map((t, i) => <span key={i}>{t}</span>)}</h2>

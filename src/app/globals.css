@@ -1948,6 +1948,20 @@ html[dir="rtl"] .vfs__f input[dir="ltr"] { text-align: right; }
 .vfs__chip span:hover { border-color: #fff; }
 .vfs__chip input:checked + span { background: #fff; color: var(--purple); border-color: #fff; font-weight: 700; }
 .vfs__chip input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 2px; }
+/* Dec 12, 2026: the 1–5 rating grid (the consultation session's «قيّموا كل محور»): a row per axis, five squares */
+.vfs__req-note { font-size: .9rem; color: var(--muted); margin-top: 14px; }
+.vfs__scale { display: grid; gap: 6px; }
+.vfs__srow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border-radius: 12px 0 12px 0; background: rgba(255,255,255,.07); }
+.vfs__sname { font-size: .95rem; color: #fff; flex: 1 1 10em; }
+.vfs__svals { display: flex; gap: 6px; }
+.vfs__sval { position: relative; }
+.vfs__sval input { position: absolute; opacity: 0; inset: 0; }
+.vfs__sval span { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid rgba(255,255,255,.3); border-radius: 10px 0 10px 0; color: #fff; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
+.vfs__sval span:hover { border-color: #fff; }
+.vfs__sval input:checked + span { background: #fff; color: var(--purple); border-color: #fff; }
+.vfs__sval input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.vfs__shint { display: flex; justify-content: space-between; font-size: .8rem; color: rgba(255,255,255,.7); padding-inline: 12px; }
+@media (max-width: 420px) { .vfs__svals { width: 100%; justify-content: space-between; } .vfs__sval span { width: 44px; height: 44px; } }
 .vfs__err { font-size: .85rem; color: #ffd3dc; }
 .vfs__nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
 .vfs__back { font-weight: 600; color: rgba(255,255,255,.85); }
