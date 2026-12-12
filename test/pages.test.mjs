@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly } from './source.mjs';
 // The multi-page site: page routing, the split of the one-page content into pages, case studies (add, copy,
 // delete, reorder, hide), placeholders, and the database migration (additive only — production's tables untouched).
 const root = fileURLToPath(new URL('..', import.meta.url)).split(sep).join('/'); // not URL.pathname: that is /D:/... on Windows
@@ -128,21 +129,27 @@ test('migration 0002 only adds new tables: no change to the live site\'s tables'
   for (const s of stmts) assert.match(s, /^CREATE (TABLE|INDEX) IF NOT EXISTS "site_v2_/, s.slice(0, 60));
   assert.doesNotMatch(sql, /\b(DROP|ALTER|UPDATE|DELETE|TRUNCATE|INSERT)\b/i);
   const journal = JSON.parse(readFileSync(root + 'drizzle/meta/_journal.json', 'utf8'));
-  assert.equal(journal.entries.at(-1).tag, '0002_pages');
-  const schema = readFileSync(root + 'src/db/schema.ts', 'utf8');
+  assert.equal(journal.entries[2].tag, '0002_pages');
+  // 0003 (rate limiting) likewise only adds its own new table + index, touching nothing existing
+  assert.equal(journal.entries.at(-1).tag, '0003_rate_limits');
+  const sql3 = readFileSync(root + 'drizzle/0003_rate_limits.sql', 'utf8');
+  const stmts3 = sql3.split('--> statement-breakpoint').map((s) => s.replace(/--.*$/gm, '').trim()).filter(Boolean);
+  for (const s of stmts3) assert.match(s, /^CREATE (TABLE|INDEX) IF NOT EXISTS "rate_limits/, s.slice(0, 60));
+  assert.doesNotMatch(sql3, /\b(DROP|ALTER|UPDATE|DELETE|TRUNCATE|INSERT)\b/i);
+  const schema = codeOnly(readFileSync(root + 'src/db/schema.ts', 'utf8'));
   // the site reads and writes only the new tables; the old ones are read (never written) for the first load
-  assert.match(schema, /pgTable\('site_v2_sections'/);
-  assert.match(schema, /legacySections = pgTable\('sections'/);
-  const store = readFileSync(root + 'src/admin/store.ts', 'utf8');
+  assert.match(schema, /pgTable\(\s*['"]site_v2_sections['"]/);
+  assert.match(schema, /legacySections\s*=\s*pgTable\(\s*['"]sections['"]/);
+  const store = codeOnly(readFileSync(root + 'src/admin/store.ts', 'utf8'));
   assert.doesNotMatch(store, /legacy(Sections|SiteSettings)/);
 });
 
 test('work/[slug]: the server and static route files share one implementation (only their config differs)', () => {
   const dir = new URL('../src/app/[lang]/work/[slug]/', import.meta.url);
   for (const f of ['page.dyn.tsx', 'page.static.tsx']) {
-    const src = readFileSync(new URL(f, dir), 'utf8');
-    assert.match(src, /export \{ default, generateStaticParams, generateMetadata \} from '@\/components\/CaseStudyRoute'/, f);
-    assert.doesNotMatch(src, /function|<SitePage/, f + ' must not have its own page code');
+    const src = codeOnly(readFileSync(new URL(f, dir), 'utf8'));
+    assert.match(src, /export\s*\{[^}]*\bdefault\b[^}]*\bgenerateStaticParams\b[^}]*\bgenerateMetadata\b[^}]*\}\s*from\s*['"]@\/components\/CaseStudyRoute['"]/, f);
+    assert.doesNotMatch(src, /\bfunction\b|<SitePage\b/, f + ' must not have its own page code');
   }
 });
 

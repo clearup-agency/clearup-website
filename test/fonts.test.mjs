@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
@@ -68,4 +68,12 @@ test('theme CSS: Arabic default adds nothing new; motion settings become variabl
   assert.match(slow, /--hx-par:0/);
   assert.match(slow, /data-reveal/);
   assert.match(T.themeCss({ ...v, motion: { ...T.DEFAULT_MOTION, enabled: false } }), /animation-duration:0s/);
+});
+
+test('the Thmanyah files are in the repo (intentionally committed) and non-trivial', () => {
+  for (const w of ['Regular', 'Medium', 'Bold', 'Black']) {
+    const f = new URL(`../public/fonts/thmanyah/thmanyahsans-${w}.woff2`, import.meta.url);
+    assert.ok(existsSync(f), w);
+    assert.ok(statSync(f).size > 10_000, w + ' is a real font file, not a placeholder');
+  }
 });

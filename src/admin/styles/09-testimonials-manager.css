@@ -1,0 +1,25 @@
+/* «عملاؤنا يحكون» — the testimonial videos manager (TestimonialsManager.tsx, Nov 9, 2026) */
+.tm .le-hint svg { width: 16px; height: 16px; vertical-align: -3px; }
+.tm-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--pll, #F6F1FC); }
+.tm-count label { font-weight: 800; font-size: 15px; }
+.tm-step { display: flex; align-items: center; gap: 6px; }
+.tm-step .inp { width: 64px; text-align: center; font-weight: 800; font-size: 17px; padding-inline: 4px; }
+.tm-step .le-ib { font-size: 20px; font-weight: 800; }
+.tm-sum { margin: 10px 2px 12px; font-size: 14px; color: var(--mut); }
+.tm-sum b { color: var(--pd); }
+.tm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tm-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.tm-row.is-home { border-color: #CDB6EA; background: #FBF8FF; }
+.tm-row.is-drag { box-shadow: 0 10px 30px rgba(60, 20, 100, .18); }
+.tm-n { width: 20px; text-align: center; font-weight: 800; color: var(--mut); font-size: 13px; flex: none; }
+.tm-pic { width: 44px; height: 58px; border-radius: 8px; overflow: hidden; background: #E9E4F1; flex: none; }
+.tm-pic img, .tm-pic video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tm-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.tm-t b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-t small { color: var(--mut); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-where { font-weight: 700; }
+.tm-where.on { color: var(--ok, #1E8E5A); }
+.tm-sw { flex-direction: column; gap: 2px; padding: 4px; }
+.tm-sw .sw__l { font-size: 11px; min-width: 0; white-space: nowrap; }
+.tm-warn { color: #9A5B00; margin-top: 10px; }
+.tm-add { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }

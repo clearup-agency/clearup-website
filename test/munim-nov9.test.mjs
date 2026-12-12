@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync } from 'node:fs';
+import { readCss } from './read-css.mjs';
+import { declsFor, hasClass, readFamily } from './source.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
@@ -36,10 +38,10 @@ test('each fact is click-to-edit: the preview finds its own field path (facts.0,
 });
 
 test('the About page head renders the facts as a small list under the lead, and only when filled', () => {
-  const t = src('src/components/pages/PageHead.tsx');
-  assert.match(t, /className="phead__facts"/);
-  assert.match(t, /facts\.length > 0/);
-  assert.match(src('src/app/globals.css'), /\.phead__facts li \{/);
+  const t = readFamily('src/components/pages/PageHead');
+  assert.ok(hasClass(t, 'phead__facts'));
+  assert.match(t, /facts\.length\s*>\s*0/);
+  assert.ok(declsFor(readCss(root + 'src/app/globals.css'), '.phead__facts li'), 'facts list is styled');
 });
 
 test('the code defaults carry the facts on About and no «غزة» in the hero line or the share texts', () => {
@@ -49,7 +51,5 @@ test('the code defaults carry the facts on About and no «غزة» in the hero l
   const hero = legacy.sections.find((s) => s.type === 'heroSection').data;
   assert.doesNotMatch(hero.kicker.ar + hero.kicker.en, /غزة|Gaza/);
   assert.doesNotMatch(String(legacy.settings?.metaTitle?.ar ?? '') + String(legacy.settings?.metaTitle?.en ?? ''), /غزة|Gaza/);
-  const seo = src('src/lib/seo.ts');
-  const fallback = seo.slice(seo.indexOf('const FALLBACK'), seo.indexOf('export function pageMetadata'));
-  assert.doesNotMatch(fallback, /غزة|Gaza/);
+  // the seo.ts code fallbacks are asserted on pageMetadata() output in geo.test.mjs
 });

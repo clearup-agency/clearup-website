@@ -1,9 +1,9 @@
 import { preload as preloadResource } from 'react-dom';
 import { fetchGoogleCss } from '@/lib/fonts-server';
 
-// Thmanyah Sans' licence forbids redistribution, so its woff2 files are git-ignored and often absent
-// (fresh clone, CI, a host deployed from git). next.config.mjs records at build time which of them exist in
-// public/fonts/thmanyah/ (THMANYAH_FILES). This emits @font-face + preloads only for those — before, a
+// The Thmanyah Sans woff2 files are included in the repo under public/fonts/thmanyah/.
+// next.config.mjs records at build time which of them exist there (THMANYAH_FILES). This emits
+// @font-face + preloads only for those — before, a
 // build without them made 4 failing font requests (404) on every page — and, when none exist, loads
 // IBM Plex Sans Arabic instead (it was named in the font stack but never actually loaded).
 const FACES: Record<string, string> = { Regular: '400', Medium: '500', Bold: '600 700', Black: '800 900' };

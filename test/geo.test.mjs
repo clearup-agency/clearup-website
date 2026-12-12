@@ -126,8 +126,6 @@ test('llms.txt and llms-full.txt: both languages, every page and case, no placeh
 });
 
 test('robots: everything closed while noindex; AI crawlers named and allowed once indexable', async () => {
-  const src = readFileSync(root + 'src/app/robots.ts', 'utf8');
-  for (const b of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'Bingbot']) assert.ok(src.includes(`'${b}'`), b);
   const R = await bundle('src/app/robots.ts', 'robots.mjs');
   const env = { ...process.env };
   try {
@@ -137,7 +135,43 @@ test('robots: everything closed while noindex; AI crawlers named and allowed onc
     delete process.env.VERCEL_ENV;
     const R2 = await bundle('src/app/robots.ts', 'robots2.mjs');
     const rules = R2.default().rules;
-    assert.ok(rules[0].userAgent.includes('GPTBot') && rules[0].allow === '/');
+    // every AI/search crawler is named in the allow rule (asserted on the returned rules, not the source)
+    for (const b of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'Bingbot']) {
+      assert.ok([].concat(rules[0].userAgent).includes(b), b);
+    }
+    assert.equal(rules[0].allow, '/');
     assert.ok(rules.every((r) => r.disallow.includes('/admin')));
   } finally { process.env = env; }
+});
+
+test('seo.ts: paths, hreflang, metadata fallbacks (no «غزة»/Gaza), JSON-LD facts only from settings', async () => {
+  const S = await bundle('src/lib/seo.ts', 'seo.mjs');
+  assert.equal(S.langPath('ar'), '/ar/');
+  assert.equal(S.langPath('en', 'services'), '/en/services/'); // Nov 24, 2026: «الخدمات والنظام» became «البرامج» at /programs/
+  assert.equal(S.langPath('ar', 'home'), '/ar/');
+  assert.deepEqual(S.languageAlternates('about'), { ar: '/ar/about/', en: '/en/about/', 'x-default': '/ar/about/' });
+  assert.ok(S.abs('/ar/').endsWith('/ar/') && S.abs('https://x.example/a') === 'https://x.example/a');
+  // with nothing in settings, the code fallbacks are used — and carry no «غزة»/Gaza (Munim, Nov 9)
+  for (const lang of ['ar', 'en']) {
+    const m = S.pageMetadata(lang, {});
+    assert.doesNotMatch(m.title.absolute + m.description, /غزة|Gaza/);
+    assert.equal(m.alternates.canonical, `/${lang}/`);
+    assert.equal(m.openGraph.images[0].url, `/brand/og-${lang}.jpg`);
+    assert.equal(m.twitter.card, 'summary_large_image');
+  }
+  // admin values win; a page title is suffixed, never replacing the site name
+  const m = S.pageMetadata('en', { metaTitle: 'Site', metaDescription: 'Desc', ogImage: { src: '/og.png', alt: 'Alt' } }, { slug: 'work', title: 'Our work' });
+  assert.equal(m.title.absolute, 'Our work — ClearUp');
+  assert.equal(m.description, 'Desc');
+  assert.equal(m.openGraph.images[0].url, '/og.png');
+  // JSON-LD: duplicate/non-http socials dropped, WhatsApp only when it is a real number
+  const g = S.jsonLd('en', { socials: [{ url: 'https://instagram.com/x' }, { url: 'https://instagram.com/x' }, { url: 'javascript:alert(1)' }], instagram: 'https://instagram.com/x', whatsapp: '+970 59', email: 'a@b.ps' });
+  const org = g['@graph'][0];
+  assert.deepEqual(org.sameAs, ['https://instagram.com/x']);
+  assert.equal(org.telephone, undefined, 'a formatted number is not published as-is');
+  assert.equal(org.contactPoint[0].email, 'a@b.ps');
+  const g2 = S.jsonLd('ar', { whatsapp: '970599000000', city: 'غزة، فلسطين' });
+  assert.equal(g2['@graph'][0].telephone, '+970599000000');
+  assert.equal(g2['@graph'][0].address.addressLocality, 'غزة');
+  assert.equal(g2['@graph'][1]['@type'], 'WebSite');
 });

@@ -170,6 +170,17 @@ test('flow: invalid input → 400 with the field errors; the 6th message in an h
   assert.equal(f.calls[0].init.headers['idempotency-key'].startsWith('cu-'), true);
 });
 
+test('flow: an async (database-backed) limiter is awaited; its refusal is the same 429', async () => {
+  const f = mockFetch([]);
+  const seen = [];
+  const limiter = async (key, now) => { seen.push([key, now]); return seen.length > 1 ? { ok: false, reason: 'global' } : { ok: true }; };
+  const ctx = { ip: '6.6.6.6', env: { RESEND_API_KEY: 're_x' }, contactTo: 'admin@clearup.ps', limiter, fetchImpl: f, now: T0, log: silent };
+  assert.equal((await C.handleContact({ ...good, t: 9000 }, ctx)).status, 200);
+  assert.deepEqual(await C.handleContact({ ...good, t: 9000 }, ctx), { status: 429, body: { ok: false, reason: 'rate' } });
+  assert.deepEqual(seen, [['6.6.6.6', T0], ['6.6.6.6', T0]]);
+  assert.equal(f.calls.length, 1);
+});
+
 test('the admin schema has «إيميل استقبال الرسائل» in the contact group and the form texts', () => {
   const schema = JSON.parse(readFileSync(new URL('../src/admin/schema.json', import.meta.url), 'utf8'));
   const f = schema.settings.fields.find((x) => x.name === 'contactTo');

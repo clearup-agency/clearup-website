@@ -20,8 +20,9 @@ for (const lang of ['ar', 'en']) {
     assert.match(html, lang === 'ar' ? /dir="rtl"/ : /dir="ltr"/);
   });
 }
-// Thmanyah's files are git-ignored (licence): with them the page inlines their @font-face; without them it must
-// not reference them at all (that was 4 × 404 per page view) and loads IBM Plex Sans Arabic instead.
+// Thmanyah's files are intentionally committed in the repo (public/fonts/thmanyah/, Mohamed's call):
+// the page inlines their @font-face. If they were ever missing, it must not reference them at all
+// (that was 4 × 404 per page view) and loads IBM Plex Sans Arabic instead.
 const thmInRepo = existsSync(new URL('../public/fonts/thmanyah/thmanyahsans-Regular.woff2', import.meta.url));
 test('the site font: Thmanyah Sans when its files are present, else IBM Plex Sans Arabic — never a missing file', { skip }, () => {
   const cssDirs = ['_next/static/css/', '_next/static/chunks/'].filter((p) => existsSync(new URL(p, site)));

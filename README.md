@@ -118,6 +118,6 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 - المتغيرات كلها موصوفة في [`.env.example`](.env.example).
 - لإضافة نوع قسم جديد: عرّف حقوله في `src/admin/schema.json`، واكتب شكله في `src/components/`، وأضفه في `src/components/Sections.tsx`.
-- ملفات خط ثمانية في `public/fonts/thmanyah/` تخضع لترخيص ثمانية: مجانية للاستخدام لكن لا يجوز إعادة توزيعها.
+- ملفات خط ثمانية موجودة في الريبو في `public/fonts/thmanyah/` وتخضع لترخيص ثمانية.
 
 </div>

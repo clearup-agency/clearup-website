@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, hasClass, readFamily, tagCount } from './source.mjs';
 
 // Nov 9, 2026 (Mohamed: «بدي أضيف فيديو رابع، خامس، عاشر… وكم واحد بيظهر بالرئيسية، وأعيد ترتيبهم»): the
 // testimonial videos have one admin order (drag), a «يظهر بالرئيسية» switch each and «عدد الفيديوهات بالرئيسية»
@@ -78,26 +79,26 @@ test('drag order = the order on Home and on «أعمالنا» (stored on Home\'
 });
 
 test('«شوف كل الآراء» on Home only when there are more videos than it shows, linking to «أعمالنا»#testimonials', () => {
-  const p = read('src/components/pages/Proof.tsx') + read('src/components/pages/TestimonialCard.tsx');
+  const p = codeOnly(readFamily('src/components/pages/Proof', 'src/components/pages/TestimonialCard'));
   assert.match(p, /شوف كل الآراء/);
-  assert.match(p, /ctx\.links\.work \+ '#testimonials'/);
-  assert.match(p, /const more = home && all\.length > cards\.length/);
-  assert.match(p, /id="testimonials"/);
+  assert.match(p, /ctx\.links\.work\s*\+\s*['"]#testimonials['"]/);
+  assert.match(p, /more\s*=\s*home\s*&&\s*all\.length\s*>\s*cards\.length/);
+  assert.match(p, /id\s*=\s*["']testimonials["']/);
   assert.equal(T.TESTIMONIALS_MAX, 50);
 });
 
 test('admin: the testimonials section has the videos card (drag, «يظهر بالرئيسية», «عدد الفيديوهات بالرئيسية», add)', () => {
-  const m = read('src/admin/ui/TestimonialsManager.tsx');
+  const m = codeOnly(readFamily('src/admin/ui/TestimonialsManager'));
   for (const s of ['عدد الفيديوهات بالرئيسية', 'يظهر بالرئيسية', 'إضافة فيديو جديد', 'useSortable', '/admin/stories/']) assert.ok(m.includes(s), s);
   // the same list as the site: built with the public buildView + testimonialCards
-  assert.match(m, /buildView\(snapshotToRaw\(content\)/);
-  assert.match(m, /testimonialCards\(view\.ctx\.cases, d\.order\)/);
-  const le = read('src/admin/ui/LiveEditor.tsx');
-  assert.match(le, /<TestimonialsManager/);
+  assert.match(m, /buildView\(\s*snapshotToRaw\(content\)/);
+  assert.match(m, /testimonialCards\(\s*view\.ctx\.cases\s*,\s*d\.order\s*\)/);
+  const le = codeOnly(readFamily('src/admin/ui/LiveEditor'));
+  assert.ok(tagCount(le, 'TestimonialsManager') >= 1);
   const schema = JSON.parse(read('src/admin/schema.json'));
   const f = schema.sections.find((x) => x.name === 'proofSection').fields.map((x) => x.name);
   for (const k of ['limit', 'order', 'onHome', 'allTestimonials']) assert.ok(f.includes(k), k);
-  const sm = read('src/admin/ui/StoriesManager.tsx');
+  const sm = codeOnly(readFamily('src/admin/ui/StoriesManager'));
   assert.match(sm, /فيديو العميل وهو بيحكي/);
   assert.match(sm, /جملة قصيرة تظهر على الفيديو/);
 });

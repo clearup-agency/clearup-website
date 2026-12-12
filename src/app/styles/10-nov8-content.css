@@ -1,0 +1,190 @@
+/* ===== Nov 8, 2026 batch — ClearUp's content file: real logo, five services, testimonials (video + challenge/solution),
+   works stories, tools, stats, «تناسبك إذا», founder without a photo. Mobile first. ===== */
+.logo-full { display: block; height: 30px; width: auto; }
+.logo-full--xl { height: clamp(44px, 6vw, 72px); }
+.foot__brand { flex-direction: column; align-items: flex-start; gap: 12px; }
+.foot__tag { direction: rtl; font-size: .9rem; color: rgba(245,247,250,.7); }
+html[lang="en"] .foot__tag { direction: ltr; }
+@media (max-width: 760px) { .nav .logo-full { height: 25px; } }
+
+/* stats */
+.xstats { padding-block: var(--sec-s); }
+
+/* five services — compact cards (Home) */
+.offer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--gap-card); counter-reset: none; }
+.ocard { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; background: #fff; border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); transition: border-color .25s, transform .3s var(--ease); }
+.ocard:hover { border-color: var(--purple); transform: translateY(-3px); }
+.ocard__i { font-size: .8rem; font-weight: 700; color: var(--second); letter-spacing: .08em; }
+.ocard__t { font-size: var(--t-h3); line-height: 1.35; }
+.ocard__d { color: var(--muted); font-size: .95rem; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ocard__go { margin-top: auto; padding-top: 6px; color: var(--purple); }
+html[dir="rtl"] .ocard__go .arrow { transform: scaleX(-1); }
+
+/* five services — full (Services page) */
+.offer__list { display: flex; flex-direction: column; gap: clamp(16px, 2.4vw, 28px); }
+.oserv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; background: #fff; border: var(--card-border); border-radius: var(--r-card); padding: var(--pad-card); scroll-margin-top: 90px; }
+.oserv__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.oserv__i { font-weight: 700; color: var(--second); font-size: .85rem; letter-spacing: .08em; }
+.oserv__t { font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1.3; }
+.oserv__en { flex-basis: 100%; font-size: .82rem; color: var(--muted); }
+.oserv__d { font-size: var(--t-lead); line-height: 1.75; max-width: 46em; }
+.oserv__part { margin-top: 16px; }
+.oserv__part h4 { font-size: .8rem; font-weight: 700; color: var(--purple); letter-spacing: .06em; margin: 0 0 6px; }
+.oserv__part p { color: var(--muted); max-width: 46em; }
+.oserv__incl { display: grid; gap: 6px; }
+.oserv__incl li { position: relative; padding-inline-start: 18px; color: var(--ink); line-height: 1.6; }
+.oserv__incl li::before { content: ""; position: absolute; inset-inline-start: 0; top: .7em; width: 8px; height: 8px; background: var(--second); border-radius: 3px 0 3px 0; }
+.oserv .link { margin-top: 16px; }
+.oserv__vh { font-size: .8rem; font-weight: 700; color: var(--purple); letter-spacing: .06em; margin-bottom: 8px; }
+.oserv__vrow { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 12px; }
+.oserv__vid .tvid__label { font-size: .78rem; padding: 30px 10px 10px; }
+.oserv__vid .clip__play { width: 46px; height: 46px; }
+@media (min-width: 900px) {
+  .oserv { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "h v" "b v"; column-gap: clamp(28px, 4vw, 60px); }
+  .oserv--novid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "b"; }
+  .oserv__h { grid-area: h; } .oserv__body { grid-area: b; } .oserv__vids { grid-area: v; align-self: start; }
+}
+
+/* works / behind the scenes stories: same rings as the testimonials row */
+.wstories .shead { margin-bottom: clamp(20px, 3vw, 36px); }
+
+/* testimonials (Nov 9, 2026 — Mohamed: on a phone the card was taller than the screen and hid the heading).
+   The video IS the card: the client's name, role, one short line and «القصة كاملة» sit on a dark gradient over the
+   bottom of the video; the rest of the story opens in the «القصة كاملة» panel. Phones: a smaller card (about two
+   thirds of the screen wide, 3:4) in a sideways row with the next card peeking, so the heading and a card share
+   one screen. Same component on Home, «أعمالنا» and the admin preview. */
+.tvcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--gap-card); max-width: 1120px; }
+.tvcard { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-card); background: var(--ink); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.tvcard__vid { border-radius: 0; aspect-ratio: 4 / 5; }
+.tvcard__vid:focus-visible { outline-offset: -4px; outline-color: #fff; }
+.tvcard__vid .tvid__label { display: none; }               /* the overlay below names the client */
+.tvcard__vid .clip__play { bottom: 34%; width: 56px; height: 56px; }  /* the play button sits above the overlay */
+.tvcard__body { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 76px 18px 16px; color: #fff; background: linear-gradient(to top, rgba(11, 11, 15, .97) 0%, rgba(11, 11, 15, .92) 42%, rgba(11, 11, 15, .6) 72%, rgba(11, 11, 15, 0) 100%); text-shadow: 0 1px 2px rgba(11, 11, 15, .6); pointer-events: none; }
+.tvcard__body :is(a, button), .tvcard .tstory { pointer-events: auto; }   /* taps on the gradient reach the video */
+.tvcard__who { display: flex; flex-direction: column; gap: 1px; }
+.tvcard__who b { font-size: 1.1rem; line-height: 1.35; color: #fff; }
+.tvcard__who span { font-size: .8rem; color: rgba(245, 247, 250, .8); }
+.tvcard__short { color: rgba(245, 247, 250, .9); line-height: 1.5; font-size: .88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tvcard .tvcard__go { margin-top: 2px; color: #fff; font-size: .9rem; }
+@media (hover: hover) {
+  .tvcard:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgba(11, 11, 15, .45); }
+  .tvcard__short { max-height: 0; opacity: 0; transform: translateY(6px); transition: max-height .4s var(--ease), opacity .35s, transform .4s var(--ease); }
+  .tvcard:hover .tvcard__short, .tvcard:focus-within .tvcard__short { max-height: 3em; opacity: 1; transform: none; }
+}
+@media (max-width: 760px) {
+  .tvcards { grid-auto-flow: column; grid-auto-columns: min(64%, 250px); grid-template-columns: none; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-width: none; }
+  .tvcards::-webkit-scrollbar { display: none; }
+  .tvcard { scroll-snap-align: start; }
+  .tvcard__vid { aspect-ratio: 3 / 4; }
+  .tvcard__vid .clip__play { bottom: 38%; width: 48px; height: 48px; }
+  .tvcard__vid .clip__play::after { border-top-width: 9px; border-bottom-width: 9px; border-left-width: 14px; transform: translateX(2px); }
+  .tvcard__body { gap: 4px; padding: 48px 14px 12px; }
+  .tvcard__who b { font-size: 1rem; }
+  .tvcard__who span { font-size: .75rem; }
+  .tvcard__short { font-size: .8rem; }
+  .tvcard .tvcard__go { font-size: .82rem; }
+}
+
+/* «عملاؤنا يحكون» as one row (Nov 11, 2026 — Mohamed: the videos were huge with 2 of them — the grid stretched each
+   card to half the width — and a click opened a story that closed itself at the end). Now: the same card size
+   whatever the count — 4 in a row on a laptop, 3 on a tablet, about 1.4 on a phone — and more scroll sideways
+   (snap; arrows on a laptop, swipe on a phone). A click plays the video in the card with its controls
+   (VideoPlayer.tsx); × brings the poster back. */
+.tvrail { position: relative; max-width: 1120px; }
+.tvcards.tvrail__track { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 3 * var(--gap-card)) / 4); gap: var(--gap-card); max-width: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: 2px; padding: 8px 2px 12px; margin: -8px -2px -12px; scrollbar-width: none; }
+.tvcards.tvrail__track::-webkit-scrollbar { display: none; }
+.tvrail__track > .tvcard { scroll-snap-align: start; }
+.tvrail__btn { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 46px; height: 46px; margin-top: -23px; padding: 0; border: 0; border-radius: 50%; background: var(--purple); color: #fff; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(11, 11, 15, .55); transition: opacity .25s, transform .25s var(--ease), background .25s; }
+.tvrail__btn--prev { inset-inline-start: -23px; }
+.tvrail__btn--next { inset-inline-end: -23px; }
+.tvrail__btn--next svg { transform: scaleX(-1); }
+[dir='rtl'] .tvrail__btn svg { transform: scaleX(-1); }
+[dir='rtl'] .tvrail__btn--next svg { transform: none; }
+.tvrail__btn:hover:not(:disabled) { transform: scale(1.06); background: var(--deep, #3b1366); }
+.tvrail__btn:disabled { opacity: 0; pointer-events: none; }
+.tvrail__btn:focus-visible { outline: 3px solid var(--lilac, #c9a7f5); outline-offset: 3px; }
+/* the playing video fills the card; the overlay steps aside so the controls are free */
+.tvid--on { cursor: default; background: #000; }
+.tvid--on :is(video, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+.tvcard.is-playing .tvcard__body { display: none; }
+.tvcard.is-playing { transform: none; }
+.tvid__x { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(11, 11, 15, .6); color: #fff; cursor: pointer; }
+.tvid__x:hover { background: var(--purple); }
+/* an Instagram reel: a plain centred player (Instagram's own controls; no clock, no auto-close) — the same crop as the
+   story viewer's (.sview__embed--instagram), so only the reel shows */
+.tvmodal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(11, 11, 15, .82); backdrop-filter: blur(6px); }
+.tvmodal__box { position: relative; height: min(86vh, 780px); max-width: calc(100vw - 32px); aspect-ratio: 9 / 16; overflow: hidden; border-radius: 18px; background: #000; container-type: inline-size; box-shadow: 0 30px 80px -30px rgba(92, 32, 150, .7); }
+.tvmodal__x { position: fixed; top: 16px; inset-inline-end: 16px; width: 44px; height: 44px; background: rgba(255, 255, 255, .14); }
+@media (max-width: 760px) { .tvmodal__box { height: auto; width: min(100%, calc((100vh - 120px) * 9 / 16)); } }
+/* Nov 14, 2026 (Mohamed): the hero video, «عملاؤنا يحكون» and the services' videos open like a story — laptop: a
+   centred 9:16 player (not full screen) with × at its top; phone: the whole screen, black, with × at the top */
+.tvmodal--video .tvmodal__box { height: min(88vh, 820px); height: min(88dvh, 820px); width: auto; max-width: calc(100vw - 32px); }
+.tvmodal--video video, .tvmodal--video iframe { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; border: 0; }
+.tvmodal--video .tvmodal__x { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 3; width: 42px; height: 42px; background: rgba(11, 11, 15, .55); }
+@media (max-width: 760px) {
+  .tvmodal--video { padding: 0; background: #000; backdrop-filter: none; }
+  .tvmodal--video .tvmodal__box { width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .tvmodal--video .tvmodal__x { top: calc(12px + env(safe-area-inset-top)); inset-inline-end: calc(12px + env(safe-area-inset-right)); width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) { .tvmodal--video .tvmodal__box { animation: vmodalIn .22s var(--ease); } }
+@keyframes vmodalIn { from { opacity: 0; transform: scale(.96); } }
+@media (max-width: 1100px) { .tvcards.tvrail__track { grid-auto-columns: calc((100% - 2 * var(--gap-card)) / 3); } }
+@media (max-width: 760px) {
+  .tvcards.tvrail__track { grid-auto-columns: min(70%, 280px); gap: 12px; }
+  .tvrail__btn { display: none; }
+}
+@media (hover: none) { .tvrail__btn { display: none; } }
+
+/* «قصص أخرى» on a client page (Nov 9, 2026 — Mohamed: cards, not story rings): the testimonial cards above, plus a
+   client card for a client with no testimonial video — same size, same overlay; the whole card links its page */
+.cs__more .tvcards { margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.ccard__in { display: block; color: inherit; text-decoration: none; height: 100%; }
+.ccard__in:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.ccard__media { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: linear-gradient(160deg, var(--purple, #5C2096), #2a0f45); }
+.ccard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease); }
+.ccard__media img.ccard__logo { position: static; width: 34%; height: auto; object-fit: contain; border-radius: 16px; }
+.ccard__media b { font-size: 4rem; color: rgba(255, 255, 255, .85); }
+.ccard .tvcard__body { pointer-events: auto; }
+@media (hover: hover) { .ccard:hover .ccard__media img:not(.ccard__logo) { transform: scale(1.04); } }
+@media (max-width: 760px) {
+  .cs__more .tvcards { grid-template-columns: none; }
+  .ccard__media { aspect-ratio: 3 / 4; }
+}
+
+/* tools */
+.tools { background: var(--paper-2); }
+.tools__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--gap-card); }
+.tool { display: flex; flex-direction: column; width: 100%; height: 100%; text-align: start; background: #fff; border: var(--card-border); border-radius: var(--r-card); overflow: hidden; transition: border-color .25s, transform .3s var(--ease); }
+.tool:hover { border-color: var(--purple); transform: translateY(-3px); }
+.tool__pic { display: block; padding: 18px 18px 6px; background: #fff; }
+.tool__pic img { width: 100%; height: auto; aspect-ratio: 400 / 260; }
+.tool__txt { display: flex; flex-direction: column; gap: 4px; padding: 10px var(--pad-card) var(--pad-card); }
+.tool__name { font-size: 1.15rem; }
+.tool__en { font-size: .78rem; color: var(--second); font-weight: 600; }
+.tool__desc { color: var(--muted); font-size: .92rem; line-height: 1.65; }
+.tool__dlg { width: min(94vw, 980px); max-height: 92vh; padding: 0; border: 0; border-radius: var(--r-card); background: #fff; color: var(--ink); overflow: auto; }
+.tool__dlg::backdrop { background: rgba(11,11,15,.72); }
+.tool__dlg figure { padding: clamp(16px, 3vw, 36px); }
+.tool__dlg img { width: 100%; height: auto; }
+.tool__dlg figcaption { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 14px; font-size: .95rem; }
+.tool__dlg figcaption span { flex-basis: 100%; color: var(--muted); }
+.tool__dlg form { position: absolute; top: 10px; inset-inline-end: 10px; }
+.tool__x { width: 40px; height: 40px; border-radius: 50%; background: var(--paper-2); font-size: 1.5rem; line-height: 1; }
+
+/* «لا تناسبك إذا / تناسبك إذا» */
+.fit__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-card); }
+.fit__col { border-radius: var(--r-card); padding: var(--pad-card); border: var(--card-border); background: #fff; }
+.fit__col--yes { background: var(--purple); color: #fff; border-color: var(--purple); }
+.fit__col h3 { font-size: var(--t-h3); margin-bottom: 14px; }
+.fit__col ul { display: grid; gap: 10px; }
+.fit__col li { display: flex; gap: 10px; line-height: 1.6; }
+.fit__ic { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: .2em; border-radius: 6px 0 6px 0; font-size: .85rem; font-weight: 700; background: var(--paper-2); color: var(--muted); }
+.fit__col--yes .fit__ic { background: rgba(255,255,255,.16); color: var(--yellow); }
+@media (max-width: 760px) { .fit__cols { grid-template-columns: 1fr; } }
+
+/* founder without a photo yet + the message in paragraphs */
+.founder--nophoto .founder__grid { grid-template-columns: minmax(0, 1fr); max-width: 52em; }
+.founder__body + .founder__body { margin-top: 0; }
+.founder__sign { font-weight: 600; margin-bottom: 18px; }
+.founder__bio { font-size: .92rem; color: var(--muted); max-width: 40em; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: 18px; }
+

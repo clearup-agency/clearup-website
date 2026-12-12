@@ -1,0 +1,46 @@
+/* ---------- nav ---------- */
+.nav { position: fixed; inset-inline: 0; top: 0; z-index: 50; background: rgba(245,247,250,.94); border-bottom: 1px solid var(--line); }
+.nav__in { display: flex; align-items: center; gap: 22px; height: 70px; }
+.brand { display: flex; align-items: center; gap: 10px; direction: ltr; }
+.brand__word { font-weight: 700; letter-spacing: .14em; font-size: .95rem; white-space: nowrap; }
+.nav__cta-s { display: none; }
+.brand__word--xl { font-size: clamp(2.4rem, 7vw, 6rem); letter-spacing: .06em; line-height: 1; }
+.concept-chip { font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: .3em .6em; border: 1px dashed var(--second); color: var(--second); border-radius: 6px 0 6px 0; }
+.nav__links { display: flex; gap: 26px; margin-inline-start: auto; font-size: .92rem; font-weight: 500; }
+.nav__links a { position: relative; }
+.nav__links a::after { content: ''; position: absolute; inset-inline: 0; bottom: -4px; height: 1.5px; background: var(--purple); transform: scaleX(0); transform-origin: var(--origin, right); transition: transform .3s var(--ease); }
+html[dir="ltr"] .nav__links a::after { --origin: left; }
+.nav__links a:hover::after { transform: scaleX(1); }
+.nav__lang { font-weight: 600; font-size: .9rem; padding: .35em .7em; border: 1px solid var(--line); border-radius: 8px 0 8px 0; }
+.nav__lang:hover { border-color: var(--ink); }
+
+/* ---------- hero ---------- */
+.kicker { display: inline-flex; align-items: center; gap: .7em; font-weight: 600; font-size: .95rem; color: var(--purple); margin-bottom: clamp(18px, 3vh, 30px); }
+.kicker .sq { width: 12px; height: 12px; background: var(--purple); border-radius: 4px 0 4px 0; }
+.display { font-size: var(--t-display); font-weight: 700; line-height: 1.18; letter-spacing: 0; }
+html[lang="en"] .display { letter-spacing: -.035em; line-height: 1.02; font-size: clamp(2.3rem, 4.9vw, 5.2rem); }
+.display span { display: block; }
+.display__l2 { color: var(--purple); }
+.lead { font-size: var(--t-lead); color: var(--muted); max-width: 34em; margin-top: clamp(18px, 3vh, 30px); margin-bottom: clamp(24px, 4vh, 40px); }
+
+.num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.clip__play { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(245,247,250,.92); }
+.clip__play::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid var(--purple); transform: translateX(1px); }
+
+/* ---------- clients ---------- */
+.clients { border-bottom: 1px solid var(--line); background: var(--paper); }
+.clients__in { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 32px; padding-block: 22px; }
+.clients__label { font-size: var(--t-small); color: var(--muted); display: grid; gap: 4px; }
+.marquee { overflow: hidden; direction: ltr; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+/* endless row: two identical groups, each with its own trailing gap; the track moves exactly one group (−50 %) */
+.marquee__track { display: flex; width: max-content; animation: marquee var(--dur, 36s) linear infinite; will-change: transform; }
+html[dir="rtl"] .marquee__track { animation-direction: reverse; }
+.marquee__group { display: flex; flex: none; gap: 56px; padding-inline-end: 56px; }
+html[dir="rtl"] .marquee__group li { direction: rtl; }
+@media (hover: hover) { .marquee:hover .marquee__track { animation-play-state: paused; } } /* WCAG 2.2.2: moving content can be paused */
+[tabindex="-1"]:focus { outline: none; } /* focus targets moved to by script (quiz, booking gate) */
+.marquee__track li { font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; color: var(--ink); opacity: .78; white-space: nowrap; }
+.marquee__track li::before { content: ''; display: inline-block; width: .5em; height: .5em; background: var(--lav); border-radius: 3px 0 3px 0; margin-inline-end: .6em; vertical-align: .12em; }
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes marquee-rtl { to { transform: translateX(50%); } }
+

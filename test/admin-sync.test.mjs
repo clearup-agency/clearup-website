@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sep } from 'node:path';
+import { codeOnly, readFamily } from './source.mjs';
 
 // One site (Mohamed, Nov 8, 2026: «الموقع الي بظهر في لوحة الادمن للتعديل غير الموقع الي بظهر على رابط فيرسل
 // النهائي»): the admin's live preview renders exactly the page visitors get, and the content the admin edits is
@@ -72,10 +73,10 @@ test('content stored in site_v2 (a JSON round trip of the legacy-derived snapsho
 });
 
 test('the admin preview frame asks for the visitors’ rendering, and the migration never overwrites admin content', () => {
-  const pf = readFileSync(root + 'src/admin/ui/PreviewFrame.tsx', 'utf8');
-  assert.match(pf, /editor: true/);
-  assert.doesNotMatch(pf, /preview: true \}/);
+  const pf = codeOnly(readFamily('src/admin/ui/PreviewFrame'));
+  assert.match(pf, /editor:\s*true/);
+  assert.doesNotMatch(pf, /preview:\s*true\s*\}/);
   const mig = readFileSync(root + 'scripts/pages-migrate.mjs', 'utf8');
   assert.match(mig, /site_v2 already has content/);
-  assert.match(mig, /if \(vs\.rows\.length \|\| vr\.rows\.length\)/);
+  assert.match(mig, /if\s*\(\s*vs\.rows\.length\s*\|\|\s*vr\.rows\.length\s*\)/);
 });

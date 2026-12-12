@@ -1,0 +1,127 @@
+/* ---------- site polish (Nov 2026): empty = hidden, booking, mobile bar, testimonials, 404 ---------- */
+/* hero: the swash of «نبني» never runs into the line below */
+
+/* «آراء العملاء»: number → quote → who → video → the full story */
+.tgrid { display: flex; flex-wrap: wrap; justify-content: center; }
+.tgrid > .tcard { flex: 0 1 calc((100% - 2 * var(--gap-card)) / 3); min-width: 0; }
+.tgrid--1 > .tcard { flex-basis: min(100%, 460px); }
+.tgrid--2 > .tcard { flex-basis: calc((100% - var(--gap-card)) / 2); max-width: 520px; }
+.tgrid--4 > .tcard { flex-basis: calc((100% - 3 * var(--gap-card)) / 4); }
+.tcard { display: flex; flex-direction: column; }
+.tcard__body { padding-bottom: 6px; }
+.tcard__num { display: grid; gap: 2px; }
+.tcard__num b { font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 900; line-height: 1; color: var(--purple); }
+.tcard__num span { color: var(--muted); font-size: .92rem; font-weight: 600; }
+.tcard .tcard__vid { flex: none; }
+.tcard__client { margin: auto var(--pad-card) var(--pad-card); padding-top: 14px; color: inherit; text-decoration: none; }
+.tcard__body + .tcard__client { margin-top: 10px; }
+.tcard__client--plain { cursor: default; }
+.tcard__name { white-space: normal; line-height: 1.35; }
+@media (max-width: 1040px) { .tgrid > .tcard, .tgrid--4 > .tcard { flex-basis: calc((100% - var(--gap-card)) / 2); } }
+@media (max-width: 680px) {
+  .tgrid > .tcard, .tgrid--1 > .tcard, .tgrid--2 > .tcard, .tgrid--4 > .tcard { flex-basis: 100%; max-width: none; }
+  .tcard--video { display: flex; }
+  .tcard--video .tcard__vid { aspect-ratio: 4 / 5; height: auto; min-height: 0; max-height: 70vh; }
+}
+
+/* a link that was pressed: pressed look + a small spinner while the next page loads */
+.plink { position: relative; -webkit-tap-highlight-color: transparent; transition: transform .12s, opacity .12s; }
+.plink:active { transform: scale(.98); opacity: .8; }
+.plink__spin { display: none; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; color: var(--purple); animation: plinkSpin .7s linear infinite; }
+.plink.is-busy { opacity: .75; }
+.plink.is-busy .plink__spin { display: inline-block; }
+.plink.is-busy .arrow { display: none; }
+@keyframes plinkSpin { to { transform: rotate(360deg); } }
+.ccard__link:active { transform: scale(.985); transition: transform .12s; }
+@media (prefers-reduced-motion: reduce) { .plink__spin { animation-duration: 2s; } }
+
+/* booking: the promise beside the button */
+.book__promise { font-size: .92rem; line-height: 1.6; color: rgba(245,247,250,.82); background: none; padding: 0; }
+.book__promise.ph-inline { background: rgba(245,247,250,.12); padding: .3em .5em; }
+.gate { flex-wrap: wrap; }
+.gate__promise { flex-basis: 100%; margin-top: 4px; }
+
+/* footer: book a free call / WhatsApp */
+.foot__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+.foot__cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* stories: the admin's note while the section is hidden from visitors */
+.cstories__rule { margin-top: 14px; font-size: .85rem; padding: .5em .8em; }
+
+/* phone: a fixed bar at the bottom — book a free call + WhatsApp (+ the chat button sits in it) */
+.mbar { display: none; }
+@media (max-width: 760px) {
+  /* one «احجز مكالمة» on phones: the bar below; the header keeps logo + language + menu (Mohamed, Nov 8) */
+  .nav .btn--sm { display: none; }
+  .mbar { display: flex; position: fixed; z-index: 55; inset-inline: 0; bottom: 0; gap: 8px; align-items: center;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(245,247,250,.94); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); }
+  .mbar--chat-left { padding-left: 76px; } .mbar--chat-right { padding-right: 76px; }
+  .mbar__book { flex: 1; justify-content: center; min-height: 48px; }
+  .mbar__wa { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px 0 14px 0; background: #fff; border: 1px solid var(--line); color: var(--purple); }
+  .mbar__wa svg { width: 24px; height: 24px; }
+  body:has(.mbar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* the chat button lives inside the bar instead of floating over the page (it covered the hero buttons) */
+  body:has(.mbar) .cbw { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  body:has(.mbar) .cbw--left { left: 12px; } body:has(.mbar) .cbw--right { right: 12px; }
+  body:has(.mbar) .cbw__btn { width: 52px; height: 52px; }
+}
+
+/* 404 */
+.nf { min-height: 100vh; display: grid; place-items: center; padding: 48px 20px; background: var(--paper); }
+.nf__card { width: min(100%, 620px); display: grid; gap: 28px; }
+.nf__brand { display: inline-flex; }
+.nf__code { font-size: clamp(4.5rem, 16vw, 8rem); font-weight: 900; line-height: 1; color: var(--purple); font-variant-numeric: tabular-nums; }
+.nf__block { display: grid; gap: 10px; }
+.nf__block h1, .nf__block h2 { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.35; }
+.nf__block p { color: var(--muted); }
+.nf__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.nf__block--en { direction: ltr; text-align: left; padding-top: 22px; border-top: 1px solid var(--line); font-family: var(--f-en, inherit); }
+html[lang="en"] .nf__block--en { order: -1; padding-top: 0; border-top: 0; }
+html[lang="en"] .nf__block:not(.nf__block--en) { padding-top: 22px; border-top: 1px solid var(--line); }
+html[lang="en"] .nf__code { order: -2; }
+html[lang="en"] .nf__brand { order: -3; }
+
+/* testimonial cards: the name keeps its line, «شاهد القصة كاملة» drops below when there is no room; on wide
+   screens the video fills the card so the four cards end level */
+.tcard .tcard__client { flex-wrap: wrap; row-gap: 6px; align-self: stretch; }
+.tcard__client .tcard__name { flex: 1 1 8em; min-width: 0; }
+@media (min-width: 681px) { .tcard--video .tcard__vid { flex: 1 1 auto; } }
+
+/* ---------- «آراء العملاء» as stories (Nov 8, 2026): round avatars on the light page, the dark viewer on tap ---------- */
+/* light section → the ring is purple → violet → lavender (no yellow); yellow only inside the dark viewer */
+.tstories { display: flex; gap: clamp(12px, 2.6vw, 40px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; list-style: none;
+  margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) 16px; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+.tstories::-webkit-scrollbar { display: none; }
+.tstories > li { scroll-snap-align: start; flex: none; }
+.tring { --d: clamp(72px, 9.4vw, 136px); color: var(--ink); width: calc(var(--d) + 22px); gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.tring .sring__name, .tring__sub { width: 100%; text-align: center; }
+.tring .sring__ring { position: relative; padding: 3.5px; background: conic-gradient(from 210deg, var(--purple), var(--violet), var(--lav), var(--purple)); }
+.tring .sring__in { background: var(--paper-2); border-color: var(--paper); }
+.tring .sring__in b { color: var(--purple); font-size: 2rem; }
+.tring .sring__name { color: var(--ink); font-weight: 600; font-size: .92rem; }
+.tring__sub { max-width: 100%; margin-top: -4px; font-size: .78rem; line-height: 1.3; color: rgba(11,11,15,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tring__badge { position: absolute; bottom: -6px; inset-inline: 0; margin-inline: auto; width: max-content; padding: 2px 9px; border-radius: 999px; background: var(--purple); color: #fff;
+  font-size: .76rem; font-weight: 700; line-height: 1.5; box-shadow: 0 0 0 2.5px var(--paper); unicode-bidi: isolate; }
+.tring.is-seen .sring__ring { background: rgba(11,11,15,.16); }
+.tring.is-seen .sring__name { color: rgba(11,11,15,.62); }
+.tring:focus-visible .sring__ring { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--purple); }
+.proof--stories .shead { margin-bottom: clamp(22px, 3vw, 40px); }
+.proof--stories .proof__all { margin-top: clamp(18px, 2.4vw, 30px); }
+/* the testimonial over the video: result → quote → who → «القصة كاملة» */
+.sview__info { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; display: grid; gap: 8px; justify-items: start; padding: 64px 18px max(24px, env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.72)); pointer-events: none; transition: opacity .2s; }
+.sview__metric { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.sview__metric b { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--yellow); unicode-bidi: isolate; }
+.sview__metric span { font-size: .9rem; font-weight: 600; }
+.sview__q { margin: 0; font-size: .95rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sview__by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: .92rem; }
+.sview__by b { font-weight: 700; }
+.sview__by span { opacity: .78; font-size: .84rem; }
+.sview__more { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 9px 14px; border-radius: 12px 0 12px 0; background: #fff; color: var(--ink);
+  font-weight: 700; font-size: .88rem; text-decoration: none; }
+.sview__more:hover { background: var(--lilac); }
+.sview__more:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.sview__stage.is-held .sview__info { opacity: 0; }
+.sview__quote { margin: 0; padding: 32px 26px; font-size: clamp(1.2rem, 4.6vw, 1.6rem); font-weight: 600; line-height: 1.6; text-align: center; color: #fff; background: var(--purple); width: 100%; height: 100%; display: grid; place-items: center; }
+

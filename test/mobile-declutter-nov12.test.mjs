@@ -1,44 +1,55 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readCss } from './read-css.mjs';
+import { codeOnly, cssRules, declsFor, hasClass, readFamily } from './source.mjs';
 
 // Nov 12, 2026 phone declutter (Mohamed: «مش عاجباني على الجوال حاسسها فوضى»): phones only, desktop untouched.
-const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8');
-const reveal = readFileSync(new URL('../src/components/Reveal.tsx', import.meta.url), 'utf8');
-const i = css.indexOf('Phone declutter (Nov 12, 2026');
-const block = css.slice(css.lastIndexOf('/*', i), css.indexOf('/* ---------- «بالأرقام»', i));
+// Asserted as parsed declarations inside/outside the phone media query, wherever the rules now live.
+const css = readCss(new URL('../src/app/globals.css', import.meta.url));
+const reveal = codeOnly(readFamily('src/components/Reveal'));
+const PHONE = 'max-width: 760px';
+const phone = (sel) => declsFor(css, sel, { media: PHONE });
 
 test('declutter rules live only inside phone media queries', () => {
-  assert.ok(i > 0);
-  const outside = block.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media \(max-width: 760px\)[^{]*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g, '').trim();
-  assert.equal(outside, '');
+  // the hiding/declutter declarations exist on phones and nowhere at desktop width
+  assert.equal(phone('.hl__note')?.get('display'), 'none');
+  assert.notEqual(declsFor(css, '.hl__note', { topLevel: true })?.get('display'), 'none');
+  assert.ok(phone('body:has(.hl__cta) .mbar'), 'bar-wait rule is a phone rule');
+  assert.equal(declsFor(css, 'body:has(.hl__cta) .mbar', { topLevel: true }), null);
 });
 
 test('bottom bar waits for the hero buttons to scroll away, without a flash', () => {
-  assert.match(block, /body:has\(\.hl__cta\) \.mbar \{[^}]*visibility: hidden/);
-  assert.match(block, /html\[data-mbar-on\] body:has\(\.hl__cta\) \.mbar \{[^}]*visibility: visible/);
-  assert.match(reveal, /querySelector(<HTMLElement>)?\('\.hl__cta'\)/);
-  assert.match(reveal, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
+  assert.equal(phone('body:has(.hl__cta) .mbar')?.get('visibility'), 'hidden');
+  assert.equal(phone('html[data-mbar-on] body:has(.hl__cta) .mbar')?.get('visibility'), 'visible');
+  assert.match(reveal, /querySelector(?:<[^>]+>)?\s*\(\s*['"]\.hl__cta['"]\s*\)/);
+  assert.match(reveal, /addEventListener\s*\(\s*['"]scroll['"]\s*,\s*onScroll\s*,\s*\{\s*passive:\s*true\s*\}\s*\)/);
   assert.match(reveal, /data-mbar-on/);
 });
 
 test('the helper line is hidden on phones by CSS, not removed', () => {
-  assert.match(block, /\.hl__note \{ display: none; \}/);
-  const hero = readFileSync(new URL('../src/components/Hero.tsx', import.meta.url), 'utf8');
-  assert.match(hero, /hl__note/);
+  assert.equal(phone('.hl__note')?.get('display'), 'none');
+  assert.ok(hasClass(readFamily('src/components/Hero'), 'hl__note'));
 });
 
 test('v2: the bar glides and fades (transform + opacity), with hysteresis and a reduced-motion fallback', () => {
-  assert.match(block, /body:has\(\.hl__cta\) \.mbar \{[^}]*opacity: 0;[^}]*transition: transform \.4s/);
-  assert.match(block, /html\[data-mbar-on\] body:has\(\.hl__cta\) \.mbar \{[^}]*opacity: 1;[^}]*cubic-bezier\(\.22, 1, \.36, 1\)/);
-  assert.match(block, /prefers-reduced-motion: reduce\)[\s\S]*transform: none; translate: none;/);
-  assert.match(reveal, /const ON_PX = \d+;/);
-  assert.match(reveal, /const OFF_PX = \d+;/);
-  assert.match(reveal, /on \? bottom < OFF_PX : bottom < -ON_PX/);
+  const off = phone('body:has(.hl__cta) .mbar');
+  assert.equal(off?.get('opacity'), '0');
+  assert.match(off?.get('transition') ?? '', /transform \.4s/);
+  const on = phone('html[data-mbar-on] body:has(.hl__cta) .mbar');
+  assert.equal(on?.get('opacity'), '1');
+  assert.match(on?.get('transition') ?? '', /cubic-bezier\(\.22,1,\.36,1\)/);
+  const reduced = cssRules(css).filter((r) => (r.media ?? '').includes('prefers-reduced-motion'));
+  assert.ok(reduced.some((r) => r.decls.get('transform') === 'none' && r.decls.get('translate') === 'none'),
+    'reduced motion: no glide');
+  assert.match(reveal, /const\s+ON_PX\s*=\s*\d+/);
+  assert.match(reveal, /const\s+OFF_PX\s*=\s*\d+/);
+  assert.match(reveal, /on\s*\?\s*bottom\s*<\s*OFF_PX\s*:\s*bottom\s*<\s*-ON_PX/);
 });
 
 test('v2: behind the words only the section colour, behind the video the canvas, a fade between (phones)', () => {
-  assert.match(block, /\.hl__bg \{ -webkit-mask-image: linear-gradient\(to top, #000 0, #000 \d+px[^;]*transparent \d+px\);/);
-  assert.match(block, /\.hl__shade \{ background: rgba\(13, 10, 24, \.79\) !important; \}/);
-  assert.doesNotMatch(block, /\.hl__photos \{ opacity/);
+  const bg = phone('.hl__bg');
+  assert.match(bg?.get('-webkit-mask-image') ?? bg?.get('mask-image') ?? '',
+    /linear-gradient\(to top,#000 0,#000 \d+px.*transparent \d+px\)/);
+  assert.equal(phone('.hl__shade')?.get('background'), 'rgba(13,10,24,.79)!important');
+  assert.equal(phone('.hl__photos')?.get('opacity'), undefined, 'photos are masked, not faded as a block');
 });

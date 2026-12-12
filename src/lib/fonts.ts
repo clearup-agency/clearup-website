@@ -12,7 +12,7 @@ export type Preset = { label: string; family: string; google?: string; script: '
 const SYS_AR = "'Segoe UI', Tahoma, system-ui, sans-serif";
 const SYS_EN = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
-// Thmanyah is self-hosted (its licence: download only from font.thmanyah.com — files are not in git).
+// Thmanyah is self-hosted; its woff2 files are included in the repo under public/fonts/thmanyah/.
 export const PRESETS: Record<string, Preset> = {
   thmanyah: { label: 'ثمانية — Thmanyah Sans', family: "'Thmanyah Sans'", script: 'both', local: true },
   'ibm-plex-sans-arabic': { label: 'IBM Plex Sans Arabic', family: "'IBM Plex Sans Arabic'", google: 'IBM Plex Sans Arabic:400;500;700', script: 'ar' },

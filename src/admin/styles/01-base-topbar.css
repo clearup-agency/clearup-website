@@ -1,0 +1,49 @@
+/* ClearUp admin — Arabic, right-to-left, big touch targets. */
+/* Thmanyah Sans @font-face: emitted by src/components/ThmanyahHead.tsx, only for the files that exist */
+
+:root {
+  --p: #5B2096; --p2: #8750A5; --pd: #4B1086; --pl: #F1E9FA; --pll: #F8F4FD;
+  --ink: #16151C; --mut: #5D5B66; --line: #E4E1EA; --bg: #F5F7FA; --card: #fff;
+  --ok: #157F4A; --okl: #E5F5EC; --bad: #B4232C; --badl: #FCEBEC; --warn: #8A5A00; --warnl: #FFF5DD;
+  --r: 14px; --f: 'Thmanyah Sans', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.adm { font-family: var(--f); background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.adm a { color: var(--p); }
+.adm button, .adm input, .adm select, .adm textarea { font: inherit; color: inherit; }
+.adm :focus-visible { outline: 3px solid color-mix(in srgb, var(--p) 45%, transparent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 30; background: var(--p); color: #fff; box-shadow: 0 2px 12px rgba(40, 10, 70, .18); }
+.bar__in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff !important; text-decoration: none; font-weight: 800; font-size: 18px; white-space: nowrap; }
+.brand svg { width: 30px; height: 30px; }
+.brand small { font-weight: 500; opacity: .8; font-size: 14px; }
+.nav { display: flex; gap: 4px; margin-inline-start: 12px; }
+.nav a { color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 10px; font-weight: 600; opacity: .85; }
+.nav a:hover, .nav a[aria-current='page'] { background: rgba(255, 255, 255, .16); opacity: 1; }
+.bar__end { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+.bar .btn--ghost { color: #fff !important; border-color: rgba(255, 255, 255, .4); }
+.bar .btn--ghost:hover { background: rgba(255, 255, 255, .12); }
+.tabsnav { display: none; }
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .bar__in { padding: 8px 12px; }
+  .brand small { display: none; }
+  .tabsnav { display: flex; position: fixed; inset: auto 0 0 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; box-shadow: 0 -4px 16px rgba(0, 0, 0, .06); }
+  .tabsnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--mut); font-size: 12.5px; font-weight: 600; padding: 4px 0; border-radius: 10px; }
+  .tabsnav a svg { width: 22px; height: 22px; }
+  .tabsnav a[aria-current='page'] { color: var(--p); background: var(--pll); }
+  body.adm { padding-bottom: 76px; }
+  .bar__end .hide-sm { display: none; }
+}
+
+.page { max-width: 1040px; margin: 0 auto; padding: 22px 16px 120px; }
+.ph { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+.ph h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; }
+.ph p { margin: 2px 0 0; color: var(--mut); }
+.ph__end { margin-inline-start: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--mut) !important; text-decoration: none; font-weight: 600; margin-bottom: 6px; }
+
