@@ -100,7 +100,8 @@ function HeadBody({ s, lang, depts = false, bare = false, noChips = false }: { s
   return (
     <div className={bare ? 'lhead__in' : 'wrap lhead__in'}>
       {str(s.kicker) && <Kicker><Ph t={s.kicker} /></Kicker>}
-      <h1 className="lhead__t"><Ph t={s.title} /></h1>
+      {/* Dec 12, 2026: an optional second line under the title (the consultation page's «50 دقيقة»), instead of a dash */}
+      <h1 className="lhead__t"><Ph t={s.title} />{str(s.titleSub) && <span className="lhead__tsub">{s.titleSub}</span>}</h1>
       {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
       {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
       {depts && (

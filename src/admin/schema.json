@@ -4252,6 +4252,12 @@
           "group": "content"
         },
         {
+          "name": "titleSub",
+          "title": "سطر ثانٍ تحت العنوان (اختياري)",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
           "name": "lead",
           "title": "النص تحت العنوان",
           "type": "localeText",

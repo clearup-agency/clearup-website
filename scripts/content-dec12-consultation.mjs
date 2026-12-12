@@ -35,7 +35,7 @@ const AXES = [
 
 // beside the head's text (Blocks.tsx HeadSide): «ticket», «report» or «facts» — one is chosen, all three are kept so the
 // admin can switch («شكل أعلى الصفحة»)
-export const SIDE_KIND = process.env.DEC12_SIDE || 'report';
+export const SIDE_KIND = process.env.DEC12_SIDE || 'facts'; // Mohamed chose the figures (Dec 12, 2026)
 const side = () => ({
   kind: SIDE_KIND,
   // ticket
@@ -63,7 +63,9 @@ function sections() {
   n = 0;
   const head = sec(HEAD, 'landingHeadSection', {
     kicker: L('جلسة مجانية', 'Free session'),
-    title: L('جلسة استشارة وتشخيص لمؤسستكم — 50 دقيقة', 'A consultation and diagnosis session for your organization — 50 minutes'),
+    // no dash (Mohamed, Dec 12): «50 دقيقة» is the title's own second line
+    title: L('جلسة استشارة وتشخيص لمؤسستكم', 'A consultation and diagnosis session for your organization'),
+    titleSub: L('50 دقيقة مع فريق كلير أب', '50 minutes with the Clear Up team'),
     lead: T('للإدارة التنفيذية: تدخلون بتحديات متشابكة، وتخرجون بعقبات واضحة، وأولويات مفروزة، وخطة تبدؤون بها هذا الأسبوع.',
       'For executive leadership: you come in with tangled challenges, and leave with clear obstacles, sorted priorities, and a plan you can start this week.'),
     chips: ls([['50 دقيقة', '50 minutes'], ['مجانية', 'Free'], ['مكالمة مرئية عن بُعد', 'Remote video call'], ['ملخص مكتوب خلال 48 ساعة', 'Written summary within 48 hours']]),
