@@ -15,10 +15,15 @@ import Honeypot from '../Honeypot';
    that can't go through keeps the answers on the page and shows the error line.
    `prefill`: a query parameter (?focus=المالية from «حوّل هذا القسم») pre-selects the matching option. */
 
-type Field = { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'select' | 'radio' | 'checks' | 'textarea'; options?: string[]; required?: boolean; prefill?: string; half?: boolean };
+/** `scale` (Dec 12, 2026, the consultation session's form): a 1–5 rating per row; `options` are the rows, `low`/`high`
+ *  describe 1 and 5. Each row is its own radio group (`name.0`, `name.1` …); it is sent as one answer, a line per row. */
+type Field = { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'select' | 'radio' | 'checks' | 'textarea' | 'scale'; options?: string[]; required?: boolean; prefill?: string; half?: boolean; low?: string; high?: string };
+const SCALE = [1, 2, 3, 4, 5];
 type Step = { t: string; fields: Field[]; gate?: boolean };
 type Data = {
   anchor?: string; kicker?: string; title?: string; lead?: string; heading?: 'h1' | 'h2';
+  /** a short line under the lead («النجمة (*) تعني أن السؤال إلزامي») */
+  note?: string;
   aside?: { t?: string; items?: string[]; fit?: string; fitTitle?: string };
   steps?: Step[]; labels?: { next?: string; back?: string; step?: string; of?: string; required?: string; sending?: string };
   submit?: string; success?: string; successLink?: { label?: string; href?: string }; previewNote?: string;
@@ -69,6 +74,11 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
     if (!root) return true;
     for (const f of steps[at].fields) {
       if (!f.required) continue;
+      if (f.type === 'scale') {
+        // every row needs its own rating
+        if ((f.options ?? []).some((_, i) => !root.querySelector(`[name="${f.name}.${i}"]:checked`))) return false;
+        continue;
+      }
       const els = Array.from(root.querySelectorAll<HTMLInputElement>(`[name="${f.name}"]`));
       const ok = els.some((e) => (e.type === 'radio' || e.type === 'checkbox' ? e.checked : !!e.value.trim()));
       if (!ok) return false;
@@ -97,7 +107,10 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
     const fd = new FormData(form.current);
     const fields: { name: string; label: string; value: string }[] = [];
     for (const st of steps) for (const f of st.fields) {
-      if (f.type === 'checks') {
+      if (f.type === 'scale') {
+        const rows = (f.options ?? []).map((o, i) => { const v = fd.get(`${f.name}.${i}`); return v ? `${o}: ${v}/5` : ''; }).filter(Boolean);
+        if (rows.length) fields.push({ name: f.name, label: f.label, value: rows.join('\n') });
+      } else if (f.type === 'checks') {
         const vs = fd.getAll(f.name).map(String).filter(Boolean);
         if (vs.length) fields.push({ name: f.name, label: f.label, value: vs.join(lang === 'ar' ? '، ' : ', ') });
       } else {
@@ -127,6 +140,7 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
           {s.kicker && <Kicker><Ph t={s.kicker} /></Kicker>}
           <H className="vfs__t"><Ph t={s.title} /></H>
           {s.lead && <p className="vfs__lead"><Ph t={s.lead} /></p>}
+          {s.note && <p className="vfs__req-note">{s.note}</p>}
           {s.aside?.items?.length ? (
             <div className="vfs__aside">
               {s.aside.t && <h3>{s.aside.t}</h3>}
@@ -161,6 +175,24 @@ export default function FormSteps({ s, lang }: { s: Data; lang: 'ar' | 'en' }) {
                   {st.fields.map((f) => {
                     const t = f.type ?? 'text';
                     const req = f.required ? <i aria-hidden="true">*</i> : null;
+                    if (t === 'scale') {
+                      return (
+                        <fieldset key={f.name} className="vfs__f vfs__scale">
+                          <legend>{f.label}{req}</legend>
+                          {(f.options ?? []).map((o, r) => (
+                            <div key={r} className="vfs__srow" role="radiogroup" aria-label={o}>
+                              <span className="vfs__sname">{o}</span>
+                              <span className="vfs__svals">
+                                {SCALE.map((v) => (
+                                  <label key={v} className="vfs__sval"><input type="radio" name={`${f.name}.${r}`} value={v} aria-label={`${o}: ${v}`} /><span className="num">{v}</span></label>
+                                ))}
+                              </span>
+                            </div>
+                          ))}
+                          {(f.low || f.high) && <p className="vfs__shint"><span>{f.low}</span><span>{f.high}</span></p>}
+                        </fieldset>
+                      );
+                    }
                     if (t === 'radio' || t === 'checks') {
                       return (
                         <fieldset key={f.name} className="vfs__f">

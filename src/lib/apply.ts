@@ -30,7 +30,7 @@ export const RATE = { perHour: 3, perDay: 6, globalPerDay: 60 } as const;
 /** The email subject's name for each form (the address's «#apply» anchor), Arabic first. */
 export const FORM_TITLES: Record<string, { ar: string; en: string }> = {
   apply: { ar: 'منحة العقل الذكي', en: 'Smart Brain Grant' },
-  book: { ar: 'حجز جلسة التشخيص', en: 'Diagnosis session booking' },
+  book: { ar: 'جلسة الاستشارة والتشخيص', en: 'Consultation and diagnosis session' },
 };
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max + 1);

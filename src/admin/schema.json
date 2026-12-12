@@ -3749,6 +3749,13 @@
               "type": "localeString"
             }
           ]
+        },
+        {
+          "name": "yesFirst",
+          "title": "«تناسبك» أولاً",
+          "type": "boolean",
+          "initialValue": false,
+          "group": "content"
         }
       ]
     },
@@ -4245,6 +4252,12 @@
           "group": "content"
         },
         {
+          "name": "titleSub",
+          "title": "سطر ثانٍ تحت العنوان (اختياري)",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
           "name": "lead",
           "title": "النص تحت العنوان",
           "type": "localeText",
@@ -4347,6 +4360,186 @@
           "type": "boolean",
           "initialValue": false,
           "group": "settings"
+        },
+        {
+          "name": "side",
+          "title": "بجانب العنوان (بدل الرسمة)",
+          "type": "object",
+          "group": "content",
+          "fields": [
+            {
+              "name": "kind",
+              "title": "الشكل",
+              "type": "string",
+              "options": {
+                "layout": "radio",
+                "list": [
+                  {
+                    "title": "بدون",
+                    "value": ""
+                  },
+                  {
+                    "title": "بطاقة ملخص الجلسة",
+                    "value": "ticket"
+                  },
+                  {
+                    "title": "نموذج من الملخص",
+                    "value": "report"
+                  },
+                  {
+                    "title": "أرقام كبيرة تحت العنوان",
+                    "value": "facts"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "badge",
+              "title": "بطاقة الملخص: الشارة",
+              "type": "localeString"
+            },
+            {
+              "name": "label",
+              "title": "بطاقة الملخص: العنوان الصغير",
+              "type": "localeString"
+            },
+            {
+              "name": "big",
+              "title": "بطاقة الملخص: الرقم الكبير",
+              "type": "string"
+            },
+            {
+              "name": "unit",
+              "title": "بطاقة الملخص: الوحدة",
+              "type": "localeString"
+            },
+            {
+              "name": "rows",
+              "title": "بطاقة الملخص: الأسطر",
+              "type": "array",
+              "of": [
+                {
+                  "type": "object",
+                  "name": "row",
+                  "title": "سطر",
+                  "fields": [
+                    {
+                      "name": "k",
+                      "title": "العنوان",
+                      "type": "localeString"
+                    },
+                    {
+                      "name": "v",
+                      "title": "القيمة",
+                      "type": "localeString"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "stamp",
+              "title": "نموذج الملخص: شارة «مثال»",
+              "type": "localeString"
+            },
+            {
+              "name": "title",
+              "title": "نموذج الملخص: العنوان",
+              "type": "localeString"
+            },
+            {
+              "name": "reportBadge",
+              "title": "نموذج الملخص: الوسم",
+              "type": "localeString"
+            },
+            {
+              "name": "sub",
+              "title": "نموذج الملخص: السطر تحت العنوان",
+              "type": "localeString"
+            },
+            {
+              "name": "bars",
+              "title": "نموذج الملخص: المحاور",
+              "type": "array",
+              "of": [
+                {
+                  "type": "object",
+                  "name": "bar",
+                  "title": "محور",
+                  "fields": [
+                    {
+                      "name": "t",
+                      "title": "المحور",
+                      "type": "localeString"
+                    },
+                    {
+                      "name": "v",
+                      "title": "الدرجة من 5",
+                      "type": "number"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "tags",
+              "title": "نموذج الملخص: شارات الفرز",
+              "type": "array",
+              "of": [
+                {
+                  "type": "localeString"
+                }
+              ]
+            },
+            {
+              "name": "plan",
+              "title": "نموذج الملخص: الخطة",
+              "type": "array",
+              "of": [
+                {
+                  "type": "object",
+                  "name": "step",
+                  "title": "مرحلة",
+                  "fields": [
+                    {
+                      "name": "n",
+                      "title": "الرقم",
+                      "type": "string"
+                    },
+                    {
+                      "name": "l",
+                      "title": "الكلمة",
+                      "type": "localeString"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "facts",
+              "title": "الأرقام الكبيرة",
+              "type": "array",
+              "of": [
+                {
+                  "type": "object",
+                  "name": "fact",
+                  "title": "رقم",
+                  "fields": [
+                    {
+                      "name": "n",
+                      "title": "الرقم",
+                      "type": "localeString"
+                    },
+                    {
+                      "name": "l",
+                      "title": "الوصف",
+                      "type": "localeString"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5859,6 +6052,12 @@
           "group": "content"
         },
         {
+          "name": "note",
+          "title": "سطر تحت الوصف (مثل: النجمة تعني أن السؤال إلزامي)",
+          "type": "localeString",
+          "group": "content"
+        },
+        {
           "name": "aside",
           "title": "العمود الجانبي",
           "type": "object",
@@ -5961,6 +6160,10 @@
                               {
                                 "title": "نص طويل",
                                 "value": "textarea"
+                              },
+                              {
+                                "title": "تقييم من 1 إلى 5",
+                                "value": "scale"
                               }
                             ]
                           }
@@ -5973,7 +6176,18 @@
                             {
                               "type": "localeString"
                             }
-                          ]
+                          ],
+                          "description": "في «تقييم من 1 إلى 5»: كل اختيار سطر يُقيَّم وحده."
+                        },
+                        {
+                          "name": "low",
+                          "title": "وصف الدرجة 1 (للتقييم)",
+                          "type": "localeString"
+                        },
+                        {
+                          "name": "high",
+                          "title": "وصف الدرجة 5 (للتقييم)",
+                          "type": "localeString"
                         },
                         {
                           "name": "required",

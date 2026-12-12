@@ -94,13 +94,14 @@ export const MOTIFS: Record<string, React.ReactNode> = {
 const ACCELERATOR_PAGES = new Set(['accelerator', 'grant', 'empower-her']);
 
 /** The text column of an inner-page head: kicker, title, lead, chips, (the departments' links), buttons, note. */
-function HeadBody({ s, lang, depts = false }: { s: Raw; lang: L; depts?: boolean }) {
+function HeadBody({ s, lang, depts = false, bare = false, noChips = false }: { s: Raw; lang: L; depts?: boolean; bare?: boolean; noChips?: boolean }) {
   const buttons = list(s.buttons);
-  const chips = list<string>(s.chips);
+  const chips = noChips ? [] : list<string>(s.chips);
   return (
-    <div className="wrap lhead__in">
+    <div className={bare ? 'lhead__in' : 'wrap lhead__in'}>
       {str(s.kicker) && <Kicker><Ph t={s.kicker} /></Kicker>}
-      <h1 className="lhead__t"><Ph t={s.title} /></h1>
+      {/* Dec 12, 2026: an optional second line under the title (the consultation page's «50 دقيقة»), instead of a dash */}
+      <h1 className="lhead__t"><Ph t={s.title} />{str(s.titleSub) && <span className="lhead__tsub">{s.titleSub}</span>}</h1>
       {str(s.lead) && <p className="lhead__lead"><Ph t={s.lead} /></p>}
       {chips.length > 0 && <ul className="lhead__chips">{chips.map((c, i) => <li key={i}><Ph t={c} /></li>)}</ul>}
       {depts && (
@@ -113,7 +114,68 @@ function HeadBody({ s, lang, depts = false }: { s: Raw; lang: L; depts?: boolean
   );
 }
 
+/* Dec 12, 2026 (the consultation session page): what sits beside the head's text, instead of a drawing.
+   «ticket» = the session in one card (the big duration, a badge, label/value rows); «report» = a sample of the written
+   summary the visitor receives (an axis per row with its score out of 5, tags, the 30/60/90 plan), marked as a sample;
+   «facts» = no picture: the text centred with a row of big figures under it. All its text is edited in the admin. */
+function HeadSide({ s, lang }: { s: Raw; lang: L }) {
+  const side = (s.side ?? {}) as Raw;
+  const kind = str(side.kind);
+  if (kind === 'facts') {
+    const facts = list(side.facts);
+    return (
+      <section className="lhead lhead--facts">
+        <div className="wrap">
+          <HeadBody s={s} lang={lang} bare noChips />
+          {facts.length > 0 && (
+            <ul className="lhead__facts">{facts.map((f, i) => <li key={i}><b className="num">{f.n}</b><span>{f.l}</span></li>)}</ul>
+          )}
+        </div>
+      </section>
+    );
+  }
+  let aside: React.ReactNode = null;
+  if (kind === 'ticket') {
+    aside = (
+      <aside className="lticket" aria-label={str(side.label) || undefined}>
+        {str(side.badge) && <span className="lticket__badge">{side.badge}</span>}
+        {str(side.label) && <p className="lticket__l">{side.label}</p>}
+        <p className="lticket__big"><span className="num">{side.big}</span>{str(side.unit) && <small>{side.unit}</small>}</p>
+        <dl className="lticket__rows">{list(side.rows).map((r, i) => <div key={i}><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+      </aside>
+    );
+  } else if (kind === 'report') {
+    const rows = list(side.bars);
+    const min = Math.min(...rows.map((r) => Number(r.v) || 0));
+    aside = (
+      <aside className="lrep" aria-label={str(side.title) || undefined}>
+        {str(side.stamp) && <span className="lrep__stamp">{side.stamp}</span>}
+        <div className="lrep__h"><h2>{side.title}</h2>{str(side.reportBadge) && <span>{side.reportBadge}</span>}</div>
+        {str(side.sub) && <p className="lrep__sub">{side.sub}</p>}
+        <ul className="lrep__bars">
+          {rows.map((r, i) => {
+            const v = Math.max(0, Math.min(5, Number(r.v) || 0));
+            return <li key={i} className={v === min ? 'is-low' : ''}><span>{r.t}</span><i><b style={{ width: `${v * 20}%` }} /></i><em className="num">{v}/5</em></li>;
+          })}
+        </ul>
+        {list(side.tags).length > 0 && <p className="lrep__tags">{list<string>(side.tags).map((t, i) => <span key={i} className={'lrep__tag lrep__tag--' + i}>{t}</span>)}</p>}
+        {list(side.plan).length > 0 && <ol className="lrep__plan">{list(side.plan).map((x, i) => <li key={i}><b className="num">{x.n}</b>{x.l}</li>)}</ol>}
+      </aside>
+    );
+  }
+  return (
+    <section className={'lhead lhead--side lhead--' + kind}>
+      <div className="wrap lhead__grid">
+        {/* the ticket already lists the session's facts: no chips repeating them beside it */}
+        <HeadBody s={s} lang={lang} bare noChips={kind === 'ticket'} />
+        {aside}
+      </div>
+    </section>
+  );
+}
+
 export function LandingHead({ s, lang, page }: { s: Raw; lang: L; page: string }) {
+  if (['ticket', 'report', 'facts'].includes(str((s.side as Raw | undefined)?.kind))) return <HeadSide s={s} lang={lang} />;
   const motif = str(s.motif);
   // «fx»: the deep-purple head with the slowly turning 3D panels, the department pages' head. Dec 6, 2026 (Mohamed):
   // the accelerator pages (the hub and its two grants) keep the original light head with its drawing; only the

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خيارات أعلى صفحة جلسة الاستشارة</title>
+<meta name="claude:search" content="ثلاثة خيارات تصميم لأعلى صفحة هبوط عربية لجلسة استشارة وتشخيص مجانية: بطاقة ملخص بنفسجية، نموذج تقرير تشخيص بمحاور وأشرطة، وعنوان في الوسط مع أرقام كبيرة. للمقارنة واختيار واحد.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0B0B0F;--muted:#5D5B66;--line:rgba(11,11,15,.12);--purple:#5B2096;--deep:#4B1086;--lilac:#D1ADF6;--lav:#C19DE6;--yellow:#FFC83D;--p2:#F6F3FA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e9e6ee;color:var(--ink);font:17px/1.75 'IBM Plex Sans Arabic',system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.top{max-width:1240px;margin:0 auto;padding:28px 16px 8px}
+.top h2{font-size:24px}.top p{color:var(--muted);font-size:15px}
+.opt{max-width:1240px;margin:22px auto;padding:0 16px}
+.lab{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lab b{background:var(--ink);color:#fff;border-radius:999px;width:34px;height:34px;display:grid;place-items:center}
+.lab span{font-weight:700}.lab em{font-style:normal;color:var(--muted);font-size:14px}
+.frame{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(20,10,40,.08)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);font-size:14px}
+.logo{font-weight:800;color:var(--purple);font-size:20px}
+.navb{background:var(--purple);color:#fff;padding:8px 16px;border-radius:12px 0 12px 0;font-weight:600}
+.crumb{padding:12px clamp(16px,4vw,48px) 0;font-size:13px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(28px,4vw,56px) clamp(16px,4vw,48px) clamp(36px,5vw,64px);background:var(--p2)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.k{color:var(--purple);font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.k::before{content:"";width:10px;height:10px;background:var(--purple);border-radius:3px 0 3px 0}
+h1{font-size:clamp(32px,4.4vw,54px);line-height:1.2;font-weight:700}
+.lead{color:var(--muted);margin:18px 0 22px;max-width:36em}
+.btn{display:inline-flex;align-items:center;gap:14px;background:var(--purple);color:#fff;font-weight:600;padding:14px 22px;border-radius:16px 0 16px 0}
+.btn i{width:28px;height:28px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-style:normal;border-radius:6px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+/* A: ticket */
+.ticket{background:var(--deep);color:#fff;border-radius:34px 0 34px 0;padding:clamp(24px,3vw,40px);position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;inset-inline-start:-60px;bottom:-60px;width:200px;height:200px;border-radius:34% 0 34% 0;background:rgba(209,173,246,.16)}
+.ticket .t{font-size:14px;color:var(--lilac)}
+.ticket .big{font-size:clamp(64px,8vw,104px);font-weight:700;line-height:1;color:var(--yellow);margin:6px 0}
+.ticket .big small{font-size:.3em;color:#fff;font-weight:500;margin-inline-start:8px}
+.ticket .free{position:absolute;top:22px;inset-inline-end:22px;background:var(--yellow);color:#1a0b2b;font-weight:700;font-size:14px;padding:4px 14px;border-radius:999px}
+.ticket ul{margin-top:20px;display:grid;gap:10px;font-size:15px;position:relative;z-index:1}
+.ticket li{display:flex;gap:10px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.ticket li b{color:var(--lilac);font-weight:600;min-width:5.5em}
+/* B: report */
+.rep{background:#fff;border:1px solid var(--line);border-radius:28px 0 28px 0;padding:clamp(20px,2.6vw,30px);box-shadow:0 20px 40px rgba(75,16,134,.12);position:relative}
+.rep h3{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.rep h3 span{font-size:12px;font-weight:600;color:var(--purple);background:var(--p2);padding:3px 10px;border-radius:999px}
+.rep .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.bars{display:grid;gap:8px}
+.bars li{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.6em;gap:10px;align-items:center;font-size:13px}
+.bars i{height:8px;border-radius:4px;background:var(--p2);overflow:hidden;display:block}
+.bars i b{display:block;height:100%;background:var(--purple);border-radius:4px}
+.bars li.w i b{background:#d9534f}.bars li.w{font-weight:700}
+.bars em{font-style:normal;color:var(--muted);font-size:12px;text-align:end}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.u{background:#fde2e2;color:#9b1c1c}.d{background:#e7defa;color:#4B1086}.c{background:#ececef;color:#4a4a55}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.plan div{background:var(--p2);border-radius:10px 0 10px 0;padding:8px;font-size:12px;text-align:center}
+.plan div b{display:block;color:var(--purple);font-size:16px}
+.stamp{position:absolute;top:-14px;inset-inline-start:20px;background:var(--yellow);color:#1a0b2b;font-weight:700;font-size:13px;padding:4px 14px;border-radius:999px}
+/* C: centered */
+.heroC{text-align:center;background:var(--p2);padding:clamp(36px,5vw,72px) clamp(16px,4vw,48px)}
+.heroC .k{justify-content:center}
+.heroC h1{max-width:16em;margin:0 auto}
+.heroC .lead{margin:18px auto 26px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px;margin:34px auto 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts div{padding:18px 8px}
+.facts b{display:block;font-size:clamp(28px,3.4vw,40px);color:var(--purple);line-height:1.2}
+.facts span{font-size:14px;color:var(--muted)}
+.pick{max-width:1240px;margin:0 auto 40px;padding:0 16px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<div class="top"><h2>ثلاثة خيارات لأعلى الصفحة (بدل رسمة الأوراق)</h2><p>النص على اليمين نفسه في الخيارات الثلاثة، والذي يتغير هو ما بجانبه. اختر رقماً.</p></div>
+
+<section class="opt"><div class="lab"><b>1</b><span>بطاقة ملخص الجلسة</span><em>من المعاينة التي وافقت عليها: كل معلومات الجلسة في نظرة واحدة</em></div>
+<div class="frame"><nav><span class="logo">CLEAR UP</span><span class="navb">جلسة تشخيص مجانية</span></nav><p class="crumb">الرئيسية › جلسة تشخيص مجانية</p>
+<div class="hero"><div class="txt"></div>
+<aside class="ticket"><span class="free">مجانية</span><p class="t">مدة الجلسة</p><p class="big">50<small>دقيقة</small></p>
+<ul><li><b>الصيغة</b>مكالمة مرئية عن بُعد</li><li><b>لمن</b>الملّاك والإدارة التنفيذية</li><li><b>المحاور</b>سبعة محاور تشخيص</li><li><b>بعدها</b>ملخص مكتوب خلال 48 ساعة</li></ul></aside></div></div></section>
+
+<section class="opt"><div class="lab"><b>2</b><span>نموذج من الملخص الذي يصلكم</span><em>يُري الزائر النتيجة قبل ما يسجّل: المحاور السبعة، الفرز، والخطة</em></div>
+<div class="frame"><nav><span class="logo">CLEAR UP</span><span class="navb">جلسة تشخيص مجانية</span></nav><p class="crumb">الرئيسية › جلسة تشخيص مجانية</p>
+<div class="hero"><div class="txt"></div>
+<aside class="rep"><span class="stamp">مثال توضيحي</span><h3>ملخص التشخيص <span>صفحة واحدة · خلال 48 ساعة</span></h3><p class="sub">المحاور السبعة من 5، والأضعف يُعالج أولاً</p>
+<ul class="bars" id="bars"></ul>
+<div class="tags"><span class="tag u">عاجل</span><span class="tag d">تطويري</span><span class="tag c">تجميلي</span></div>
+<div class="plan"><div><b>30</b>يوماً</div><div><b>60</b>يوماً</div><div><b>90</b>يوماً</div></div></aside></div></div></section>
+
+<section class="opt"><div class="lab"><b>3</b><span>بدون صورة: العنوان في الوسط وتحته أرقام كبيرة</span><em>أبسط وأهدأ، والتركيز كله على الكلام</em></div>
+<div class="frame"><nav><span class="logo">CLEAR UP</span><span class="navb">جلسة تشخيص مجانية</span></nav><p class="crumb">الرئيسية › جلسة تشخيص مجانية</p>
+<div class="heroC"><div class="txt"></div>
+<div class="facts"><div><b>50</b><span>دقيقة</span></div><div><b>مجانية</b><span>بدون أي تكلفة</span></div><div><b>7</b><span>محاور تشخيص</span></div><div><b>48</b><span>ساعة ويصلكم الملخص</span></div></div></div></div></section>
+
+<p class="pick">ملاحظة: في الخيار 2 الأرقام مثال توضيحي فقط، ومكتوب عليها ذلك.</p>
+<script>
+{
+const T=`<p class="k">جلسة مجانية</p><h1>جلسة استشارة وتشخيص لمؤسستكم — 50 دقيقة</h1><p class="lead">للإدارة التنفيذية: تدخلون بتحديات متشابكة، وتخرجون بعقبات واضحة، وأولويات مفروزة، وخطة تبدؤون بها هذا الأسبوع.</p><a class="btn">سجّلوا طلبكم <i>↖</i></a><p class="note">المقاعد محدودة أسبوعياً، ونرد خلال يومي عمل.</p>`;
+document.querySelectorAll('.txt').forEach(e=>e.innerHTML=T);
+const A=[['الاستراتيجية والتوجه',4],['أهداف النمو',3],['العمليات والتشغيل',2],['التواجد الرقمي',3],['الجاهزية للتحول الرقمي',1],['الفريق والهيكل الإداري',4],['الموارد والميزانية',3]];
+document.getElementById('bars').innerHTML=A.map(([n,v])=>`<li class="${v<2?'w':''}"><span>${n}</span><i><b style="width:${v*20}%"></b></i><em>${v}/5</em></li>`).join('');
+}
+</script>
+</body>
+</html>
