@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
 
 // bytea column for images kept in the database when Cloudinary isn't set up (dev / fallback)
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -52,6 +52,23 @@ export const adminUsers = pgTable('admin_user', {
   sessionVersion: integer('session_version').notNull().default(1),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Training certificates: one row per issued certificate. `code` (CLR-YYYY-XXXX-XXXX) is printed on the
+ *  certificate next to its QR and opens /verify/<code>. Only the fields shown on that public page live here —
+ *  no national id, phone or email. Revoking keeps the row (status 'revoked') so the code stays taken. */
+export const certificates = pgTable('certificates', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  studentName: text('student_name').notNull(),
+  courseName: text('course_name').notNull(),
+  cohort: text('cohort'),
+  hours: integer('hours'),
+  trainerName: text('trainer_name'),
+  issuedAt: date('issued_at').notNull(),
+  status: text('status').notNull().default('active'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** Failed sign-in counters, per email and per IP (key "email:…" / "ip:…") — for the lockout. */

@@ -131,7 +131,13 @@ test('migration 0002 only adds new tables: no change to the live site\'s tables'
   const journal = JSON.parse(readFileSync(root + 'drizzle/meta/_journal.json', 'utf8'));
   assert.equal(journal.entries[2].tag, '0002_pages');
   // 0003 (rate limiting) likewise only adds its own new table + index, touching nothing existing
-  assert.equal(journal.entries.at(-1).tag, '0003_rate_limits');
+  assert.equal(journal.entries[3].tag, '0003_rate_limits');
+  // 0004 (certificates) likewise only adds its own new table + index, touching nothing existing
+  assert.equal(journal.entries.at(-1).tag, '0004_certificates');
+  const sql4 = readFileSync(root + 'drizzle/0004_certificates.sql', 'utf8');
+  const stmts4 = sql4.split('--> statement-breakpoint').map((s) => s.replace(/--.*$/gm, '').trim()).filter(Boolean);
+  for (const s of stmts4) assert.match(s, /^CREATE (TABLE|INDEX) IF NOT EXISTS "certificates/, s.slice(0, 60));
+  assert.doesNotMatch(sql4, /\b(DROP|ALTER|UPDATE|DELETE|TRUNCATE|INSERT)\b/i);
   const sql3 = readFileSync(root + 'drizzle/0003_rate_limits.sql', 'utf8');
   const stmts3 = sql3.split('--> statement-breakpoint').map((s) => s.replace(/--.*$/gm, '').trim()).filter(Boolean);
   for (const s of stmts3) assert.match(s, /^CREATE (TABLE|INDEX) IF NOT EXISTS "rate_limits/, s.slice(0, 60));

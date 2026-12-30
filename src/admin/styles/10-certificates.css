@@ -1,0 +1,19 @@
+/* certificates («الشهادات»): issue form, search, rows, printable QR */
+.cert-form .btn { margin-top: 4px; }
+.cert-msg { border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-weight: 700; }
+.cert-msg--ok { background: var(--okl); color: var(--ok); }
+.cert-msg--bad { background: var(--badl); color: var(--bad); }
+.cert-search__row { display: flex; gap: 8px; }
+.cert-search__row .inp { flex: 1; }
+.cert-row .row__acts { gap: 6px; flex-wrap: wrap; }
+.cert-qr { text-align: center; }
+.cert-qr p { text-align: start; overflow-wrap: anywhere; }
+.cert-qr img { margin: 6px auto 18px; border: 1px solid var(--line); border-radius: 14px; }
+.cert-qr .modal__acts { justify-content: center; }
+@media (max-width: 760px) {
+  .cert-search__row { flex-wrap: wrap; }
+  .cert-row .row__acts .btn { flex: 1; padding-inline: 8px; }
+}
+.card > h2 svg { width: 20px; height: 20px; flex: none; }
+.bar__in { max-width: 1180px; }
+.nav a { white-space: nowrap; padding: 8px 10px; }
