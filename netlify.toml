@@ -6,7 +6,9 @@
   # Dec 9, 2026: the publish runs content-release-dec09 instead (nov29 + dec06 + dec07 + dec07-media in one transaction)
   # Dec 12, 2026: then content-dec12-consultation (the Contact page becomes the consultation session page). Both are
   # one-time and idempotent: an already applied step changes nothing.
-  command = 'if [ "$CONTENT_MIGRATE" = "1" ]; then node --experimental-strip-types --no-warnings scripts/content-release-dec09.mjs --apply || exit 1; node scripts/content-dec12-consultation.mjs --apply || exit 1; fi; npm run build'
+  # Dec 30, 2026: production builds run the schema migrations first (idempotent; 0004 adds the certificates
+  # table only). Preview/branch builds never touch the production database.
+  command = 'if [ "$CONTEXT" = "production" ] && [ -n "$DATABASE_URL" ]; then npm run db:migrate || exit 1; fi; if [ "$CONTENT_MIGRATE" = "1" ]; then node --experimental-strip-types --no-warnings scripts/content-release-dec09.mjs --apply || exit 1; node scripts/content-dec12-consultation.mjs --apply || exit 1; fi; npm run build'
   publish = ".next"
 
 [build.environment]
