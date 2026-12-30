@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/admin/auth';
 import { logoutAction } from '@/admin/actions';
-import { IcEye, IcHistory, IcImage, IcLayers, IcOut, IcUser, MarkLight } from '@/admin/ui/icons';
+import { IcCert, IcEye, IcHistory, IcImage, IcLayers, IcOut, IcUser, MarkLight } from '@/admin/ui/icons';
 import NavLinks from '@/admin/ui/NavLinks';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
         </div>
       </header>
       {children}
-      <NavLinks className="tabsnav" icons={{ sections: <IcLayers />, stories: <IcImage />, backup: <IcHistory />, account: <IcUser /> }} />
+      <NavLinks className="tabsnav" icons={{ sections: <IcLayers />, certificates: <IcCert />, stories: <IcImage />, backup: <IcHistory />, account: <IcUser /> }} />
     </>
   );
 }

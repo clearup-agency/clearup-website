@@ -43,3 +43,4 @@ export function MarkLight({ size = 30 }: { size?: number }) {
     </svg>
   );
 }
+export const IcCert = I('M4 5h16v11H4zM4 9h16M9 16v5l3-2 3 2v-5');

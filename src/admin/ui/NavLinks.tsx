@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 
 const LINKS = [
   { key: 'sections', href: '/admin/', label: 'تعديل الموقع', match: (p: string) => p === '/admin/' },
+  { key: 'certificates', href: '/admin/certificates/', label: 'الشهادات', match: (p: string) => p.startsWith('/admin/certificates') },
   { key: 'stories', href: '/admin/stories/', label: 'العملاء', match: (p: string) => p.startsWith('/admin/stories') },
   { key: 'backup', href: '/admin/backup/', label: 'نسخة احتياطية', match: (p: string) => p.startsWith('/admin/backup') },
   { key: 'account', href: '/admin/account/', label: 'الحساب', match: (p: string) => p.startsWith('/admin/account') },

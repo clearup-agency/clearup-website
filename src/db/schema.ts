@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
+import { boolean, date, integer, jsonb, pgTable, serial, text, timestamp, customType } from 'drizzle-orm/pg-core';
 
 // bytea column for images kept in the database when Cloudinary isn't set up (dev / fallback)
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -54,6 +54,23 @@ export const adminUsers = pgTable('admin_user', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Training certificates: one row per issued certificate. `code` (CLR-YYYY-XXXX-XXXX) is printed on the
+ *  certificate next to its QR and opens /verify/<code>. Only the fields shown on that public page live here —
+ *  no national id, phone or email. Revoking keeps the row (status 'revoked') so the code stays taken. */
+export const certificates = pgTable('certificates', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  studentName: text('student_name').notNull(),
+  courseName: text('course_name').notNull(),
+  cohort: text('cohort'),
+  hours: integer('hours'),
+  trainerName: text('trainer_name'),
+  issuedAt: date('issued_at').notNull(),
+  status: text('status').notNull().default('active'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Failed sign-in counters, per email and per IP (key "email:…" / "ip:…") — for the lockout. */
 export const loginAttempts = pgTable('login_attempts', {
   key: text('key').primaryKey(),
@@ -61,16 +78,6 @@ export const loginAttempts = pgTable('login_attempts', {
   firstFailAt: timestamp('first_fail_at', { withTimezone: true }).notNull().defaultNow(),
   lockedUntil: timestamp('locked_until', { withTimezone: true }),
 });
-
-/** Rate-limit counters for the contact form and the chatbot, shared by every server instance
- *  (key "contact:hour:<ip>" / "chat:global:global" / …) — see src/lib/rate-limit.ts. One row per
- *  counter; a hit bumps `count` atomically, and a row whose window has expired resets to 1. */
-export const rateLimits = pgTable('rate_limits', {
-  key: text('key').primaryKey(),
-  count: integer('count').notNull().default(0),
-  windowStart: timestamp('window_start', { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-}, (t) => [index('rate_limits_expires_at_idx').on(t.expiresAt)]);
 
 /** Audit log + undo: every change stores who/what/when and the whole content as it was BEFORE the change. */
 export const versions = pgTable('site_v2_versions', {
