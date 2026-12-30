@@ -1,10 +1,8 @@
-import { buildView, fetchRaw } from '@/lib/cms';
-import { CertificateNotFound } from '@/components/verify/VerifyView';
+import { VerifyIdlePage } from '@/components/verify/VerifyPage';
 
 export const dynamic = 'force-dynamic';
 
-/* /verify — «التحقق من شهادة أخرى»: type the code printed next to the QR. */
-export default async function VerifyIndex() {
-  const d = buildView(await fetchRaw(), 'ar').base;
-  return <CertificateNotFound d={d} entered="" />;
+/* /verify — «التحقق من شهادة أخرى»: a neutral code-entry page, no error before anything is tried. */
+export default function VerifyIndex() {
+  return <VerifyIdlePage lang="ar" />;
 }

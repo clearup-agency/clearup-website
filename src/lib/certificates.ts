@@ -32,19 +32,26 @@ export function generateCertificateCode(year = new Date().getFullYear()): string
   return `CLR-${year}-${block()}-${block()}`;
 }
 
-/** The public lookup. Null = no such certificate (or the database is not set up / unreachable:
- *  the page then says «لم نجد شهادة بهذا الرقم» instead of crashing in a visitor's face).
- *  A revoked certificate also answers null — its data is never shown again. */
-export async function findCertificate(rawCode: string): Promise<Certificate | null> {
+/** The public lookup, three answers kept apart: found / no such certificate / technical
+ *  failure (database not set up or unreachable). The page must never show a database
+ *  outage as «لم نجد شهادة بهذا الرقم». A revoked certificate answers not-found — its
+ *  data is never shown again. A malformed code is a failed attempt: not-found. */
+export type CertificateLookup =
+  | { status: 'found'; cert: Certificate }
+  | { status: 'not-found' }
+  | { status: 'error' };
+
+export async function lookupCertificate(rawCode: string): Promise<CertificateLookup> {
   const code = normalizeCertificateCode(rawCode);
-  if (!code || !isDbConfigured()) return null;
+  if (!code) return { status: 'not-found' };
+  if (!isDbConfigured()) return { status: 'error' };
   try {
     const [r] = await db().select().from(schema.certificates).where(eq(schema.certificates.code, code)).limit(1);
-    if (!r || r.status !== 'active') return null;
-    return row(r);
+    if (!r || r.status !== 'active') return { status: 'not-found' };
+    return { status: 'found', cert: row(r) };
   } catch (err) {
     console.warn('[certificates] lookup failed:', (err as Error).message);
-    return null;
+    return { status: 'error' };
   }
 }
 

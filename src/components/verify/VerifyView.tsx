@@ -3,17 +3,21 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { Arrow, MarkMono } from '@/components/Mark';
 import type { Dict } from '@/lib/dict';
+import type { Lang } from '@/content';
 import type { Certificate } from '@/lib/certificates';
 import { CopyCode, VerifyForm } from './VerifyClient';
 
 /* /verify — the page a certificate's QR opens. Same shell as the rest of the site (Nav + Footer),
    a status band, then the certificate card (or the «not found» card with a code field). */
 
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-/** 2026-12-21 → «21 كانون الأول 2026» */
-export function issuedLabel(iso: string): string {
+const MONTHS: Record<Lang, string[]> = {
+  ar: ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+/** 2026-12-21 → «21 كانون الأول 2026» / "21 December 2026" */
+export function issuedLabel(iso: string, lang: Lang = 'ar'): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return MONTHS[m - 1] ? `${d} ${MONTHS[m - 1]} ${y}` : iso;
+  return MONTHS[lang][m - 1] ? `${d} ${MONTHS[lang][m - 1]} ${y}` : iso;
 }
 
 const Check = () => (
@@ -47,7 +51,7 @@ function Shell({ d, band, children }: { d: Dict; band: Band; children: React.Rea
         </div>
         <div className="wrap vf__in">
           {children}
-          <p className="vf-trust">هذه الصفحة هي المرجع الرسمي للتحقق من شهادات ClearUp. أي شهادة لا تظهر هنا ليست معتمدة.</p>
+          <p className="vf-trust">{d.verify.trust}</p>
         </div>
       </main>
       <Footer d={d} />
@@ -55,17 +59,18 @@ function Shell({ d, band, children }: { d: Dict; band: Band; children: React.Rea
   );
 }
 
-export function CertificateView({ d, cert, siteHost }: { d: Dict; cert: Certificate; siteHost: string }) {
+export function CertificateView({ d, lang, cert, siteHost }: { d: Dict; lang: Lang; cert: Certificate; siteHost: string }) {
+  const v = d.verify;
   const facts = [
-    { label: 'تاريخ الإصدار', value: issuedLabel(cert.issuedAt) },
-    ...(cert.hours ? [{ label: 'عدد الساعات', value: `${cert.hours} ساعة تدريبية` }] : []),
-    ...(cert.trainerName ? [{ label: 'المدرب', value: cert.trainerName }] : []),
+    { label: v.issued, value: issuedLabel(cert.issuedAt, lang) },
+    ...(cert.hours ? [{ label: v.hoursLabel, value: v.hours.replace('{n}', String(cert.hours)) }] : []),
+    ...(cert.trainerName ? [{ label: v.trainer, value: cert.trainerName }] : []),
   ];
   return (
-    <Shell d={d} band={{ tone: 'ok', icon: <Check />, title: 'شهادة صحيحة ومعتمدة من ClearUp', pill: 'موثّقة •' }}>
+    <Shell d={d} band={{ tone: 'ok', icon: <Check />, title: v.validTitle, pill: v.verifiedPill }}>
       <article className="vf-card">
         <span className="vf-card__mark" aria-hidden="true"><MarkMono size={190} id="vf-mark-cut" /></span>
-        <p className="vf-badge"><Check /> شهادة إتمام تدريب</p>
+        <p className="vf-badge"><Check /> {v.badge}</p>
         <h1 className="vf-name">{cert.studentName}</h1>
         <p className="vf-course">{cert.courseName}</p>
         {cert.cohort && <p className="vf-cohort">{cert.cohort}</p>}
@@ -76,41 +81,71 @@ export function CertificateView({ d, cert, siteHost }: { d: Dict; cert: Certific
         </dl>
         <div className="vf-rows">
           <div className="vf-row">
-            <span className="vf-row__label">رقم الشهادة</span>
-            <span className="vf-code" dir="ltr"><b>{cert.code}</b><CopyCode code={cert.code} /></span>
+            <span className="vf-row__label">{v.certNo}</span>
+            <span className="vf-code" dir="ltr"><b>{cert.code}</b><CopyCode code={cert.code} copy={v.copy} copied={v.copied} /></span>
           </div>
           <div className="vf-row">
-            <span className="vf-row__label">رابط التحقق</span>
+            <span className="vf-row__label">{v.verifyLink}</span>
             <span className="vf-link" dir="ltr">{siteHost}/verify/{cert.code}</span>
           </div>
         </div>
       </article>
       <div className="vf-acts">
-        <Link className="btn vf-acts__main" href="/ar/">زيارة موقع ClearUp<span className="btn__ic"><Arrow /></span></Link>
-        <Link className="vf-acts__alt" href="/verify/"><span className="vf-acts__ic"><Search /></span>التحقق من شهادة أخرى</Link>
+        <Link className="btn vf-acts__main" href={`/${lang}/`}>{v.visit}<span className="btn__ic"><Arrow /></span></Link>
+        <Link className="vf-acts__alt" href={lang === 'en' ? '/en/verify/' : '/verify/'}><span className="vf-acts__ic"><Search /></span>{v.another}</Link>
       </div>
     </Shell>
   );
 }
 
-export function CertificateNotFound({ d, entered }: { d: Dict; entered: string }) {
+function CodeCard({ d, lang, entered, text }: { d: Dict; lang: Lang; entered: string; text: string }) {
+  const v = d.verify;
   return (
-    <Shell d={d} band={{ tone: 'miss', icon: <Search />, title: 'لم نجد شهادة بهذا الرقم', pill: 'تحقّق من الكود' }}>
-      <section className="vf-card vf-card--miss">
-        <h1 className="vf-miss__t">تحقّق من رقم الشهادة</h1>
-        <p className="vf-miss__p">الكود مطبوع أسفل الشهادة بجانب رمز QR. أدخله كما هو مرة أخرى، أو امسح الرمز مباشرة من الشهادة.</p>
-        <VerifyForm initial={entered} />
-        <p className="vf-miss__help">ما زال الكود لا يعمل؟ <Link href="/ar/contact/">تواصل معنا</Link></p>
-      </section>
+    <section className="vf-card vf-card--miss">
+      <h1 className="vf-miss__t">{v.heading}</h1>
+      <p className="vf-miss__p">{text}</p>
+      <VerifyForm initial={entered} lang={lang} label={v.codeLabel} submit={v.submit} badCode={v.badCode} />
+      <p className="vf-miss__help">{v.helpQ} <Link href={`/${lang}/contact/`}>{v.contact}</Link></p>
+    </section>
+  );
+}
+
+/** Neutral entry state: just the code field, no error shown before anything is tried. */
+export function CertificateIdle({ d, lang }: { d: Dict; lang: Lang }) {
+  const v = d.verify;
+  return (
+    <Shell d={d} band={{ tone: 'miss', icon: <Search />, title: v.idleTitle, pill: v.idlePill }}>
+      <CodeCard d={d} lang={lang} entered="" text={v.idleText} />
+    </Shell>
+  );
+}
+
+/** Only after a code was actually tried and no such certificate exists. */
+export function CertificateNotFound({ d, lang, entered }: { d: Dict; lang: Lang; entered: string }) {
+  const v = d.verify;
+  return (
+    <Shell d={d} band={{ tone: 'miss', icon: <Search />, title: v.notFoundTitle, pill: v.checkCodePill }}>
+      <CodeCard d={d} lang={lang} entered={entered} text={v.notFoundText} />
+    </Shell>
+  );
+}
+
+/** A technical failure (database unreachable / rate limited) — never dressed as «not found». */
+export function CertificateError({ d, lang, entered }: { d: Dict; lang: Lang; entered: string }) {
+  const v = d.verify;
+  return (
+    <Shell d={d} band={{ tone: 'miss', icon: <Clock />, title: v.errorTitle, pill: v.errorPill }}>
+      <CodeCard d={d} lang={lang} entered={entered} text={v.errorText} />
     </Shell>
   );
 }
 
 /** While the certificate is being looked up: the same band and card, as a skeleton. */
 export function CertificateLoading({ d }: { d: Dict }) {
+  const v = d.verify;
   return (
-    <Shell d={d} band={{ tone: 'wait', icon: <Clock />, title: 'جارٍ التحقق من الشهادة...', pill: 'يرجى الانتظار •' }}>
-      <div className="vf-card vf-skel" role="status" aria-label="جارٍ التحقق من الشهادة">
+    <Shell d={d} band={{ tone: 'wait', icon: <Clock />, title: v.loadingTitle, pill: v.loadingPill }}>
+      <div className="vf-card vf-skel" role="status" aria-label={v.loadingLabel}>
         <span className="vf-skel__bar vf-skel__bar--badge" />
         <span className="vf-skel__bar vf-skel__bar--name" />
         <span className="vf-skel__bar vf-skel__bar--course" />

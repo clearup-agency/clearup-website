@@ -225,6 +225,7 @@ export function buildView(raw: { settings: Raw | null; page: Raw | null; source:
     footer: { line: s.footerLine, tagline: s.tagline, city: s.city, email: s.email, rights: s.rights, concept: pub || s.showConcept === false ? '' : s.footerNote, book: s.footerBook, wa: s.footerWa, waShort: s.footerWaShort, diag: s.footerDiag },
     results: { srcSite: s.srcSite, srcIg: s.srcIg, ph: s.ph },
     stats: [],
+    verify: static_.verify,
     site: {
       brandName: s.brandName || 'CLEAR UP',
       logo: s.logo as Img | null,
